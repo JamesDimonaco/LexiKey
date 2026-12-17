@@ -147,7 +147,7 @@ export default function PrivacyPolicy() {
               <ul className="list-disc list-inside mb-4 text-gray-700 dark:text-gray-300 space-y-2">
                 <li>
                   With service providers who assist us in operating our
-                  application (Convex, Clerk, PostHog)
+                  application (Convex, Clerk, PostHog, Vercel)
                 </li>
                 <li>When required by law or to protect our rights</li>
                 <li>With your explicit consent</li>
@@ -166,7 +166,9 @@ export default function PrivacyPolicy() {
                 <li>Correct inaccurate data</li>
                 <li>Delete your account and associated data</li>
                 <li>
-                  Opt-out of analytics tracking (contact us for instructions)
+                  Opt-out of PostHog analytics tracking (contact us for instructions).
+                  Vercel Web Analytics page counts are anonymous and can&apos;t be
+                  linked to you, so there is nothing to opt out of
                 </li>
                 <li>Export your data</li>
               </ul>
