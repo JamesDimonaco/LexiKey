@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
@@ -168,6 +169,7 @@ export default function RootLayout({
             </ConvexClientProvider>
           </ClerkProvider>
         </PostHogProvider>
+        <Analytics />
       </body>
     </html>
   );

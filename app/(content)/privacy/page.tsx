@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
-            Last updated: December 23, 2025
+            Last updated: December 18, 2026
           </p>
 
           <div className="prose prose-gray dark:prose-invert max-w-none">
@@ -75,6 +75,14 @@ export default function PrivacyPolicy() {
                 our application. This includes page views, feature usage, and
                 performance metrics. This data is anonymized and aggregated.
               </p>
+              <p className="text-gray-700 dark:text-gray-300 mb-4">
+                We also use Vercel Web Analytics, from our host, to count page
+                views. It sets no cookies. It records the page address, the
+                referring site, your country and city, and your device,
+                operating system and browser. Visitors are counted with a code
+                made from the request, discarded after 24 hours, and visits are
+                not tied to your IP address.
+              </p>
             </section>
 
             <section className="mb-8">
@@ -111,6 +119,10 @@ export default function PrivacyPolicy() {
                 </li>
                 <li>
                   <strong>PostHog</strong> - For analytics data
+                </li>
+                <li>
+                  <strong>Vercel Web Analytics</strong> - For cookieless page
+                  view counts
                 </li>
                 <li>
                   <strong>Local Storage</strong> - For anonymous users'
