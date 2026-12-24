@@ -22,12 +22,13 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         // Error tracking
         // Clerk's elements carry the user's name in their attributes.
         autocapture: { css_selector_ignorelist: [CLERK_UI] },
+        capture_dead_clicks: false, // It has its own ignore list, and would skip the one above.
         capture_performance: true,
         // Session replay
         disable_session_recording: false,
         session_recording: {
-          // Children use this site. Practice still shows most typed letters, because it
-          // draws them as text; the placement test and blind mode do not.
+          // Children use this site. This covers form fields only: practice and the
+          // placement test draw typed letters as text, so replays still show those.
           maskAllInputs: true,
           maskTextSelector: "[data-mask]", // Mask elements with data-mask attribute
           blockSelector: CLERK_UI,
