@@ -26,7 +26,8 @@ export function usePostHogPageView() {
 
     // On a shared computer, the next person must not be recorded as the last one.
     // Clerk ids start "user_"; PostHog's own anonymous ids do not.
-    if (isLoaded && !user && posthog.get_distinct_id()?.startsWith("user_")) {
+    const recordedAs = posthog.get_distinct_id();
+    if (isLoaded && recordedAs?.startsWith("user_") && recordedAs !== user?.id) {
       posthog.reset();
       hasIdentifiedRef.current = false;
     }
