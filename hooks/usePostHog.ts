@@ -22,8 +22,15 @@ export function usePostHogPageView() {
 
   // Identify user when they sign in (only once per session)
   useEffect(() => {
-    if (!isLoaded || !user?.id || hasIdentifiedRef.current) return;
     if (typeof window === "undefined" || !posthog || !posthog.__loaded) return;
+
+    // On a shared computer, the next person must not be recorded as the last one.
+    // Clerk ids start "user_"; PostHog's own anonymous ids do not.
+    if (isLoaded && !user && posthog.get_distinct_id()?.startsWith("user_")) {
+      posthog.reset();
+      hasIdentifiedRef.current = false;
+    }
+    if (!isLoaded || !user?.id || hasIdentifiedRef.current) return;
 
     // Check if this is a new sign-in by checking if user was just created
     // We'll track sign-in completion when user is identified

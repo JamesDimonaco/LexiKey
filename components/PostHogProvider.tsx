@@ -4,6 +4,9 @@ import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
 import { useEffect } from "react";
 
+/** Clerk's sign-in and account screens, which show names and emails. */
+const CLERK_UI = "[class*='cl-']";
+
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (
@@ -17,16 +20,17 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         capture_pageview: true,
         capture_pageleave: true,
         // Error tracking
-        autocapture: true,
+        // Clerk's elements carry the user's name in their attributes.
+        autocapture: { css_selector_ignorelist: [CLERK_UI] },
         capture_performance: true,
         // Session replay
         disable_session_recording: false,
         session_recording: {
-          // Children use this site. Typed words still show in a replay, because the
-          // practice views draw them as text; emails and settings fields do not.
+          // Children use this site. Practice still shows most typed letters, because it
+          // draws them as text; the placement test and blind mode do not.
           maskAllInputs: true,
           maskTextSelector: "[data-mask]", // Mask elements with data-mask attribute
-          blockSelector: "[class*='cl-']", // Clerk's sign-in and account screens
+          blockSelector: CLERK_UI,
           recordCrossOriginIframes: false,
         },
         // Feature flags
