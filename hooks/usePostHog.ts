@@ -29,19 +29,13 @@ export function usePostHogPageView() {
     // We'll track sign-in completion when user is identified
     const wasAnonymous = !posthog.get_distinct_id() || posthog.get_distinct_id() === user.id;
     
-    posthog.identify(user.id, {
-      email: user.emailAddresses[0]?.emailAddress,
-      name: user.fullName,
-    });
+    // The id only: users may be children, so no name or email goes to analytics.
+    posthog.identify(user.id);
 
     hasIdentifiedRef.current = true;
 
     // Track sign-in completion
-    posthog.capture("user_signed_in", {
-      email: user.emailAddresses[0]?.emailAddress,
-      name: user.fullName,
-      wasAnonymous,
-    });
+    posthog.capture("user_signed_in", { wasAnonymous });
   }, [user, isLoaded]);
 }
 

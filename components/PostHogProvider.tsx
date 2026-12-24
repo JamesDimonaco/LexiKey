@@ -22,8 +22,11 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         // Session replay
         disable_session_recording: false,
         session_recording: {
-          maskAllInputs: false, // Show typed spelling words
+          // Children use this site. Typed words still show in a replay, because the
+          // practice views draw them as text; emails and settings fields do not.
+          maskAllInputs: true,
           maskTextSelector: "[data-mask]", // Mask elements with data-mask attribute
+          blockSelector: "[class*='cl-']", // Clerk's sign-in and account screens
           recordCrossOriginIframes: false,
         },
         // Feature flags

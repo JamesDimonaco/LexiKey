@@ -41,7 +41,7 @@ Not Convex functions themselves — caller checks used by every function below.
 
 ### Mutations
 
-- **`createUser({ clerkId, name, email?, role, anonymousData? })`** — creates
+- **`createUser({ clerkId, name, email?, role: "student", anonymousData? })`** — creates
   a user with default settings. `anonymousData` optionally migrates
   progress made before sign-up (level, struggle words, threshold params,
   inaudible-word reports, placement-test completion).
