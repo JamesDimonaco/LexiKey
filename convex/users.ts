@@ -46,12 +46,8 @@ export const createUser = mutation({
     clerkId: v.string(),
     name: v.string(),
     email: v.optional(v.string()),
-    role: v.union(
-      v.literal("student"),
-      v.literal("teacher"),
-      v.literal("parent"),
-      v.literal("admin"),
-    ),
+    // The caller sends this, so it must not offer roles that could later grant access.
+    role: v.literal("student"),
     // Optional anonymous data to migrate
     anonymousData: v.optional(v.object({
       currentLevel: v.number(),
