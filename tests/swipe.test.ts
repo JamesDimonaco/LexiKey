@@ -14,6 +14,10 @@ describe("readSwipe", () => {
     expect(readSwipe("shop", "shop Ship ", "ship")).toEqual({ finishes: false, rest: "Ship " });
   });
 
+  test("a swipe has no full stop, and still corrects", () => {
+    expect(readSwipe("shop", "shop ship", "ship.")?.finishes).toBe(false);
+  });
+
   test("a right word is not corrected by itself", () => {
     expect(readSwipe("ship", "ship ship", "ship")?.finishes).toBe(true);
   });

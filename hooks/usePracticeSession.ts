@@ -304,8 +304,11 @@ export function usePracticeSession({
 
       const accuracy =
         allResults.filter((r) => r.correct).length / allResults.length;
+      // Words swiped or tapped in whole have no time
+      const timedCount = allResults.filter((r) => r.timeSpent > 0).length;
       const avgTimePerWord =
-        allResults.reduce((sum, r) => sum + r.timeSpent, 0) / allResults.length;
+        allResults.reduce((sum, r) => sum + r.timeSpent, 0) /
+        Math.max(timedCount, 1);
       const newLevel = calculateNewUserLevel(
         effectiveLevel,
         accuracy,
@@ -574,12 +577,11 @@ export function usePracticeSession({
       // A tapped suggestion brings its own space: "cat " in one go
       if (value.endsWith(" ")) suggestionRef.current = newValue;
 
-      if (userInput.length === 0 && newValue.length > 0) {
-        sessionStartRef.current ??= Date.now();
-        // A whole word at once took no typing to time. Timing it would count
-        // the look at the next word as a struggle with this one.
-        if (newValue.length === 1) setStartTime((time) => time ?? Date.now());
-      }
+      if (newValue) sessionStartRef.current ??= Date.now();
+      // A whole word at once took no typing to time. Timing it would count the
+      // look at the next word as a struggle with this one.
+      const isWholeWord = swipe || (!userInput && newValue.length > 1);
+      if (newValue && !isWholeWord) setStartTime((time) => time ?? Date.now());
 
       setUserInput(newValue);
     },

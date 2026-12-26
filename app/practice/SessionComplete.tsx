@@ -72,7 +72,11 @@ export function SessionComplete({
 
   // Calculate WPM (words per minute)
   // Using standard: WPM = (total characters / 5) / time in minutes
-  const totalCharacters = results.reduce((sum, r) => sum + r.word.length, 0);
+  // Words swiped or tapped in whole have no time, so they don't count
+  const totalCharacters = results.reduce(
+    (sum, r) => sum + (r.timeSpent > 0 ? r.word.length : 0),
+    0,
+  );
   const wpm =
     totalTimeMinutes > 0
       ? Math.round(totalCharacters / 5 / totalTimeMinutes)
@@ -203,10 +207,10 @@ export function SessionComplete({
   ];
   // Smaller, and in a sentence: this is not a speed test
   const speed = [
-    ...(shouldShowWPM ? [`${wpm} words per minute`] : []),
+    ...(shouldShowWPM && wpm > 0 ? [`${wpm} words per minute`] : []),
     ...(showTimerPressure
       ? [
-          formatDuration(totalTime),
+          ...(totalTime > 0 ? [formatDuration(totalTime)] : []),
           `${totalBackspaces} ${totalBackspaces === 1 ? "backspace" : "backspaces"}`,
         ]
       : []),

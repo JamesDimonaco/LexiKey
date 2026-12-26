@@ -1,5 +1,7 @@
-const isSame = (a: string, b: string) =>
-  a.trim().toLowerCase() === b.toLowerCase();
+/** Swiping never adds the full stop some words end in */
+const letters = (text: string) =>
+  text.trim().toLowerCase().replace(/[.,!?]+$/, "");
+const isSame = (a: string, b: string) => letters(a) === letters(b);
 
 /**
  * Swiping a word in on a phone puts its space first, so the box goes from
