@@ -50,6 +50,8 @@ interface UsePracticeSessionProps {
   anonymousUser: { deviceId: string } | null;
   /** Session configuration chosen on the setup screen */
   config: SessionConfig;
+  /** Fixed for the session, unlike the setting it was copied from */
+  dictationMode: boolean;
   onFinishSession: (
     results: WordResult[],
     newLevel: number,
@@ -67,6 +69,7 @@ export function usePracticeSession({
   currentUser,
   anonymousUser,
   config,
+  dictationMode,
   onFinishSession,
 }: UsePracticeSessionProps) {
   // Use personalized threshold or default
@@ -116,7 +119,7 @@ export function usePracticeSession({
       startingBoosters: settings.startingBoosters,
       focus: focusOption,
       // Only listening sessions skip these — the word is perfectly readable
-      excludeWords: settings.dictationMode ? inaudibleWords : undefined,
+      excludeWords: dictationMode ? inaudibleWords : undefined,
     };
 
     const generator = new AdaptiveSessionGenerator(
@@ -132,7 +135,7 @@ export function usePracticeSession({
     effectiveStruggleWords,
     inaudibleWords,
     config,
-    settings.dictationMode,
+    dictationMode,
     settings.sessionWordCount,
     settings.capitalFrequency,
     settings.punctuationFrequency,
@@ -187,7 +190,7 @@ export function usePracticeSession({
 
   // Speak word when it changes (only in dictation/Listen mode)
   useEffect(() => {
-    if (!currentWord || !settings.dictationMode) return;
+    if (!currentWord || !dictationMode) return;
     if (lastSpokenWordIdRef.current === currentWord.id) return;
 
     const timer = setTimeout(() => {
@@ -196,7 +199,7 @@ export function usePracticeSession({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [currentWord?.id, settings.dictationMode, speakWord]);
+  }, [currentWord?.id, dictationMode, speakWord]);
 
   // Track session start — once per mount. Only startSession bumps the
   // session key; restart/refresh rebuild in place and fire their own events.
@@ -218,7 +221,7 @@ export function usePracticeSession({
       focusPattern:
         config.focus.type === "pattern" ? config.focus.patternId : null,
       flow: config.flow,
-      dictationMode: settings.dictationMode,
+      dictationMode,
       sessionOptions: {
         strugglePercent: settings.strugglePercent,
         newPercent: settings.newPercent,
@@ -311,32 +314,12 @@ export function usePracticeSession({
         struggleWordsCount: struggleWords.length,
         isAnonymous,
         sentenceMode,
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
 
       await onFinishSession(allResults, newLevel, durationSeconds);
     },
-    [effectiveLevel, onFinishSession, isAnonymous, sentenceMode, settings.dictationMode],
-  );
-
-  const handleInputChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      // Fingers carry on after a word has finished by itself
-      if (submittedIndexRef.current === currentWordIndex) return;
-
-      const newValue = e.target.value;
-      const oldLength = userInput.length;
-      const newLength = newValue.length;
-
-      // Start timer on first keystroke (when going from 0 to 1 character)
-      if (oldLength === 0 && newLength > 0 && startTime === null) {
-        setStartTime(Date.now());
-        sessionStartRef.current ??= Date.now();
-      }
-
-      setUserInput(newValue);
-    },
-    [userInput, startTime, currentWordIndex],
+    [effectiveLevel, onFinishSession, isAnonymous, sentenceMode, dictationMode],
   );
 
   // Advance to next word
@@ -385,7 +368,7 @@ export function usePracticeSession({
       difficulty: currentWord.difficulty,
       phonicsGroup: currentWord.phonicsGroup,
       sentenceMode,
-      dictationMode: settings.dictationMode,
+      dictationMode,
     });
 
     // Track struggle words for analytics
@@ -394,21 +377,21 @@ export function usePracticeSession({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "error",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     } else if (result.hesitationDetected) {
       trackWordStruggle({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "hesitation",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     } else if (result.backspaceCount > BACKSPACE_THRESHOLD) {
       trackWordStruggle({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "backspaces",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     }
 
@@ -433,7 +416,7 @@ export function usePracticeSession({
     currentWordIndex,
     sessionWords.length,
     sentenceMode,
-    settings.dictationMode,
+    dictationMode,
     finishSession,
   ]);
 
@@ -458,7 +441,7 @@ export function usePracticeSession({
       difficulty: currentWord.difficulty,
       phonicsGroup: currentWord.phonicsGroup,
       sentenceMode: true,
-      dictationMode: settings.dictationMode,
+      dictationMode,
     });
 
     // Track struggle words for analytics (sentence mode)
@@ -467,21 +450,21 @@ export function usePracticeSession({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "error",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     } else if (result.hesitationDetected) {
       trackWordStruggle({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "hesitation",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     } else if (result.backspaceCount > BACKSPACE_THRESHOLD) {
       trackWordStruggle({
         word: currentWord.text,
         phonicsGroup: currentWord.phonicsGroup,
         reason: "backspaces",
-        dictationMode: settings.dictationMode,
+        dictationMode,
       });
     }
 
@@ -492,43 +475,26 @@ export function usePracticeSession({
     calculateWordResult,
     currentWordIndex,
     sessionWords.length,
-    settings.dictationMode,
+    dictationMode,
     advanceToNextWord,
   ]);
 
-  // Key down handler
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Backspace") {
-        setBackspaceCount((prev) => prev + 1);
-      }
-
+  const pressSpace = useCallback(
+    (isRepeat: boolean) => {
       // A second press of Space. Typed into the box, it would push every letter
       // of the next word out of place and score it wrong.
-      if (e.key === " " && userInput.length === 0) {
-        e.preventDefault();
+      if (userInput.length === 0) return;
+      if (sentenceMode) {
+        submitSentenceWord();
         return;
       }
-
-      if (
-        !sentenceMode &&
-        (e.key === "Enter" || e.key === " ") &&
-        userInput.length > 0
-      ) {
-        e.preventDefault();
-        const isFinished =
-          submittedIndexRef.current === currentWordIndex ||
-          userInput.toLowerCase() === currentWord?.text.toLowerCase();
-        if (e.key === " " && !e.repeat && isFinished) {
-          setEndedWithSpace(currentWordIndex === sessionWords.length - 1);
-        }
-        handleSubmitWord();
+      const isFinished =
+        submittedIndexRef.current === currentWordIndex ||
+        userInput.toLowerCase() === currentWord?.text.toLowerCase();
+      if (!isRepeat && isFinished) {
+        setEndedWithSpace(currentWordIndex === sessionWords.length - 1);
       }
-
-      if (sentenceMode && e.key === " " && userInput.length > 0) {
-        e.preventDefault();
-        submitSentenceWord();
-      }
+      handleSubmitWord();
     },
     [
       sentenceMode,
@@ -539,6 +505,50 @@ export function usePracticeSession({
       handleSubmitWord,
       submitSentenceWord,
     ],
+  );
+
+  // Key down handler
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Backspace") {
+        setBackspaceCount((prev) => prev + 1);
+      }
+
+      if (e.key === " ") {
+        e.preventDefault();
+        pressSpace(e.repeat);
+      }
+
+      if (e.key === "Enter" && !sentenceMode && userInput.length > 0) {
+        e.preventDefault();
+        handleSubmitWord();
+      }
+    },
+    [sentenceMode, userInput, pressSpace, handleSubmitWord],
+  );
+
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      // Fingers carry on after a word has finished by itself
+      if (submittedIndexRef.current === currentWordIndex) return;
+
+      // Phone keyboards don't say which key it was, so Space only shows up in
+      // the text
+      const newValue = e.target.value.trim();
+      if (e.target.value.endsWith(" ") && newValue === userInput) {
+        pressSpace(false);
+        return;
+      }
+
+      // Start timer on first keystroke (when going from 0 to 1 character)
+      if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
+        setStartTime(Date.now());
+        sessionStartRef.current ??= Date.now();
+      }
+
+      setUserInput(newValue);
+    },
+    [userInput, startTime, currentWordIndex, pressSpace],
   );
 
   // Auto-advance correctly typed words. In single-word mode every correct

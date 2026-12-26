@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { SignInButton, SignedOut, useUser } from "@clerk/nextjs";
-import { getPattern } from "@/lib/phonicsPatterns";
+import { getPattern, PHONICS_PATTERNS } from "@/lib/phonicsPatterns";
 import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
 import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
@@ -233,6 +233,14 @@ function selectNextWord(
 }
 
 const TOTAL_PLACEMENT_WORDS = 20;
+
+/** The test's groups are pattern ids, except for a few finer ones */
+function patternLabel(group: string): string {
+  const pattern =
+    getPattern(group) ??
+    PHONICS_PATTERNS.find(({ prefixes }) => prefixes.includes(group));
+  return pattern?.label ?? group;
+}
 
 export default function PlacementTest() {
   usePostHogPageView();
@@ -591,7 +599,7 @@ export default function PlacementTest() {
                       key={group}
                       className="rounded-lg bg-muted px-3.5 py-1.5 font-semibold"
                     >
-                      {getPattern(group)?.label ?? group}
+                      {patternLabel(group)}
                     </li>
                   ))}
                 </ul>
@@ -657,7 +665,13 @@ export default function PlacementTest() {
           inputRef={inputRef}
           value={userInput}
           onChange={(e) => {
-            const newValue = e.target.value;
+            // Phone keyboards don't say which key it was, so Space only shows
+            // up in the text
+            const newValue = e.target.value.trim();
+            if (e.target.value.endsWith(" ") && newValue === userInput) {
+              if (userInput) handleSubmitWord();
+              return;
+            }
             if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
               setStartTime(Date.now());
             }

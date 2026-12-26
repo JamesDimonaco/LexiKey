@@ -149,7 +149,9 @@ function ActiveSession({
   // The input mode is fixed for a whole session, so the level and the
   // hesitation threshold are chosen once here. Listening and reading each keep
   // their own — mixing them measures neither.
-  const inputMode: "see" | "listen" = settings.dictationMode ? "listen" : "see";
+  // A copy, so changing the setting in another tab can't switch this one.
+  const [dictationMode] = useState(settings.dictationMode);
+  const inputMode: "see" | "listen" = dictationMode ? "listen" : "see";
   const sessionLevel =
     inputMode === "listen" ? effectiveListenLevel : effectiveLevel;
   const sessionThresholdParams =
@@ -288,7 +290,6 @@ function ActiveSession({
     sessionWords,
     sessionStruggleWords,
     currentWordIndex,
-    currentWord,
     userInput,
     results,
     isComplete,
@@ -314,6 +315,7 @@ function ActiveSession({
     currentUser,
     anonymousUser,
     config,
+    dictationMode,
     onFinishSession: handleFinishSession,
   });
 
@@ -349,7 +351,7 @@ function ActiveSession({
         showTimerPressure={settings.showTimerPressure}
         isAnonymous={isAnonymous}
         showTypingSpeed={settings.showTypingSpeed}
-        inputMode={settings.dictationMode ? "voice" : "visible"}
+        inputMode={dictationMode ? "voice" : "visible"}
         displayMode={sentenceMode ? "sentence" : "word"}
         onReportInaudible={handleReportInaudible}
         streakResult={streakResult}
@@ -365,7 +367,7 @@ function ActiveSession({
     inputRef,
     onInputChange: handleInputChange,
     onKeyDown: handleKeyDown,
-    dictationMode: settings.dictationMode,
+    dictationMode,
     reveal,
     onRepeat: handleRepeat,
     blindMode: settings.blindMode,

@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { trackEvent } from "@/hooks/usePostHog";
+import { SEEN_INTRO_KEY } from "@/components/WhatIsThis";
 import { Button } from "@/components/ui/button";
 
 const TOUR_STORAGE_KEY = "lexikey_tour_completed";
@@ -47,6 +48,8 @@ const TOUR_STEPS: TourStep[] = [
 /** Asked for by name in Settings, so it plays even if the account has seen it */
 export function replayTour() {
   localStorage.setItem(TOUR_STORAGE_KEY, REPLAY);
+  // Or the first-visit introduction would hold the tour back
+  localStorage.setItem(SEEN_INTRO_KEY, "1");
   trackEvent("onboarding_tour_reset");
 }
 

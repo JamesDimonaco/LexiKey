@@ -206,6 +206,7 @@ export function SessionComplete({
         ]
       : []),
   ];
+  const isTopLevel = currentLevel >= 10;
   const nextLevel = Math.floor(currentLevel) + 1;
 
   return (
@@ -254,14 +255,18 @@ export function SessionComplete({
                 {currentLevel.toFixed(1)}
               </h2>
               <p className="mb-3 text-muted-foreground">
-                On the way to level {nextLevel}
+                {isTopLevel
+                  ? "This is the top level."
+                  : `On the way to level ${nextLevel}`}
               </p>
-              <ProgressBar
-                label={`Progress to level ${nextLevel}`}
-                value={Math.round((currentLevel % 1) * 100)}
-                max={100}
-                valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
-              />
+              {!isTopLevel && (
+                <ProgressBar
+                  label={`Progress to level ${nextLevel}`}
+                  value={Math.round((currentLevel % 1) * 100)}
+                  max={100}
+                  valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
+                />
+              )}
             </section>
           </div>
         </div>

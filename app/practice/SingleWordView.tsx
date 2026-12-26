@@ -48,6 +48,22 @@ export function SingleWordView({
     userInput.length >= word.text.length &&
     userInput.toLowerCase() !== word.text.toLowerCase();
 
+  // A verdict on the last word must not be read out again as if it were about
+  // this one, so it is only there until typing starts
+  const announcement = showFeedback
+    ? ""
+    : isFullButWrong && !reveal.isRevealed
+      ? "Not a match yet. Fix it, or press Space to move on."
+      : userInput && !reveal.isRevealed
+        ? ""
+        : announceWord({
+            words,
+            currentWordIndex,
+            results,
+            dictationMode,
+            isRevealed: reveal.isRevealed,
+          });
+
   const hint =
     showFeedback === "correct"
       ? "Correct"
@@ -72,17 +88,7 @@ export function SingleWordView({
           : `Type this word: ${word.text}`
       }
       hint={hint}
-      announcement={
-        isFullButWrong && !showFeedback
-          ? hint
-          : announceWord({
-              words,
-              currentWordIndex,
-              results,
-              dictationMode,
-              isRevealed: reveal.isRevealed,
-            })
-      }
+      announcement={announcement}
       locked={dictationMode && reveal.isRevealed}
       controls={
         dictationMode && (
