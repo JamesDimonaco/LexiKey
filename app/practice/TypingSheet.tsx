@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 type TypingSheetProps = {
+  /** Which word is being typed, so the box can follow it */
+  wordIndex: number;
   inputRef: React.RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -20,10 +22,12 @@ type TypingSheetProps = {
 };
 
 /**
- * The page people type on. A see-through input covers all of it, so clicking or
- * tapping anywhere starts typing, and the word drawn underneath is what shows.
+ * The page people type on. The real input is see-through and lies over the
+ * [data-current-word], so browsers, phone keyboards and magnifiers all keep
+ * that word on screen. Pressing anywhere on the page goes back to typing.
  */
 export function TypingSheet({
+  wordIndex,
   inputRef,
   value,
   onChange,
@@ -37,10 +41,46 @@ export function TypingSheet({
 }: TypingSheetProps) {
   const [isFocused, setIsFocused] = useState(true);
   const hintId = useId();
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    const input = inputRef.current;
+    if (!sheet || !input) return;
+
+    const place = () => {
+      const word = sheet.querySelector("[data-current-word]");
+      if (!word) return;
+      const { top, height } = word.getBoundingClientRect();
+      const sheetTop = sheet.getBoundingClientRect().top + sheet.clientTop;
+      input.style.top = `${top - sheetTop}px`;
+      input.style.height = `${height}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(sheet);
+    return () => observer.disconnect();
+  }, [inputRef, wordIndex]);
+
+  useEffect(() => {
+    const isCalm =
+      wordIndex === 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    inputRef.current?.scrollIntoView({
+      block: "nearest",
+      behavior: isCalm ? "instant" : "smooth",
+    });
+  }, [inputRef, wordIndex]);
 
   return (
     <div
-      className="relative rounded-2xl border-2 bg-card p-5 has-[input:focus-visible]:border-primary sm:p-8"
+      ref={sheetRef}
+      onMouseDown={(e) => {
+        if ((e.target as Element).closest("button, input")) return;
+        e.preventDefault(); // Or the press would take focus away again
+        inputRef.current?.focus();
+      }}
+      className="relative cursor-text rounded-2xl border-2 bg-card p-5 has-[input:focus-visible]:border-primary sm:p-8"
       data-tour="typing-area"
     >
       <p role="status" className="sr-only">
@@ -49,8 +89,7 @@ export function TypingSheet({
 
       {children(isFocused)}
 
-      {/* Before the buttons, so Tab goes from typing to them. Above the word,
-          below the buttons, so a click lands on whichever you meant. */}
+      {/* Before the buttons, so Tab goes from typing to them */}
       <input
         ref={inputRef}
         type="text"
@@ -70,7 +109,7 @@ export function TypingSheet({
         spellCheck={false}
         aria-label={label}
         aria-describedby={hintId}
-        className="absolute inset-0 size-full cursor-text rounded-2xl opacity-0"
+        className="absolute inset-x-0 top-0 scroll-my-28 opacity-0"
       />
 
       {controls && (

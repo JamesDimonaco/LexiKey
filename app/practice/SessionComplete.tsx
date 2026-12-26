@@ -247,20 +247,21 @@ export function SessionComplete({
             </Button>
           )}
         </div>
-        {/* Always true: it goes back to "three times" when the count resets */}
+        <p className="mt-5 text-muted-foreground">
+          Or press Enter, or press space three times.
+        </p>
+        {/* Fixed, so it shows wherever the page is scrolled to */}
         <p
           role="status"
-          className={`mt-5 w-fit rounded-lg border px-3 py-1 ${
-            pressesLeft === null
-              ? "border-transparent pl-0 text-muted-foreground"
-              : "border-marker bg-marker-fill font-semibold text-black"
-          }`}
+          className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center"
         >
-          {pressesLeft === null
-            ? "Or press Enter, or press space three times."
-            : pressesLeft === 2
-              ? "Press space two more times to restart the session"
-              : "Press space one more time to restart the session"}
+          {pressesLeft !== null && (
+            <span className="rounded-xl border-2 border-marker bg-marker-fill px-5 py-2.5 text-lg font-semibold text-black shadow-lg">
+              {pressesLeft === 2
+                ? "Press space two more times to restart the session"
+                : "Press space one more time to restart the session"}
+            </span>
+          )}
         </p>
       </div>
 

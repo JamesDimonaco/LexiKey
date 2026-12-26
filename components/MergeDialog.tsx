@@ -52,7 +52,7 @@ export function MergeDialog({
 
       <ChoiceGroup
         legend="Which level should we keep?"
-        className="sm:grid-cols-2"
+        className="@md:grid-cols-2"
         value={level}
         onChange={setLevel}
         choices={[

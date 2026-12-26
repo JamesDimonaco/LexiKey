@@ -3,6 +3,7 @@
 
 /* next-themes puts the class on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant tall (@media (min-height: 40rem));
 
 /*
  * Colour. The idea is a school exercise book: tinted paper, blue ink, a yellow
@@ -113,8 +114,10 @@
 
 @theme {
   /* Headings stop growing before one word fills a phone's width */
+  --text-2xl: min(1.5rem, 7.5vw);
   --text-3xl: min(1.875rem, 9vw);
   --text-4xl: min(2.25rem, 10vw);
+  --text-5xl: min(3rem, 11vw);
 }
 
 @theme inline {
@@ -166,8 +169,10 @@
 [data-text-size="large"] { font-size: 131.25%; }
 [data-text-size="xlarge"] { font-size: 150%; }
 [data-text-size="xxlarge"] { font-size: 181.25%; }
-/* Smaller steps on a phone, or only a word or two fits on each line */
+/* Smaller steps on a phone, and padding that doesn't grow with the text, or
+   only a word or two fits on each line */
 @media (max-width: 30rem) {
+  :root { --spacing: 4.5px; }
   [data-text-size="large"] { font-size: 125%; }
   [data-text-size="xlarge"] { font-size: 137.5%; }
   [data-text-size="xxlarge"] { font-size: 156.25%; }
@@ -243,7 +248,7 @@
 /*
  * One letter of a practice word, sitting on its own piece of ruled line.
  * The line carries the state by shape: thin = to do, thick = right,
- * double = wrong. Real borders, so they survive forced-colours mode.
+ * double = wrong, struck out = extra. Real borders, so they survive forced-colours mode.
  */
 @utility letter {
   display: inline-block;
@@ -260,9 +265,13 @@
     border-bottom: 0.09em solid var(--good);
   }
   &[data-tone="bad"] {
-    color: var(--bad);
     background: var(--bad-soft);
     border-bottom: 0.14em double var(--bad);
+  }
+  &[data-tone="extra"] {
+    color: var(--bad);
+    border-bottom-color: transparent;
+    text-decoration: line-through 0.07em;
   }
   &[data-tone="neutral"] {
     color: var(--primary);
@@ -273,11 +282,14 @@
   }
 }
 
-/* "Bigger typing marker": the whole next letter is filled in. */
-[data-marker="large"] .letter[data-next] {
+/* "Bigger typing marker": the whole next letter is filled in. High contrast
+   fills it too: with so few colours, a line alone looks like a typed letter. */
+:is([data-marker="large"], [data-contrast="high"]) .letter[data-next] {
   background: var(--marker-fill);
-  border-bottom-width: 0.2em;
   color: #000;
+}
+[data-marker="large"] .letter[data-next] {
+  border-bottom-width: 0.2em;
 }
 
 /* Confetti for a streak milestone */

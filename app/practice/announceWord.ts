@@ -10,12 +10,19 @@ export function announceWord({
   currentWordIndex,
   results,
   dictationMode,
+  isRevealed,
 }: {
   words: Word[];
   currentWordIndex: number;
   results: WordResult[];
   dictationMode: boolean;
+  isRevealed: boolean;
 }): string {
+  // "Show the word" shows it to everyone
+  if (dictationMode && isRevealed) {
+    return `The word is ${words[currentWordIndex].text}`;
+  }
+
   const last = results[currentWordIndex - 1];
   if (!last) return "";
   const verdict = last.correct ? "Correct." : "Not quite.";

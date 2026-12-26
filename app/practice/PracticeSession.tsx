@@ -286,7 +286,6 @@ function ActiveSession({
     isLoading: isSessionLoading,
     isEmpty: isSessionEmpty,
     sentenceMode,
-    letterStates,
     showFeedback,
     reveal,
     inputRef,
@@ -352,7 +351,6 @@ function ActiveSession({
     words: sessionWords,
     currentWordIndex,
     userInput,
-    letterStates,
     results,
     inputRef,
     onInputChange: handleInputChange,
@@ -373,6 +371,7 @@ function ActiveSession({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <p>
           <span className="font-semibold">{wordCount}</span>
+          <span className="sr-only">. </span>
           <span className="ml-4 text-muted-foreground">
             {focusLabel(config)},{" "}
             {inputMode === "listen" ? "listening level" : "level"}{" "}

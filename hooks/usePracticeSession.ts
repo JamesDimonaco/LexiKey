@@ -22,7 +22,6 @@ import {
 import { useAccessibility } from "@/hooks/useAccessibility";
 import { useTTS } from "./useTTS";
 import { useReveal } from "./useReveal";
-import { LetterState } from "@/app/practice/types";
 import { WORD_POOL } from "@/lib/wordPool";
 import { getPattern } from "@/lib/phonicsPatterns";
 import { trackEvent, trackPracticeStarted, trackWordStruggle } from "./usePostHog";
@@ -161,7 +160,6 @@ export function usePracticeSession({
   // Tracking state
   const [startTime, setStartTime] = useState<number | null>(null);
   const [backspaceCount, setBackspaceCount] = useState(0);
-  const [letterStates, setLetterStates] = useState<LetterState[]>([]);
 
   // Feedback state
   const [showFeedback, setShowFeedback] = useState<
@@ -232,17 +230,9 @@ export function usePracticeSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Initialize letter states when word changes
+  // Start each word fresh
   useEffect(() => {
     if (currentWord) {
-      setLetterStates(
-        currentWord.text.split("").map((char) => ({
-          expected: char.toLowerCase(),
-          typed: null,
-          wasCorrectFirstTry: true,
-          wasEverWrong: false,
-        })),
-      );
       setStartTime(null); // Timer starts on first keystroke, not when word appears
       setBackspaceCount(0);
       setShowFeedback(null);
@@ -329,9 +319,11 @@ export function usePracticeSession({
     [effectiveLevel, onFinishSession, isAnonymous, sentenceMode, settings.dictationMode],
   );
 
-  // Input change handler with letter tracking
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
+      // Fingers carry on after a word has finished by itself
+      if (submittedIndexRef.current === currentWordIndex) return;
+
       const newValue = e.target.value;
       const oldLength = userInput.length;
       const newLength = newValue.length;
@@ -342,51 +334,9 @@ export function usePracticeSession({
         sessionStartRef.current ??= Date.now();
       }
 
-      if (newLength < oldLength) {
-        setLetterStates((prev) =>
-          prev.map((state, i) => {
-            if (i >= newLength) {
-              return { ...state, typed: null };
-            }
-            return state;
-          }),
-        );
-      } else {
-        // A paste can add several characters at once, and can also replace a
-        // selection without changing the length — so start from the first
-        // index that actually differs, not from the old length, or replaced
-        // letters keep their stale colour hint.
-        let startIndex = 0;
-        while (
-          startIndex < oldLength &&
-          startIndex < newLength &&
-          userInput[startIndex] === newValue[startIndex]
-        ) {
-          startIndex++;
-        }
-        const endIndex = Math.min(newLength, letterStates.length) - 1;
-
-        if (endIndex >= startIndex) {
-          setLetterStates((prev) =>
-            prev.map((state, i) => {
-              if (i < startIndex || i > endIndex) return state;
-              const newChar = newValue[i];
-              const isCorrect = newChar.toLowerCase() === state.expected;
-              return {
-                ...state,
-                typed: newChar,
-                wasCorrectFirstTry:
-                  state.typed === null ? isCorrect : state.wasCorrectFirstTry,
-                wasEverWrong: state.wasEverWrong || !isCorrect,
-              };
-            }),
-          );
-        }
-      }
-
       setUserInput(newValue);
     },
-    [userInput, letterStates.length, startTime],
+    [userInput, startTime, currentWordIndex],
   );
 
   // Advance to next word
@@ -699,7 +649,6 @@ export function usePracticeSession({
     isLoading,
     isEmpty,
     sentenceMode,
-    letterStates,
     showFeedback,
     reveal, // Reveal state object from useReveal hook
     inputRef,

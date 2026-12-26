@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 export default function HowItWorks() {
   return (
     <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
-      <article className="mx-auto max-w-2xl">
+      <article className="@container mx-auto max-w-2xl">
           <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
             How LexiKey Works
           </h1>
@@ -47,15 +47,15 @@ export default function HowItWorks() {
               </h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
-                  <span className="w-12 shrink-0 font-bold text-primary">See</span>
+                  <span className="min-w-14 shrink-0 font-bold text-primary">See</span>
                   <span>The word appears on screen, engaging visual memory</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="w-12 shrink-0 font-bold text-primary">Hear</span>
+                  <span className="min-w-14 shrink-0 font-bold text-primary">Hear</span>
                   <span>Text-to-speech reads the word aloud, engaging auditory memory</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="w-12 shrink-0 font-bold text-primary">Type</span>
+                  <span className="min-w-14 shrink-0 font-bold text-primary">Type</span>
                   <span>Fingers learn the pattern, building muscle memory</span>
                 </li>
               </ul>
@@ -77,7 +77,7 @@ export default function HowItWorks() {
               This helps learners recognize rules that apply to many words, not just
               memorize individual words.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 @md:grid-cols-2 gap-4 mb-4">
               <div className="border-l-4 border-primary py-1 pl-4">
                 <h3 className="mb-1 font-bold">CVC Words</h3>
                 <p className="text-muted-foreground">

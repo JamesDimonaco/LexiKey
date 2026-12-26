@@ -33,7 +33,7 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "start-button",
-    title: "Start typing",
+    title: "Start practice",
     content:
       "Your level changes to fit you as you go. There is no timer.",
   },
@@ -209,6 +209,11 @@ function TourPanel({
       <DialogPrimitive.Content
         ref={panelRef}
         onInteractOutside={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => {
+          // Nothing opened the tour, so there is nothing to go back to
+          e.preventDefault();
+          document.querySelector<HTMLElement>("#main h1")?.focus();
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") onArrow("right");
           if (e.key === "ArrowLeft") onArrow("left");

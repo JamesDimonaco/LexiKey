@@ -32,7 +32,8 @@ export function ChoiceGroup<T extends string | number>({
   choices: Choice<T>[]
   value: T
   onChange: (value: T) => void
-  /** Grid columns for the options */
+  /** Grid columns for the options. Use container sizes (@md:), not screen sizes
+   * (md:): they are in rem, so big text gets fewer columns. */
   className?: string
   legendClassName?: string
 }) {
@@ -40,7 +41,7 @@ export function ChoiceGroup<T extends string | number>({
 
   return (
     <fieldset
-      className="min-w-0"
+      className="@container min-w-0"
       aria-describedby={description ? `${id}-description` : undefined}
     >
       <legend className={cn("font-semibold", legendClassName)}>{legend}</legend>
@@ -64,19 +65,24 @@ export function ChoiceGroup<T extends string | number>({
               checked={choice.value === value}
               disabled={choice.disabled}
               onChange={() => onChange(choice.value)}
+              // Without this the name would swallow the description too
+              aria-labelledby={`${id}-${choice.value}-label`}
               aria-describedby={
                 choice.description ? `${id}-${choice.value}` : undefined
               }
               // The ring is on the whole card instead
-              className="mt-[0.2em] size-5 shrink-0 appearance-none rounded-full border-2 border-input bg-card outline-none checked:border-[0.4rem] checked:border-primary disabled:border-dashed"
+              className="mt-[calc(0.8em-var(--spacing)*2.5)] size-5 shrink-0 appearance-none rounded-full border-2 border-input bg-card outline-none checked:border-[0.4rem] checked:border-primary disabled:border-dashed"
             />
             <span className="min-w-0">
-              <span className="flex flex-wrap items-center gap-x-2">
+              <span
+                id={`${id}-${choice.value}-label`}
+                className="flex flex-wrap items-center gap-x-2"
+              >
                 <span className="min-w-0 font-semibold" style={choice.labelStyle}>
                   {choice.label}
                 </span>
                 {choice.badge && (
-                  <span className="min-w-0 rounded-md bg-muted px-2 text-sm">
+                  <span className="min-w-0 rounded-md bg-muted px-2 text-[min(0.875rem,6cqi)]">
                     {choice.badge}
                   </span>
                 )}

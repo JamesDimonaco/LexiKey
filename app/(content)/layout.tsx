@@ -17,7 +17,8 @@ export default function ContentLayout({
     <>
       <SiteHeader>
         <Link href="/" className={buttonVariants()}>
-          Start Practicing
+          <span className="max-sm:hidden">Start practice</span>
+          <span className="sm:hidden">Practice</span>
         </Link>
       </SiteHeader>
       {children}

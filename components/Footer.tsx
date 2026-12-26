@@ -2,30 +2,30 @@ import Link from "next/link";
 
 const RESOURCES = [
   { href: "/welcome", label: "About LexiKey" },
-  { href: "/for-parents", label: "For Parents" },
-  { href: "/spelling-tutor", label: "Spelling Tutors" },
-  { href: "/for-teachers", label: "For Teachers" },
-  { href: "/placement-test", label: "Placement Test" },
-  { href: "/how-it-works", label: "How It Works" },
+  { href: "/for-parents", label: "For parents" },
+  { href: "/spelling-tutor", label: "Spelling tutors" },
+  { href: "/for-teachers", label: "For teachers" },
+  { href: "/placement-test", label: "Placement test" },
+  { href: "/how-it-works", label: "How it works" },
 ];
 
 const LEGAL = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms of service" },
 ];
 
 export function Footer() {
   return (
     <footer className="mt-16 border-t bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-[2fr_2fr_1fr]">
+      <div className="@container mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="grid gap-8 @2xl:grid-cols-[2fr_2fr_1fr]">
           <div className="max-w-sm">
             <p className="text-lg font-bold">LexiKey</p>
             <p className="mt-1 text-muted-foreground">
               Free spelling practice through typing. Helping kids learn to spell through repetition.
             </p>
           </div>
-          <FooterLinks title="Resources" links={RESOURCES} className="sm:grid-cols-2" />
+          <FooterLinks title="Resources" links={RESOURCES} className="@md:grid-cols-2" />
           <FooterLinks title="Legal" links={LEGAL} />
         </div>
 

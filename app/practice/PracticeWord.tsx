@@ -1,5 +1,3 @@
-import { LetterState } from "./types";
-
 type PracticeWordProps = {
   text: string;
   typed: string;
@@ -11,7 +9,6 @@ type PracticeWordProps = {
   blind?: boolean;
   /** Don't say right or wrong (dictation, the placement test) */
   neutral?: boolean;
-  letterStates?: LetterState[];
 };
 
 /**
@@ -24,7 +21,9 @@ export const fitWord = (largest: string, letters: number) =>
 
 /**
  * The word being typed, each letter on its own piece of ruled line. The line's
- * shape says what happened: thin = to do, thick = right, double = wrong.
+ * shape says what happened: thin = to do, thick = right, double = wrong. The
+ * word itself always shows its right spelling, so it is never drawn in red;
+ * letters that don't belong are red and struck out.
  *
  * Hidden from screen readers, which would spell it out letter by letter. The
  * typing box carries the word instead.
@@ -36,7 +35,6 @@ export function PracticeWord({
   hidden = false,
   blind = false,
   neutral = false,
-  letterStates,
 }: PracticeWordProps) {
   const noVerdict = neutral || blind || hidden;
   const extra = blind ? "" : typed.slice(text.length);
@@ -46,7 +44,6 @@ export function PracticeWord({
       {text.split("").map((char, i) => {
         const typedChar: string | undefined = typed[i];
         const isRight = typedChar?.toLowerCase() === char.toLowerCase();
-        const wasFixed = !noVerdict && isRight && letterStates?.[i]?.wasEverWrong;
 
         return (
           <span
@@ -68,9 +65,6 @@ export function PracticeWord({
               : hidden
                 ? (typedChar ?? "\u00a0")
                 : char}
-            {wasFixed && (
-              <span className="absolute -top-[0.1em] left-1/2 size-[0.16em] -translate-x-1/2 rounded-full border border-current bg-marker-fill" />
-            )}
           </span>
         );
       })}
@@ -78,7 +72,7 @@ export function PracticeWord({
         <span
           key={`extra-${i}`}
           className="letter"
-          data-tone={noVerdict ? "neutral" : "bad"}
+          data-tone={noVerdict ? "neutral" : "extra"}
         >
           {char}
         </span>

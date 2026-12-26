@@ -102,7 +102,7 @@ export default function SettingsPage() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 sm:py-12"
+        className="@container mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 sm:py-12"
       >
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
@@ -116,15 +116,16 @@ export default function SettingsPage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <Preview className="lg:sticky lg:top-6 lg:order-last" />
-
-          <div className="space-y-6">
+        {/* One column: the preview stays above the reading choices, and leaves
+            with them. Two: it stays beside everything. */}
+        <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="space-y-6 @min-[52rem]:contents">
+            <Preview />
             <Section title="Reading">
               <ChoiceGroup
                 legend="Font"
                 description="No font is proven to help everyone. Pick the one that feels easiest."
-                className="sm:grid-cols-2"
+                className="@lg:grid-cols-2"
                 value={settings.font}
                 onChange={(font) => change({ font })}
                 choices={[
@@ -133,32 +134,32 @@ export default function SettingsPage() {
                     label: "Atkinson",
                     badge: "Recommended",
                     description: "Letters that look alike are drawn differently.",
-                    labelStyle: { fontFamily: "var(--font-atkinson)" },
+                    labelStyle: fontSample("var(--font-atkinson)"),
                   },
                   {
                     value: "lexend",
                     label: "Lexend",
                     description: "Wide, round letters with room between them.",
-                    labelStyle: { fontFamily: "var(--font-lexend)" },
+                    labelStyle: fontSample("var(--font-lexend)"),
                   },
                   {
                     value: "arial",
                     label: "Arial",
                     description: "Plain and familiar.",
-                    labelStyle: { fontFamily: "Arial, Helvetica, sans-serif" },
+                    labelStyle: fontSample("Arial, Helvetica, sans-serif"),
                   },
                   {
                     value: "opendyslexic",
                     label: "OpenDyslexic",
                     description:
                       "Heavy at the bottom. Studies found it does not improve reading, but some people prefer it.",
-                    labelStyle: { fontFamily: "var(--font-opendyslexic)" },
+                    labelStyle: fontSample("var(--font-opendyslexic)"),
                   },
                 ]}
               />
               <ChoiceGroup
                 legend="Text size"
-                className="sm:grid-cols-6 sm:*:col-span-2 sm:*:nth-[n+4]:col-span-3"
+                className="@lg:grid-cols-6 @lg:*:col-span-2 @lg:*:nth-[n+4]:col-span-3"
                 value={settings.textSize}
                 onChange={(textSize) => change({ textSize })}
                 choices={[
@@ -171,7 +172,7 @@ export default function SettingsPage() {
               />
               <ChoiceGroup
                 legend="Space between letters and words"
-                className="sm:grid-cols-3"
+                className="@lg:grid-cols-3"
                 value={settings.letterSpacing}
                 onChange={(letterSpacing) => change({ letterSpacing })}
                 choices={[
@@ -182,7 +183,7 @@ export default function SettingsPage() {
               />
               <ChoiceGroup
                 legend="Background"
-                className="sm:grid-cols-3"
+                className="@lg:grid-cols-3"
                 value={(isHydrated && theme) || "dark"}
                 onChange={setTheme}
                 choices={[
@@ -212,7 +213,7 @@ export default function SettingsPage() {
               </p>
               <ChoiceGroup
                 legend="Who speaks"
-                className="sm:grid-cols-2"
+                className="@md:grid-cols-2"
                 value={settings.voice}
                 onChange={(voice) => change({ voice })}
                 choices={[
@@ -222,7 +223,7 @@ export default function SettingsPage() {
               />
               <ChoiceGroup
                 legend="Speed"
-                className="sm:grid-cols-2 xl:grid-cols-4"
+                className="@2xs:grid-cols-2 @xl:grid-cols-4"
                 value={settings.voiceSpeed}
                 onChange={(voiceSpeed) => change({ voiceSpeed })}
                 choices={withSaved(SPEEDS, {
@@ -240,7 +241,7 @@ export default function SettingsPage() {
               <ChoiceGroup
                 legend="Capital letters"
                 description="Start some words with a capital."
-                className="sm:grid-cols-3"
+                className="@lg:grid-cols-3"
                 value={settings.capitalFrequency}
                 onChange={(capitalFrequency) => change({ capitalFrequency })}
                 choices={[...HOW_OFTEN]}
@@ -248,7 +249,7 @@ export default function SettingsPage() {
               <ChoiceGroup
                 legend="Punctuation"
                 description="Add a period, comma or other mark to some words."
-                className="sm:grid-cols-3"
+                className="@lg:grid-cols-3"
                 value={settings.punctuationFrequency}
                 onChange={(punctuationFrequency) =>
                   change({ punctuationFrequency })
@@ -264,7 +265,7 @@ export default function SettingsPage() {
               <ChoiceGroup
                 legend="Mix of words"
                 description="What goes into a Smart mix session."
-                className="sm:grid-cols-2"
+                className="@md:grid-cols-2"
                 value={mix}
                 onChange={(value) => {
                   const [strugglePercent, newPercent, confidencePercent] = value
@@ -280,7 +281,7 @@ export default function SettingsPage() {
               <ChoiceGroup
                 legend="Easy words to warm up"
                 description="How many easy words come first in a session."
-                className="grid-cols-3 sm:grid-cols-6"
+                className="@2xs:grid-cols-3 @lg:grid-cols-6"
                 value={settings.startingBoosters}
                 onChange={(startingBoosters) => change({ startingBoosters })}
                 choices={[0, 1, 2, 3, 4, 5].map((n) => ({
@@ -350,6 +351,12 @@ export default function SettingsPage() {
   );
 }
 
+/** A font's name in its own letters, small enough to stay on one line */
+const fontSample = (fontFamily: string) => ({
+  fontFamily,
+  fontSize: "min(1em, 5.8cqi)",
+});
+
 function Section({
   title,
   children,
@@ -361,7 +368,7 @@ function Section({
   return (
     <section
       aria-labelledby={id}
-      className="space-y-8 rounded-2xl border bg-card p-5 sm:p-8"
+      className="space-y-8 rounded-2xl border bg-card p-5 @min-[52rem]:col-start-1 sm:p-8"
     >
       <h2 id={id} className="mb-5 text-2xl font-bold">
         {title}
@@ -372,16 +379,20 @@ function Section({
 }
 
 /** The real typing letters and real body text, so what you see is what you get */
-function Preview({ className }: { className: string }) {
+function Preview() {
   return (
     <section
       aria-labelledby="preview-heading"
-      className={`rounded-2xl border-2 border-primary bg-card p-5 sm:p-6 ${className}`}
+      // Only sticks on a tall enough screen, or it would cover what it previews
+      className="z-10 rounded-2xl border-2 border-primary bg-card px-5 py-3 tall:sticky tall:top-3 @min-[52rem]:col-start-2 @min-[52rem]:row-span-5 @min-[52rem]:row-start-1 @min-[52rem]:p-6"
     >
-      <h2 id="preview-heading" className="text-lg font-bold">
+      <h2
+        id="preview-heading"
+        className="text-lg font-bold @max-[52rem]:sr-only"
+      >
         How it will look
       </h2>
-      <p className="@container my-4 font-bold">
+      <p className="@container mb-1 font-bold @min-[52rem]:my-4">
         <span style={{ fontSize: fitWord("3rem", 7) }}>
           <PracticeWord text="problem" typed="prod" showMarker />
         </span>
@@ -389,7 +400,7 @@ function Preview({ className }: { className: string }) {
           A sample word, half typed, with one mistake.
         </span>
       </p>
-      <p>
+      <p className="@max-[52rem]:line-clamp-2">
         Bella and Doug paid 11 pounds for a big quilt. I will dip it in the pond
         and peg it up by dusk.
       </p>

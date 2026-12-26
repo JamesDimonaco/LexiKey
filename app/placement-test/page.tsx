@@ -649,6 +649,7 @@ export default function PlacementTest() {
         </div>
 
         <TypingSheet
+          wordIndex={currentWordIndex}
           inputRef={inputRef}
           value={userInput}
           onChange={(e) => {
@@ -667,6 +668,7 @@ export default function PlacementTest() {
           {(isFocused) => (
             <div className="@container py-6 text-center font-bold">
               <div
+                data-current-word
                 style={{
                   fontSize: fitWord(
                     "4.75rem",

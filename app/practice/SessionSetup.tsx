@@ -118,7 +118,7 @@ export function SessionSetup({
     : [...LENGTHS, settings.sessionWordCount].sort((a, b) => a - b);
 
   return (
-    <>
+    <div className="@container">
       {showIntro ? (
         <>
           <WhatIsThis onStart={handleStart} />
@@ -149,7 +149,7 @@ export function SessionSetup({
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="divide-y rounded-2xl border bg-card px-5 sm:px-8 [&>*]:py-7">
           <div data-tour="focus-picker">
             <ChoiceGroup
@@ -191,7 +191,7 @@ export function SessionSetup({
               <div className="mt-6">
                 <ChoiceGroup
                   legend="Which pattern?"
-                  className="sm:grid-cols-2"
+                  className="@md:grid-cols-2"
                   value={patternId}
                   onChange={(id) => setFocus({ type: "pattern", patternId: id })}
                   choices={PHONICS_PATTERNS.map((pattern) => ({
@@ -208,7 +208,7 @@ export function SessionSetup({
             <h2 className="text-xl font-bold">How to practice</h2>
             <ChoiceGroup
               legend="Each word is"
-              className="sm:grid-cols-2"
+              className="@md:grid-cols-2"
               value={settings.dictationMode ? "listen" : "see"}
               onChange={(v) => updateSettings({ dictationMode: v === "listen" })}
               choices={[
@@ -218,7 +218,7 @@ export function SessionSetup({
             />
             <ChoiceGroup
               legend="Words come"
-              className="sm:grid-cols-2"
+              className="@md:grid-cols-2"
               value={config.flow}
               onChange={(flow) => setConfig((prev) => ({ ...prev, flow }))}
               choices={[
@@ -238,7 +238,7 @@ export function SessionSetup({
             <ChoiceGroup
               legend="How many words"
               legendClassName="text-xl font-bold"
-              className="grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]"
+              className="grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]"
               value={settings.sessionWordCount}
               onChange={(sessionWordCount) => updateSettings({ sessionWordCount })}
               choices={lengths.map((words) => ({
@@ -273,6 +273,6 @@ export function SessionSetup({
           {aside}
         </div>
       </div>
-    </>
+    </div>
   );
 }

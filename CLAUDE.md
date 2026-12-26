@@ -23,6 +23,8 @@ the revenue; the free B2C tier is the funnel.
 
 - Reading settings (`lib/settings.ts`) become `data-*` attributes on `<html>`; `globals.css` holds what they do.
   Never write settings on load: only a person changing one may save. Size text in `rem` so Text size works.
+- Columns use container sizes (`@md:`), not screen sizes (`md:`): container `rem` follows Text size, so big text
+  gets fewer columns. Check layouts at Largest with extra-wide spacing.
 - One yellow button (`variant="action"`) per screen. State is shown by shape and colour, never colour alone.
 - Fonts are self-hosted (OFL). No dyslexia font has good evidence; OpenDyslexic stays as a preference. Keep
   letter and word spacing moving together. Don't subset or edit the OpenDyslexic files: its name is reserved.

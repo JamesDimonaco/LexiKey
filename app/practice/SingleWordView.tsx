@@ -7,13 +7,11 @@ import { DictationControls } from "./DictationControls";
 import { PracticeWord, fitWord } from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
 import { announceWord } from "./announceWord";
-import { LetterState } from "./types";
 
 export type TypingViewProps = {
   words: Word[];
   currentWordIndex: number;
   userInput: string;
-  letterStates: LetterState[];
   results: WordResult[];
   inputRef: React.RefObject<HTMLInputElement | null>;
   onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -33,7 +31,6 @@ export function SingleWordView({
   words,
   currentWordIndex,
   userInput,
-  letterStates,
   results,
   showFeedback,
   inputRef,
@@ -64,6 +61,7 @@ export function SingleWordView({
 
   return (
     <TypingSheet
+      wordIndex={currentWordIndex}
       inputRef={inputRef}
       value={userInput}
       onChange={onInputChange}
@@ -75,7 +73,13 @@ export function SingleWordView({
       announcement={
         isFullButWrong && !showFeedback
           ? hint
-          : announceWord({ words, currentWordIndex, results, dictationMode })
+          : announceWord({
+              words,
+              currentWordIndex,
+              results,
+              dictationMode,
+              isRevealed: reveal.isRevealed,
+            })
       }
       locked={dictationMode && reveal.isRevealed}
       controls={
@@ -104,6 +108,7 @@ export function SingleWordView({
 
           <div className="@container py-2 text-center font-bold">
             <div
+              data-current-word
               style={{
                 fontSize: fitWord(
                   "4.75rem",
@@ -114,7 +119,6 @@ export function SingleWordView({
               <PracticeWord
                 text={word.text}
                 typed={userInput}
-                letterStates={letterStates}
                 showMarker={isFocused && !showFeedback}
                 hidden={isHidden}
                 blind={blindMode}

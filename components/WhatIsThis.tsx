@@ -43,7 +43,7 @@ export function WhatIsThis({ onStart }: { onStart: () => void }) {
 
   return (
     <section aria-labelledby="what-is-this-heading" className="mb-12">
-      <div className="grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-center gap-x-12 gap-y-8 @min-[52rem]:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
           <h1
             id="what-is-this-heading"
@@ -58,7 +58,7 @@ export function WhatIsThis({ onStart }: { onStart: () => void }) {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button variant="action" size="lg" onClick={onStart}>
-              Start typing
+              Start practice
             </Button>
             <p className="text-muted-foreground">
               Or read{" "}
@@ -81,7 +81,7 @@ export function WhatIsThis({ onStart }: { onStart: () => void }) {
         {/* A picture of what is about to happen. Nothing to read out. */}
         <div
           aria-hidden="true"
-          className="rounded-2xl border bg-card px-6 py-10 text-center max-sm:hidden"
+          className="rounded-2xl border bg-card px-6 py-10 text-center @max-md:hidden"
         >
           <p className="@container font-bold">
             <span style={{ fontSize: fitWord("4rem", 5) }}>
@@ -91,7 +91,7 @@ export function WhatIsThis({ onStart }: { onStart: () => void }) {
         </div>
       </div>
 
-      <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+      <ul className="mt-10 grid grid-cols-1 gap-5 @3xl:grid-cols-3">
         {POINTS.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex gap-3">
             <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />

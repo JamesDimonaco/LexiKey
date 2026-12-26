@@ -10,7 +10,6 @@ export function SentenceModeView({
   words,
   currentWordIndex,
   userInput,
-  letterStates,
   results,
   inputRef,
   onInputChange,
@@ -27,6 +26,7 @@ export function SentenceModeView({
 
   return (
     <TypingSheet
+      wordIndex={currentWordIndex}
       inputRef={inputRef}
       value={userInput}
       onChange={onInputChange}
@@ -48,6 +48,7 @@ export function SentenceModeView({
         currentWordIndex,
         results,
         dictationMode,
+        isRevealed: reveal.isRevealed,
       })}
       locked={dictationMode && reveal.isRevealed}
       controls={
@@ -78,13 +79,13 @@ export function SentenceModeView({
                   return (
                     <span
                       key={word.id}
-                      className="rounded-lg bg-primary-soft px-1.5 pb-0.5 outline-2 outline-primary"
+                      data-current-word
+                    className="rounded-lg bg-primary-soft px-1.5 pb-0.5 outline-2 outline-primary"
                     >
                       {!dictationMode && <span className="sr-only">{word.text} </span>}
                       <PracticeWord
                         text={word.text}
                         typed={userInput}
-                        letterStates={letterStates}
                         showMarker={isFocused}
                         hidden={dictationMode && !reveal.isRevealed}
                         blind={blindMode}
@@ -106,7 +107,7 @@ export function SentenceModeView({
                   ) : (
                     <span
                       key={word.id}
-                      className="border-b-5 border-double border-bad px-1.5 text-bad"
+                      className="border-b-5 border-double border-bad px-1.5"
                     >
                       {word.text}
                       <span className="sr-only"> (missed)</span>

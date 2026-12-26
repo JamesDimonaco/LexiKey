@@ -48,11 +48,11 @@ export default function Welcome() {
 
       <TypingDemo />
 
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <section className="@container mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <h2 className="mb-8 text-3xl font-bold leading-tight">
           What makes it different
         </h2>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-6 @2xl:grid-cols-3">
           <Feature
             icon={<Keyboard className="h-6 w-6" aria-hidden="true" />}
             title="Words grouped by rule"
