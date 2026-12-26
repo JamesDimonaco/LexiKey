@@ -13,6 +13,7 @@ import {
   AdaptiveSessionGenerator,
   SessionOptions,
 } from "@/lib/AdaptiveEngine";
+import { readSwipe } from "@/lib/swipe";
 import { calculateNewUserLevel } from "@/lib/userLevel";
 import {
   ThresholdParams,
@@ -183,6 +184,8 @@ export function usePracticeSession({
   const submittedIndexRef = useRef<number | null>(null);
   // A word the phone keyboard put in with its own space, so it is finished
   const suggestionRef = useRef<string | null>(null);
+  // The next word, when swiping it in finished the one before (lib/swipe.ts)
+  const swipedRef = useRef<string | null>(null);
   // The session "New words" or a restart just replaced. React can still run its
   // last word's submit afterwards, which would land in the new session.
   const replacedWordsRef = useRef<Word[] | null>(null);
@@ -246,6 +249,12 @@ export function usePracticeSession({
   // Start each word fresh
   useEffect(() => {
     if (currentWord) {
+      const swiped = swipedRef.current;
+      swipedRef.current = null;
+      if (swiped) {
+        setUserInput(swiped.trim());
+        if (swiped.endsWith(" ")) suggestionRef.current = swiped.trim();
+      }
       setStartTime(null); // Timer starts on first keystroke, not when word appears
       setBackspaceCount(0);
       setShowFeedback(null);
@@ -295,8 +304,11 @@ export function usePracticeSession({
 
       const accuracy =
         allResults.filter((r) => r.correct).length / allResults.length;
+      // Words swiped or tapped in whole have no time
+      const timedCount = allResults.filter((r) => r.timeSpent > 0).length;
       const avgTimePerWord =
-        allResults.reduce((sum, r) => sum + r.timeSpent, 0) / allResults.length;
+        allResults.reduce((sum, r) => sum + r.timeSpent, 0) /
+        Math.max(timedCount, 1);
       const newLevel = calculateNewUserLevel(
         effectiveLevel,
         accuracy,
@@ -543,8 +555,8 @@ export function usePracticeSession({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       // Phone keyboards don't say which key it was, so Space only shows up in
       // the text
-      const newValue = e.target.value.trim();
-      if (e.target.value.endsWith(" ") && newValue === userInput) {
+      let value = e.target.value;
+      if (value.endsWith(" ") && value.trim() === userInput) {
         // As a repeat: phones have no key to press on the results screen
         pressSpace(true);
         return;
@@ -552,18 +564,35 @@ export function usePracticeSession({
 
       // Fingers carry on after a word has finished by itself
       if (submittedIndexRef.current === currentWordIndex) return;
-      // A tapped suggestion brings its own space: "cat " in one go
-      if (e.target.value.endsWith(" ")) suggestionRef.current = newValue;
-
-      // Start timer on first keystroke (when going from 0 to 1 character)
-      if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
-        setStartTime(Date.now());
-        sessionStartRef.current ??= Date.now();
+      const swipe = readSwipe(userInput, value, currentWord?.text ?? "");
+      if (swipe && swipe.finishes && sentenceMode) {
+        swipedRef.current = swipe.rest;
+        submitSentenceWord();
+        return;
       }
+      // One at a time, the next word isn't in sight, so it is another try
+      if (swipe) value = swipe.rest;
+
+      const newValue = value.trim();
+      // A tapped suggestion brings its own space: "cat " in one go
+      if (value.endsWith(" ")) suggestionRef.current = newValue;
+
+      if (newValue) sessionStartRef.current ??= Date.now();
+      // A whole word at once took no typing to time. Timing it would count the
+      // look at the next word as a struggle with this one.
+      const isWholeWord = swipe || (!userInput && newValue.length > 1);
+      if (newValue && !isWholeWord) setStartTime((time) => time ?? Date.now());
 
       setUserInput(newValue);
     },
-    [userInput, startTime, currentWordIndex, pressSpace],
+    [
+      userInput,
+      currentWord,
+      currentWordIndex,
+      sentenceMode,
+      pressSpace,
+      submitSentenceWord,
+    ],
   );
 
   // Auto-advance correctly typed words. In single-word mode every correct
@@ -580,7 +609,7 @@ export function usePracticeSession({
       userInput.length < currentWord.text.length &&
       currentWord.text.toLowerCase().startsWith(userInput.toLowerCase());
     const isSuggestion = userInput === suggestionRef.current && !isUnfinished;
-    suggestionRef.current = null;
+    if (userInput) suggestionRef.current = null;
 
     if (!isSuggestion) {
       if (userInput.toLowerCase() !== currentWord.text.toLowerCase()) return;
@@ -616,6 +645,7 @@ export function usePracticeSession({
     setBackspaceCount(0);
     setShowFeedback(null);
     submittedIndexRef.current = null;
+    swipedRef.current = null;
     replacedWordsRef.current = sessionWords;
     clearTimeout(nextWordTimerRef.current); // Or it skips the new first word
     lastSpokenWordIdRef.current = "";

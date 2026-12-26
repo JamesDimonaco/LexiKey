@@ -8,6 +8,7 @@ import {
   wordTime,
   type ChallengeSetup,
 } from "./challenges";
+import { readSwipe } from "./swipe";
 import type { ThresholdParams } from "./thresholdCalculator";
 import type { Word } from "./types";
 
@@ -136,6 +137,14 @@ function countTime(state: RunState, now: number): RunState {
 }
 
 function typeInto(state: RunState, value: string, now: number): RunState {
+  const swipe = readSwipe(state.typed, value, wordAt(state, state.index).text);
+  if (swipe) {
+    const next = swipe.finishes
+      ? typeInto(state, `${state.typed} `, now)
+      : state;
+    return next.over ? next : typeInto(next, swipe.rest, now);
+  }
+
   const typed = value.trim();
   const isStarting = typed.length > 0 && state.wordSeconds === null;
   const run: RunState = {

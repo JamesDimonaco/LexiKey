@@ -167,15 +167,15 @@ export function useTTS(
     }).catch((err: DOMException) => {
       if (err.name === "AbortError") return; // Stopped by the next word
       speakingRef.current = false;
-      // Only cache a file the browser actually looked for and did not find.
-      // An autoplay block, or a dropped connection on school wifi, says
-      // nothing about whether the file exists — caching either would serve the
-      // mangled synth voice for the rest of the session.
-      const absent =
-        audio.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED &&
-        navigator.onLine !== false;
-      if (err.name !== "NotAllowedError" && absent) {
-        missingAudio.add(key);
+      // The browser gives a missing file and a dropped connection the same
+      // error, so ask. Caching a drop on school wifi would serve the mangled
+      // synth voice for the rest of the session.
+      if (audio.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
+        fetch(audio.src, { method: "HEAD" })
+          .then(({ status }) => {
+            if (status === 404) missingAudio.add(key);
+          })
+          .catch(() => {}); // Still no connection
       }
       speakViaSynth(text);
     });

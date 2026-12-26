@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SignUpButton, SignedOut, useUser } from "@clerk/nextjs";
 import { getPattern, PHONICS_PATTERNS } from "@/lib/phonicsPatterns";
 import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
+import { CHALLENGES_PARAM } from "@/app/practice/challenges/challengesParam";
 import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import {
   updateUserProperties,
   trackFunnelStep,
 } from "@/hooks/usePostHog";
+import { readSwipe } from "@/lib/swipe";
 import { calculateThresholdFromPlacementTest } from "@/lib/thresholdCalculator";
 
 // Adaptive Placement Test Word Pool
@@ -560,6 +562,9 @@ export default function PlacementTest() {
     const { determinedLevel, identifiedStruggleGroups, wordResults } =
       calculatedResult;
     const correctCount = wordResults.filter((r) => r.correct).length;
+    const isBoundForChallenges = new URLSearchParams(
+      window.location.search,
+    ).has(CHALLENGES_PARAM);
 
     return (
       <>
@@ -607,10 +612,10 @@ export default function PlacementTest() {
 
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
-                href="/"
+                href={isBoundForChallenges ? `/?${CHALLENGES_PARAM}` : "/"}
                 className={buttonVariants({ variant: "action", size: "lg" })}
               >
-                Start practice
+                {isBoundForChallenges ? "Go to challenges" : "Start practice"}
               </Link>
               <SignedOut>
                 <SignUpButton mode="modal">
@@ -663,7 +668,8 @@ export default function PlacementTest() {
           onChange={(e) => {
             // Phone keyboards don't say which key it was, so Space only shows
             // up in the text
-            const newValue = e.target.value.trim();
+            const swipe = readSwipe(userInput, e.target.value, word);
+            const newValue = (swipe?.rest ?? e.target.value).trim();
             if (e.target.value.endsWith(" ") && newValue === userInput) {
               if (userInput) handleSubmitWord();
               return;
