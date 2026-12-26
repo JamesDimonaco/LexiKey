@@ -83,7 +83,7 @@ function HomeContent() {
   if (!isAnonymous && currentUser && !currentUser.stats.hasCompletedPlacementTest && !skippedPlacementTest) {
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
-        <h1 className="text-3xl font-bold">Welcome to LexiKey!</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">Welcome to LexiKey!</h1>
         <p className="mb-8 mt-2 text-lg text-muted-foreground">
           Take a quick placement test, so you start with words at the right
           level.

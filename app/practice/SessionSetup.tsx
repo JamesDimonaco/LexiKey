@@ -171,7 +171,7 @@ export function SessionSetup({
                     label: "Smart mix",
                     badge: "Recommended",
                     description:
-                      "Words at your level: some review, some new, a few easy ones.",
+                      "Words at your level: some tricky, some new, a few easy ones.",
                   },
                   {
                     value: "review",
@@ -181,7 +181,7 @@ export function SessionSetup({
                         : "My tricky words",
                     description:
                       struggleWordCount > 0
-                        ? "Only the words you have missed, until they stick."
+                        ? "Words you have missed, then others at your level."
                         : "None yet. Words you miss will collect here.",
                     disabled: struggleWordCount === 0,
                   },

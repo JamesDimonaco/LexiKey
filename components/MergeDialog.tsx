@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { formatLevel } from "@/lib/formatLevel";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 
@@ -18,6 +19,8 @@ type MergeDialogProps = {
   onMerge: (useAccountLevel: boolean) => Promise<void>;
   onDiscard: () => void;
 };
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 export function MergeDialog({
   anonymousData,
@@ -43,26 +46,21 @@ export function MergeDialog({
   };
 
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
-      <h1 className="text-3xl font-bold">
+    <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-5 sm:p-10">
+      <h1 className="text-3xl font-bold sm:text-4xl">
         We found practice data on this device
       </h1>
       <p className="mt-2 text-lg text-muted-foreground">
-        You practiced here before you signed in. You can add it to your account.
+        You practiced here before you signed in. Add it to your account?
       </p>
 
-      <div className="my-6 divide-y rounded-xl border px-5">
+      <div className="my-4 divide-y rounded-xl border px-5">
         <p className="py-3">
-          <strong>This device:</strong> {anonymousData.totalWords} words typed,{" "}
-          {anonymousData.struggleWordsCount} tricky words
+          <strong>This device:</strong> {count(anonymousData.totalWords, "word")} typed,{" "}
+          {count(anonymousData.struggleWordsCount, "tricky word")}
         </p>
         <p className="py-3">
-          <strong>Your account:</strong> {accountData.totalWords} words typed
-        </p>
-        <p className="py-3">
-          <strong>Added together:</strong>{" "}
-          {anonymousData.totalWords + accountData.totalWords} words typed, and
-          the tricky words from both
+          <strong>Your account:</strong> {count(accountData.totalWords, "word")} typed
         </p>
       </div>
 
@@ -74,16 +72,16 @@ export function MergeDialog({
         choices={[
           {
             value: "account",
-            label: `Account: level ${accountData.currentLevel.toFixed(1)}`,
+            label: `Account: level ${formatLevel(accountData.currentLevel)}`,
           },
           {
             value: "device",
-            label: `Device: level ${anonymousData.currentLevel.toFixed(1)}`,
+            label: `Device: level ${formatLevel(anonymousData.currentLevel)}`,
           },
         ]}
       />
 
-      <div className="mt-8 flex flex-wrap gap-4">
+      <div className="mt-4 flex flex-wrap gap-4 sm:mt-8">
         <Button
           variant="action"
           size="lg"
@@ -117,8 +115,9 @@ export function MergeDialog({
           className="mt-6 rounded-xl border-2 border-bad p-5"
         >
           <p id="delete-question">
-            Delete {anonymousData.totalWords} words and{" "}
-            {anonymousData.struggleWordsCount} tricky words from this device?
+            Delete {count(anonymousData.totalWords, "word")} and{" "}
+            {count(anonymousData.struggleWordsCount, "tricky word")} from this
+            device?
             You can&apos;t undo this.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">

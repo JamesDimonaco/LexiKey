@@ -2,17 +2,22 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { SignInButton, SignedOut, useUser } from "@clerk/nextjs";
+import { SignUpButton, SignedOut, useUser } from "@clerk/nextjs";
 import { getPattern, PHONICS_PATTERNS } from "@/lib/phonicsPatterns";
 import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
 import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
+import { Loading } from "@/components/Loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Word, PhonicsGroup, PlacementTestResult } from "@/lib/types";
 import { useMutation, useQuery, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAnonymousUser } from "@/hooks/useAnonymousUser";
+import {
+  WORDS_WORTH_ASKING_ABOUT,
+  useLeaveWarning,
+} from "@/hooks/useLeaveWarning";
 import { useSyncPlacementData } from "@/hooks/useSyncPlacementData";
 import {
   usePostHogPageView,
@@ -299,6 +304,8 @@ export default function PlacementTest() {
     setStartTime(null); // Timer starts on first keystroke, not when the word appears
     setBackspaceCount(0);
   }, [currentWordIndex]);
+
+  useLeaveWarning(!isComplete && currentWordIndex >= WORDS_WORTH_ASKING_ABOUT);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace") {
@@ -607,14 +614,14 @@ export default function PlacementTest() {
                 Start practice
               </Link>
               <SignedOut>
-                <SignInButton mode="modal">
-                  <Button size="lg">Sign in to save this</Button>
-                </SignInButton>
+                <SignUpButton mode="modal">
+                  <Button size="lg">Sign up for free</Button>
+                </SignUpButton>
               </SignedOut>
             </div>
             <SignedOut>
               <p className="mt-5 text-muted-foreground">
-                Your result is saved on this device. Sign in to use it anywhere.
+                Your result is saved on this device. Sign up to use it anywhere.
               </p>
             </SignedOut>
           </div>
@@ -634,9 +641,9 @@ export default function PlacementTest() {
         tabIndex={-1}
         className="mx-auto max-w-4xl px-4 py-8 outline-none sm:px-6 sm:py-12"
       >
-        <h1 className="text-3xl font-bold sm:text-4xl">Find your level</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">Placement test</h1>
         <p className="mb-6 mt-2 text-lg text-muted-foreground">
-          Type each word as best you can. There&apos;s no rush.
+          Type each word as best you can. There&apos;s no rush. This sets your level.
         </p>
 
         <p className="mb-2 font-semibold">{wordCount}</p>
@@ -649,6 +656,7 @@ export default function PlacementTest() {
           />
         </div>
 
+        {currentWord ? (
         <TypingSheet
           wordIndex={currentWordIndex}
           inputRef={inputRef}
@@ -696,13 +704,16 @@ export default function PlacementTest() {
                 <PracticeWord
                   text={word}
                   typed={userInput}
-                  showMarker={isFocused && word !== ""}
+                  showMarker={isFocused}
                   hidden
                 />
               </div>
             </div>
           )}
         </TypingSheet>
+        ) : (
+          <Loading />
+        )}
       </main>
     </>
   );

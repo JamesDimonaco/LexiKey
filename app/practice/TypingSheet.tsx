@@ -13,8 +13,10 @@ type TypingSheetProps = {
   label: string;
   /** One line under the word: what to do next */
   hint: string;
-  /** Read out when it changes. Word by word, never letter by letter. */
+  /** Read out when it changes: once for each word */
   announcement: string;
+  /** Read out too, but on its own, so clearing it never repeats the other */
+  note?: string;
   /** The word is showing in dictation: look, don't type */
   locked?: boolean;
   controls?: React.ReactNode;
@@ -35,6 +37,7 @@ export function TypingSheet({
   label,
   hint,
   announcement,
+  note,
   locked = false,
   controls,
   children,
@@ -60,8 +63,10 @@ export function TypingSheet({
     const observer = new ResizeObserver(place);
     observer.observe(sheet);
     return () => observer.disconnect();
-  }, [inputRef, wordIndex]);
+    // value: extra letters shrink the word without resizing the sheet
+  }, [inputRef, wordIndex, value]);
 
+  // On every letter too: typing stops a smooth scroll part way
   useEffect(() => {
     const isCalm =
       wordIndex === 0 ||
@@ -70,16 +75,19 @@ export function TypingSheet({
       block: "nearest",
       behavior: isCalm ? "instant" : "smooth",
     });
-  }, [inputRef, wordIndex]);
+  }, [inputRef, wordIndex, value]);
 
   // Paused, and someone just types: the letter goes in the box, not nowhere
   useEffect(() => {
     if (isFocused) return;
     const resume = (e: KeyboardEvent) => {
-      if (e.key.length !== 1 || e.key === " ") return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if ((e.target as Element).closest("input, textarea, [role=dialog], [role=group]"))
-        return;
+      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as Element;
+      if (target.closest("input, textarea, [role=dialog]")) return;
+      if (e.key === " ") {
+        if (target.closest("button, a")) return;
+        e.preventDefault(); // Or the page would scroll
+      }
       inputRef.current?.focus();
     };
     document.addEventListener("keydown", resume);
@@ -99,6 +107,9 @@ export function TypingSheet({
     >
       <p role="status" className="sr-only">
         {announcement}
+      </p>
+      <p role="status" className="sr-only">
+        {note}
       </p>
 
       {children(isFocused)}
@@ -127,7 +138,7 @@ export function TypingSheet({
         spellCheck={false}
         aria-label={label}
         aria-describedby={hintId}
-        className="absolute inset-x-0 top-0 scroll-my-28 opacity-0"
+        className="absolute inset-x-0 top-0 min-h-11 scroll-my-28 opacity-0"
       />
 
       {controls && (
@@ -140,7 +151,7 @@ export function TypingSheet({
         {isFocused ? (
           hint
         ) : (
-          <span className="inline-block rounded-lg border border-marker bg-marker-fill px-3 py-0.5 font-semibold text-black">
+          <span className="inline-block rounded-lg border border-marker bg-marker-fill px-3 py-0.5 font-semibold text-marker-foreground">
             <span className="pointer-coarse:hidden">
               Paused. Type a letter or click here to carry on.
             </span>

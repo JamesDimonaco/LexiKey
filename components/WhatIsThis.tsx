@@ -17,7 +17,7 @@ const POINTS = [
   {
     icon: Ear,
     title: "Or type what you hear",
-    body: "Switch to listening and the word is spoken instead. It is harder, and scored separately.",
+    body: "Choose spoken aloud and you hear the word instead. It is harder, and scored separately.",
   },
   {
     icon: Repeat,

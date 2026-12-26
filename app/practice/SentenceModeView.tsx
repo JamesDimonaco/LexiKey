@@ -1,9 +1,10 @@
 "use client";
 
 import { DictationControls } from "./DictationControls";
-import { PracticeWord, fitWord, lettersDrawn } from "./PracticeWord";
+import { cn } from "@/lib/utils";
+import { PracticeWord, StillWord, fitWord, lettersDrawn } from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
-import { announceWord } from "./announceWord";
+import { NO_SOUND, announceWord, listeningNote } from "./announceWord";
 import type { TypingViewProps } from "./SingleWordView";
 
 export function SentenceModeView({
@@ -19,12 +20,14 @@ export function SentenceModeView({
   dictationMode,
   reveal,
   onRepeat,
+  hasNoSound,
 }: TypingViewProps) {
   const currentWord = words[currentWordIndex];
   const longestWord = Math.max(
-    ...words.map((word) => word.text.length),
+    ...words.map((word) => word.text.length + 1),
     lettersDrawn(currentWord.text, userInput),
   );
+  const isLastWord = currentWordIndex === words.length - 1;
   const hasTrickyWords = words.some((word) => word.isStruggle);
 
   return (
@@ -42,16 +45,25 @@ export function SentenceModeView({
       hint={
         dictationMode && reveal.isRevealed
           ? "Hide the word to keep typing."
-          : dictationMode
-            ? "Type the word you hear, then press Space."
-            : "Type the marked word, then press Space."
+          : hasNoSound
+            ? NO_SOUND
+            : isLastWord
+            ? "The last word. It finishes by itself when it is right, or when you press Space."
+            : dictationMode
+              ? "Type the word you hear, then press Space."
+              : "Type the marked word, then press Space."
       }
       announcement={announceWord({
         words,
         currentWordIndex,
         results,
         dictationMode,
+      })}
+      note={listeningNote({
+        text: currentWord.text,
+        userInput,
         reveal,
+        hasNoSound,
       })}
       locked={dictationMode && reveal.isRevealed}
       controls={
@@ -74,7 +86,7 @@ export function SentenceModeView({
 
           <div className="@container">
             <p
-              className="flex flex-wrap gap-x-3 gap-y-3 leading-tight"
+              className="flex flex-wrap gap-x-1.5 gap-y-2 leading-tight"
               style={{ fontSize: fitWord("2rem", longestWord + 1) }}
             >
               {words.map((word, i) => {
@@ -94,50 +106,37 @@ export function SentenceModeView({
                         showMarker={isFocused && !reveal.isRevealed}
                         hidden={dictationMode && !reveal.isRevealed}
                         blind={blindMode}
+                        hasEndSlot
                       />
                     </span>
                   );
                 }
 
                 const isDone = i < currentWordIndex;
-                if (isDone) {
-                  return results[i]?.correct ? (
-                    <span
-                      key={word.id}
-                      className="border-b-3 border-good px-1.5 text-good"
-                    >
-                      {word.text}
-                    </span>
-                  ) : (
-                    <span
-                      key={word.id}
-                      className="border-b-5 border-double border-bad px-1.5"
-                    >
-                      {word.text}
-                      <span className="sr-only"> (missed)</span>
-                    </span>
-                  );
-                }
-
+                const isRight = isDone && results[i]?.correct;
                 return (
                   <span
                     key={word.id}
-                    className={`px-1.5 text-muted-foreground ${
-                      word.isStruggle
-                        ? "border-b-4 border-dotted border-review"
-                        : ""
-                    }`}
+                    className={cn(
+                      "px-1.5 pb-0.5",
+                      !isDone && "text-muted-foreground",
+                    )}
                   >
-                    {dictationMode ? (
-                      // A blank about as long as the word. Its letters would
-                      // be a row of dashes with nothing to say yet.
-                      <span
-                        aria-hidden="true"
-                        className="inline-block border-b-2 border-input"
-                        style={{ width: `${word.text.length * 0.5}em` }}
-                      />
-                    ) : (
-                      word.text
+                    <StillWord
+                      text={word.text}
+                      state={
+                        isRight
+                          ? "right"
+                          : isDone
+                            ? "missed"
+                            : word.isStruggle
+                              ? "tricky"
+                              : ""
+                      }
+                      hidden={dictationMode && !isDone}
+                    />
+                    {isDone && !isRight && (
+                      <span className="sr-only"> (missed)</span>
                     )}
                   </span>
                 );

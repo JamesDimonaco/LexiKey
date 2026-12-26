@@ -7,21 +7,21 @@ import { cn } from "@/lib/utils"
 // Forced-colours mode drops backgrounds and shadows, so every variant keeps a
 // real border to stay visible as a button there.
 const buttonVariants = cva(
-  "inline-flex max-w-full items-center justify-center gap-2 rounded-xl border text-center font-semibold disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex max-w-full items-center justify-center gap-2 border text-center disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         // One per screen: the thing to do next
         action:
-          "keycap border-transparent bg-action text-action-foreground [--key-edge:var(--action-edge)] hover:brightness-105",
+          "keycap border-action-edge bg-action text-action-foreground [--key-edge:var(--action-edge)] hover:brightness-105",
         key: "keycap border-input bg-card text-foreground [--key-edge:var(--input)] hover:bg-muted",
         ghost:
           "border-transparent text-foreground hover:bg-muted hover:border-border",
       },
       size: {
-        default: "min-h-11 px-4 py-2",
+        default: "min-h-11 rounded-xl px-4 py-2 font-semibold",
         lg: "min-h-14 rounded-2xl px-8 py-3 text-lg font-bold",
-        icon: "size-11 shrink-0",
+        icon: "size-11 rounded-xl shrink-0",
       },
     },
     defaultVariants: {

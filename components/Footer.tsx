@@ -30,10 +30,10 @@ export function Footer() {
         </div>
 
         <div className="mt-8 border-t pt-6 text-sm text-muted-foreground">
-          <p>
+          <p className="max-w-prose">
             LexiKey is an educational tool. Results may vary. Not a substitute for professional educational or therapeutic services.
           </p>
-          <p className="mt-2">
+          <p className="mt-2 max-w-prose">
             © {new Date().getFullYear()} LexiKey. All rights reserved. Made for learners everywhere.
           </p>
         </div>
@@ -59,7 +59,7 @@ function FooterLinks({
           <li key={href}>
             <Link
               href={href}
-              className="inline-block py-1.5 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="inline-flex min-h-[max(2.5rem,44px)] items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               {label}
             </Link>

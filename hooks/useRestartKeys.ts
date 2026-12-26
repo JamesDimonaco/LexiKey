@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 const PRESSES_TO_RESTART = 3;
 /** A longer gap than this between presses starts the count again */
 const PAUSE_MS = 3000;
+/** Enter this soon was meant for the last word, not for a new session */
+const STRAY_ENTER_MS = 1000;
 
 /** Things that have their own use for Space and Enter */
 const INTERACTIVE =
@@ -24,8 +26,13 @@ export function useRestartKeys(
 ): number | null {
   const [pressesLeft, setPressesLeft] = useState<number | null>(null);
   const presses = useRef(0);
+  const shownAt = useRef(0);
   const hasCountedEarly = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    shownAt.current = performance.now();
+  }, []);
 
   useEffect(() => {
     const reset = () => {
@@ -55,7 +62,7 @@ export function useRestartKeys(
       if (e.repeat) return; // Held down, not pressed again
 
       if (e.key === "Enter") {
-        onRestart();
+        if (e.timeStamp - shownAt.current > STRAY_ENTER_MS) onRestart();
         return;
       }
 

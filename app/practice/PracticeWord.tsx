@@ -7,6 +7,8 @@ type PracticeWordProps = {
   hidden?: boolean;
   /** Hide what has been typed */
   blind?: boolean;
+  /** Always leave room for the marker after the word, so nothing beside it moves */
+  hasEndSlot?: boolean;
 };
 
 /** Past the end of the word, show this many letters and then "…" */
@@ -42,6 +44,7 @@ export function PracticeWord({
   showMarker,
   hidden = false,
   blind = false,
+  hasEndSlot = false,
 }: PracticeWordProps) {
   const noVerdict = blind || hidden;
   const allExtras = blind ? "" : typed.slice(text.length);
@@ -89,11 +92,52 @@ export function PracticeWord({
         </span>
       ))}
       {/* Past the end and still not right: the marker needs somewhere to be */}
-      {showMarker && typed.length >= text.length && (
+      {showMarker && typed.length >= text.length ? (
         <span className="letter" data-next>
           {"\u00a0"}
         </span>
+      ) : (
+        hasEndSlot && <EndSlot />
       )}
     </span>
+  );
+}
+
+const EndSlot = () => (
+  <span className="letter" data-still="">
+    {"\u00a0"}
+  </span>
+);
+
+/**
+ * A word in the line that is not being typed. Drawn letter by letter, to the
+ * same width as when it is, so the other words never move.
+ */
+export function StillWord({
+  text,
+  state = "",
+  hidden = false,
+}: {
+  text: string;
+  state?: "" | "right" | "missed" | "tricky";
+  /** Leave blanks: the word is only spoken */
+  hidden?: boolean;
+}) {
+  return (
+    <>
+      {!hidden && <span className="sr-only">{text}</span>}
+      <span aria-hidden="true" className="whitespace-nowrap">
+        {text.split("").map((char, i) => (
+          <span
+            key={i}
+            className="letter"
+            data-still={hidden && !state ? undefined : state}
+          >
+            {hidden ? "\u00a0" : char}
+          </span>
+        ))}
+        <EndSlot />
+      </span>
+    </>
   );
 }

@@ -11,23 +11,12 @@ export function announceWord({
   currentWordIndex,
   results,
   dictationMode,
-  reveal,
 }: {
   words: Word[];
   currentWordIndex: number;
   results: WordResult[];
   dictationMode: boolean;
-  reveal: Pick<RevealState, "isRevealed" | "revealCount">;
 }): string {
-  // "Show the word" shows it to everyone
-  if (dictationMode && reveal.isRevealed) {
-    return `The word is ${words[currentWordIndex].text}`;
-  }
-  // Not the last word's verdict again: it would sound like this word's
-  if (dictationMode && reveal.revealCount > 0) {
-    return "The word is hidden again. Type what you hear.";
-  }
-
   const last = results[currentWordIndex - 1];
   if (!last) return "";
   const verdict = last.correct ? "Correct." : "Not quite.";
@@ -35,4 +24,27 @@ export function announceWord({
   return dictationMode
     ? `${verdict} ${next}.`
     : `${verdict} ${next}: ${words[currentWordIndex].text}`;
+}
+
+export const NO_SOUND =
+  "The sound did not play. Press Hear it again, or show the word.";
+
+/** What else to read out in listening mode, apart from the new word */
+export function listeningNote({
+  text,
+  userInput,
+  reveal,
+  hasNoSound,
+}: {
+  text: string;
+  userInput: string;
+  reveal: Pick<RevealState, "isRevealed" | "revealCount">;
+  hasNoSound: boolean;
+}): string {
+  // "Show the word" shows it to everyone
+  if (reveal.isRevealed) return `The word is ${text}`;
+  if (hasNoSound) return NO_SOUND;
+  return reveal.revealCount > 0 && !userInput
+    ? "The word is hidden again. Type what you hear."
+    : "";
 }
