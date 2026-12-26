@@ -1,3 +1,4 @@
+import { ContactLink } from "@/components/ContactLink";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function TermsOfService() {
             Terms of Service
           </h1>
           <p className="mb-6 text-muted-foreground">
-            Last updated: December 23, 2025
+            Last updated: December 26, 2026
           </p>
 
           <div>
@@ -183,7 +184,8 @@ export default function TermsOfService() {
                 including if you breach these Terms.
               </p>
               <p className="mb-4">
-                You may terminate your account at any time by contacting us.
+                You may terminate your account at any time by{" "}
+                <ContactLink>contacting us</ContactLink>.
               </p>
             </section>
 
@@ -216,9 +218,8 @@ export default function TermsOfService() {
                 13. Contact Information
               </h2>
               <p className="mb-4">
-                If you have any questions about these Terms of Service, please
-                contact us through your preferred method or visit our GitHub
-                repository.
+                If you have any questions about these Terms of Service, email
+                us at <ContactLink />.
               </p>
             </section>
           </div>

@@ -73,6 +73,7 @@ export function useTTS(
       // Read through the ref, not a value captured at mount — this effect runs
       // once, when audioRef.current is still null.
       audioRef.current?.pause();
+      audioRef.current = null; // Or a late error would speak on the next screen
       speakingRef.current = false;
     };
   }, []);

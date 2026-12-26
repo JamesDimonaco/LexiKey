@@ -1,3 +1,4 @@
+import { ContactLink } from "@/components/ContactLink";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="mb-6 text-muted-foreground">
-            Last updated: December 18, 2026
+            Last updated: December 26, 2026
           </p>
 
           <div>
@@ -166,14 +167,14 @@ export default function PrivacyPolicy() {
                 <li>Correct inaccurate data</li>
                 <li>Delete your account and associated data</li>
                 <li>
-                  Opt-out of PostHog analytics tracking (contact us for instructions).
+                  Opt-out of PostHog analytics tracking (<ContactLink>contact us</ContactLink> for instructions).
                   Vercel Web Analytics page counts are anonymous and can&apos;t be
                   linked to you, so there is nothing to opt out of
                 </li>
                 <li>Export your data</li>
               </ul>
               <p className="mb-4">
-                To exercise these rights, please contact us.
+                To exercise these rights, please <ContactLink>contact us</ContactLink>.
               </p>
             </section>
 
@@ -185,8 +186,8 @@ export default function PrivacyPolicy() {
                 LexiKey is designed to support learners of all ages, including
                 children. We comply with applicable privacy laws including
                 COPPA. If you are a parent or guardian and believe your child
-                has provided us with personal information, please contact us to
-                have it removed.
+                has provided us with personal information, please{" "}
+                <ContactLink>contact us</ContactLink> to have it removed.
               </p>
             </section>
 
@@ -225,8 +226,8 @@ export default function PrivacyPolicy() {
                 10. Contact Us
               </h2>
               <p className="mb-4">
-                If you have questions about this Privacy Policy, please contact
-                us through your preferred method or visit our GitHub repository.
+                If you have questions about this Privacy Policy, email
+                us at <ContactLink />.
               </p>
             </section>
           </div>

@@ -213,7 +213,11 @@ export default function SettingsPage() {
                 legend="Background"
                 className={SIDE_BY_SIDE}
                 value={(isHydrated && theme) || "dark"}
-                onChange={setTheme}
+                onChange={(next) => {
+                  // Undoing a reset must not take this choice away
+                  setBeforeReset((before) => before && { ...before, theme: next });
+                  setTheme(next);
+                }}
                 choices={[
                   { value: "dark", label: "Dark" },
                   { value: "light", label: "Light" },
@@ -372,7 +376,7 @@ export default function SettingsPage() {
                   <Button
                     onClick={() => {
                       updateSettings(beforeReset.settings);
-                      // Unless they have picked another one since
+                      // Unless the header button has changed it since
                       if (theme === "dark") setTheme(beforeReset.theme);
                       setBeforeReset(null);
                       // This button is about to go: keep the place

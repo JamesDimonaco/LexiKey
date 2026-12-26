@@ -208,7 +208,7 @@ export function SessionSetup({
                     : "My tricky words",
                 description:
                   struggleWordCount > 0
-                    ? "Words you have missed, then others at your level."
+                    ? "Words you have missed. Others fill any gaps."
                     : "None yet. Words you miss will collect here.",
                 disabled: struggleWordCount === 0,
               },
