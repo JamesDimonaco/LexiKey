@@ -72,6 +72,20 @@ export function TypingSheet({
     });
   }, [inputRef, wordIndex]);
 
+  // Paused, and someone just types: the letter goes in the box, not nowhere
+  useEffect(() => {
+    if (isFocused) return;
+    const resume = (e: KeyboardEvent) => {
+      if (e.key.length !== 1 || e.key === " ") return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.target as Element).closest("input, textarea, [role=dialog], [role=group]"))
+        return;
+      inputRef.current?.focus();
+    };
+    document.addEventListener("keydown", resume);
+    return () => document.removeEventListener("keydown", resume);
+  }, [inputRef, isFocused]);
+
   return (
     <div
       ref={sheetRef}
@@ -124,10 +138,10 @@ export function TypingSheet({
         ) : (
           <span className="inline-block rounded-lg border border-marker bg-marker-fill px-3 py-0.5 font-semibold text-black">
             <span className="pointer-coarse:hidden">
-              Paused. Click here, or press Shift and Tab, to keep typing.
+              Paused. Type a letter or click here to carry on.
             </span>
             <span className="pointer-fine:hidden">
-              Paused. Tap here to keep typing.
+              Paused. Tap here to carry on.
             </span>
           </span>
         )}

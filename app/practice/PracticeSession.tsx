@@ -386,7 +386,7 @@ function ActiveSession({
           <span className="font-semibold">{wordCount}</span>
           <span className="sr-only">. </span>
           <span className="ml-4 text-muted-foreground">
-            {focusLabel(config)},{" "}
+            {focusLabel(config)} at{" "}
             {inputMode === "listen" ? "listening level" : "level"}{" "}
             {sessionLevel.toFixed(1)}
           </span>

@@ -152,7 +152,7 @@ export function SessionSetup({
 
       <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem] @min-[52rem]:grid-rows-[auto_1fr]">
         {/* One column: Start stays pinned below the choices, always in reach */}
-        <div className="space-y-6 @max-[52rem]:[&_:is(input,button)]:scroll-mb-32 @min-[52rem]:contents">
+        <div className="space-y-6 @max-[52rem]:[&_:is(label,input,button)]:scroll-mb-[7.5rem] @min-[52rem]:contents">
           <div className="divide-y rounded-2xl border bg-card px-5 @min-[52rem]:row-span-2 sm:px-8 [&>*]:py-7">
             <div data-tour="focus-picker">
               <ChoiceGroup

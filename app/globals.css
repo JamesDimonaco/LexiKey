@@ -208,6 +208,15 @@
     cursor: pointer;
   }
 
+  /* Room for the focus ring when Tab brings something in from off screen */
+  a,
+  button,
+  input,
+  label,
+  summary {
+    scroll-margin-block: 0.75rem;
+  }
+
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 3px;

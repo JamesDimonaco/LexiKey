@@ -231,17 +231,40 @@ export function SessionComplete({
               : "Good effort. Take your time."}
         </p>
 
-        <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-4">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="text-4xl font-bold leading-tight">{value}</dd>
+        <div className="@container mt-7">
+          <div className="grid gap-x-12 gap-y-8 @xl:grid-cols-2">
+            <div>
+              <dl className="flex flex-wrap gap-x-12 gap-y-4">
+                {stats.map(({ label, value }) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="text-4xl font-bold leading-tight">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {speed.length > 0 && (
+                <p className="mt-3 text-muted-foreground">{speed.join(", ")}</p>
+              )}
             </div>
-          ))}
-        </dl>
-        {speed.length > 0 && (
-          <p className="mt-3 text-muted-foreground">{speed.join(", ")}</p>
-        )}
+            <section>
+              <h2 className="text-xl font-bold">
+                {inputMode === "voice" ? "Listening level" : "Level"}{" "}
+                {currentLevel.toFixed(1)}
+              </h2>
+              <p className="mb-3 text-muted-foreground">
+                On the way to level {nextLevel}
+              </p>
+              <ProgressBar
+                label={`Progress to level ${nextLevel}`}
+                value={Math.round((currentLevel % 1) * 100)}
+                max={100}
+                valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
+              />
+            </section>
+          </div>
+        </div>
 
         <div className="mt-7 flex flex-wrap gap-4">
           <Button variant="action" size="lg" onClick={onRestart}>
@@ -286,38 +309,18 @@ export function SessionComplete({
         />
       )}
 
-      <div className="@container px-5 pt-4 sm:px-8">
-        <div className="grid gap-x-12 gap-y-10 @2xl:grid-cols-2">
-          <section>
-            <h2 className="text-xl font-bold">
-              {inputMode === "voice" ? "Listening level" : "Level"}{" "}
-              {currentLevel.toFixed(1)}
-            </h2>
-            <p className="mb-3 text-muted-foreground">
-              On the way to level {nextLevel}
-            </p>
-            <ProgressBar
-              label={`Progress to level ${nextLevel}`}
-              value={Math.round((currentLevel % 1) * 100)}
-              max={100}
-              valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
-            />
-          </section>
-
-          {isAnonymous && (
-            <section>
-              <h2 className="text-xl font-bold">Save your progress</h2>
-              <p className="mb-5 mt-1 text-muted-foreground">
-                A free account keeps your level and your tricky words, on any
-                device.
-              </p>
-              <SignUpButton mode="modal">
-                <Button>Create a free account</Button>
-              </SignUpButton>
-            </section>
-          )}
-        </div>
-      </div>
+      {isAnonymous && (
+        <section className="px-5 pt-4 sm:px-8">
+          <h2 className="text-xl font-bold">Save your progress</h2>
+          <p className="mb-5 mt-1 text-muted-foreground">
+            A free account keeps your level and your tricky words, on any
+            device.
+          </p>
+          <SignUpButton mode="modal">
+            <Button>Create a free account</Button>
+          </SignUpButton>
+        </section>
+      )}
     </div>
   );
 }

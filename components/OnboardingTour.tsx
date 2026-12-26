@@ -115,15 +115,18 @@ export function OnboardingTour({
             else if (currentStep > 0) setCurrentStep(currentStep - 1);
           }}
         >
-          <p className="mb-1 text-sm text-muted-foreground">
-            Step {currentStep + 1} of {TOUR_STEPS.length}
-          </p>
-          <DialogPrimitive.Title className="text-xl font-bold">
-            {TOUR_STEPS[currentStep].title}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-1">
-            {TOUR_STEPS[currentStep].content}
-          </DialogPrimitive.Description>
+          {/* Focus stays on Next, so each new step has to announce itself */}
+          <div aria-live="polite" aria-atomic="true">
+            <p className="mb-1 text-sm text-muted-foreground">
+              Step {currentStep + 1} of {TOUR_STEPS.length}
+            </p>
+            <DialogPrimitive.Title className="text-xl font-bold">
+              {TOUR_STEPS[currentStep].title}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="mt-1">
+              {TOUR_STEPS[currentStep].content}
+            </DialogPrimitive.Description>
+          </div>
           {/* Next first, so it gets focus when the tour opens */}
           <div className="mt-5 flex flex-row-reverse flex-wrap items-center justify-between gap-3">
             <div className="flex flex-row-reverse gap-3">

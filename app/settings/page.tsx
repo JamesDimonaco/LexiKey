@@ -16,6 +16,9 @@ import { usePostHogPageView, trackEvent } from "@/hooks/usePostHog";
 import { useTTS } from "@/hooks/useTTS";
 import type { AccessibilitySettings } from "@/lib/types";
 
+/** Short choices share a row, as many as fit whatever the font and text size */
+const SIDE_BY_SIDE = "flex flex-wrap *:flex-[1_1_7.5rem]";
+
 const HOW_OFTEN = [
   { value: "never", label: "Never" },
   { value: "sometimes", label: "Sometimes" },
@@ -123,7 +126,7 @@ export default function SettingsPage() {
             onChangeCapture={keepInPlace}
             onClickCapture={keepInPlace}
             // Tabbing back must not leave a choice hidden under the preview
-            className="space-y-6 @max-[52rem]:[&_:is(input,button)]:scroll-mt-52 @min-[52rem]:contents"
+            className="space-y-6 @max-[52rem]:[&_:is(label,input,button)]:scroll-mt-[13rem] @min-[52rem]:contents"
           >
             <Preview />
             <Section title="Reading">
@@ -168,20 +171,20 @@ export default function SettingsPage() {
               />
               <ChoiceGroup
                 legend="Text size"
-                className="@lg:grid-cols-6 @lg:*:col-span-2 @lg:*:nth-[n+4]:col-span-3"
+                className={SIDE_BY_SIDE}
                 value={settings.textSize}
                 onChange={(textSize) => change({ textSize })}
                 choices={[
                   { value: "small", label: "Small" },
                   { value: "medium", label: "Medium" },
                   { value: "large", label: "Large" },
-                  { value: "xlarge", label: "Extra large" },
+                  { value: "xlarge", label: "Larger" },
                   { value: "xxlarge", label: "Largest" },
                 ]}
               />
               <ChoiceGroup
                 legend="Space between letters and words"
-                className="@lg:grid-cols-3"
+                className={SIDE_BY_SIDE}
                 value={settings.letterSpacing}
                 onChange={(letterSpacing) => change({ letterSpacing })}
                 choices={[
@@ -192,13 +195,13 @@ export default function SettingsPage() {
               />
               <ChoiceGroup
                 legend="Background"
-                className="@lg:grid-cols-3"
+                className={SIDE_BY_SIDE}
                 value={(isHydrated && theme) || "dark"}
                 onChange={setTheme}
                 choices={[
                   { value: "dark", label: "Dark" },
                   { value: "light", label: "Light" },
-                  { value: "system", label: "Same as my device" },
+                  { value: "system", label: "Match my device" },
                 ]}
               />
               <SwitchRow
@@ -233,7 +236,7 @@ export default function SettingsPage() {
             />
             <ChoiceGroup
               legend="Speed"
-              className="@2xs:grid-cols-2 @xl:grid-cols-4"
+              className={SIDE_BY_SIDE}
               value={settings.voiceSpeed}
               onChange={(voiceSpeed) => change({ voiceSpeed })}
               choices={withSaved(SPEEDS, {
@@ -251,7 +254,7 @@ export default function SettingsPage() {
             <ChoiceGroup
               legend="Capital letters"
               description="Start some words with a capital."
-              className="@lg:grid-cols-3"
+              className={SIDE_BY_SIDE}
               value={settings.capitalFrequency}
               onChange={(capitalFrequency) => change({ capitalFrequency })}
               choices={[...HOW_OFTEN]}
@@ -259,7 +262,7 @@ export default function SettingsPage() {
             <ChoiceGroup
               legend="Punctuation"
               description="Add a period, comma or other mark to some words."
-              className="@lg:grid-cols-3"
+              className={SIDE_BY_SIDE}
               value={settings.punctuationFrequency}
               onChange={(punctuationFrequency) =>
                 change({ punctuationFrequency })
@@ -382,7 +385,15 @@ function keepInPlace(e: React.SyntheticEvent) {
   // Twice: the browser's own scroll anchoring can move things a frame later
   requestAnimationFrame(() => {
     correct();
-    requestAnimationFrame(correct);
+    requestAnimationFrame(() => {
+      correct();
+      // Reached with the arrow keys, it may only just be on the screen, and a
+      // new font can make it taller
+      void document.fonts.ready.then(() => {
+        if (control.matches(":focus-visible"))
+          control.closest("label")?.scrollIntoView({ block: "nearest" });
+      });
+    });
   });
 }
 
@@ -429,9 +440,11 @@ function Preview() {
           A sample word, half typed, with one mistake.
         </span>
       </p>
-      <p className="@max-[52rem]:line-clamp-2">
-        Bella and Doug paid 11 pounds for a big quilt. I will dip it in the pond
-        and peg it up by dusk.
+      <p>
+        Bella paid for 11 big quilts.{" "}
+        <span className="@max-[52rem]:hidden">
+          Doug will dip them in the pond and peg them up by dusk.
+        </span>
       </p>
     </section>
   );

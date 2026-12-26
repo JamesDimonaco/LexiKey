@@ -20,7 +20,7 @@ export function DictationControls({
     ? "Hide the word"
     : seconds === null
       ? "Show the word"
-      : `Show the word for ${seconds} ${seconds === 1 ? "second" : "seconds"}`;
+      : `Show for ${seconds} ${seconds === 1 ? "second" : "seconds"}`;
 
   return (
     <>
@@ -47,7 +47,7 @@ export function DictationControls({
             style={{ width: `${progress}%` }}
           />
         )}
-        <span className="relative flex items-center gap-2">
+        <span className="relative flex items-center gap-2 text-left">
           {isRevealed ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
           {label}
         </span>

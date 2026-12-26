@@ -58,7 +58,7 @@ export function ChoiceGroup<T extends string | number>({
           <label
             key={choice.value}
             className={cn(
-              "flex min-h-12 items-start gap-3 rounded-xl border-2 border-border bg-card px-3.5 py-2.5 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+              "flex min-h-12 items-start gap-2.5 rounded-xl border-2 border-border bg-card px-3 py-2.5 has-checked:border-primary has-checked:bg-primary-soft forced-colors:has-checked:border-[Highlight] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
               choice.disabled ? "text-muted-foreground" : "hover:border-input"
             )}
           >
@@ -68,6 +68,11 @@ export function ChoiceGroup<T extends string | number>({
               checked={choice.value === value}
               disabled={choice.disabled}
               onChange={() => onChange(choice.value)}
+              // The browser only brings the small circle into view, not its card
+              onFocus={(e) => {
+                if (e.target.matches(":focus-visible"))
+                  e.target.closest("label")?.scrollIntoView({ block: "nearest" });
+              }}
               // Without this the name would swallow the description too
               aria-labelledby={`${id}-${choice.value}-label`}
               aria-describedby={
