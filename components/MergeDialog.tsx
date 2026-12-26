@@ -32,6 +32,7 @@ export function MergeDialog({
 
   // Adding twice would count the same words twice
   const merge = async () => {
+    if (saving === "saving") return;
     setSaving("saving");
     try {
       await onMerge(level === "account");
@@ -86,7 +87,7 @@ export function MergeDialog({
         <Button
           variant="action"
           size="lg"
-          disabled={saving === "saving"}
+          aria-disabled={saving === "saving"} // Disabled would drop keyboard focus
           onClick={merge}
         >
           {saving === "saving" ? "Adding…" : "Add it to my account"}

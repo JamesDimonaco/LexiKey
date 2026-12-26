@@ -565,7 +565,11 @@ export function usePracticeSession({
   // this effect can fire freely.
   useEffect(() => {
     if (!currentWord || isComplete) return;
-    const isSuggestion = userInput !== "" && userInput === suggestionRef.current;
+    // "cat" may still need its full stop
+    const isUnfinished =
+      userInput.length < currentWord.text.length &&
+      currentWord.text.toLowerCase().startsWith(userInput.toLowerCase());
+    const isSuggestion = userInput === suggestionRef.current && !isUnfinished;
     suggestionRef.current = null;
 
     if (!isSuggestion) {

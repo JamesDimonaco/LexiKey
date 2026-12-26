@@ -200,10 +200,9 @@ export function AnonymousUserProvider({ children }: { children: ReactNode }) {
   // The placement test's result. The completion flag is kept here too, not only
   // in lexikey_placement_result: this is what goes to the account at sign-up.
   const savePlacement = useCallback((placement: Placement) => {
-    const currentUser = getDataForMigration();
-    if (currentUser) {
-      saveData({ ...currentUser, ...placement, hasCompletedPlacementTest: true });
-    }
+    // Nothing is stored when they have just signed out of an account
+    const currentUser = getDataForMigration() ?? createDefaultAnonymousUser();
+    saveData({ ...currentUser, ...placement, hasCompletedPlacementTest: true });
   }, [getDataForMigration, saveData]);
 
   // Update threshold params (gradual adjustment from practice session)

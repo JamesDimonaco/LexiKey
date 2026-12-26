@@ -213,7 +213,10 @@ export default function SettingsPage() {
                 legend="Background"
                 className={SIDE_BY_SIDE}
                 value={(isHydrated && theme) || "dark"}
-                onChange={setTheme}
+                onChange={(next) => {
+                  setBeforeReset(null);
+                  setTheme(next);
+                }}
                 choices={[
                   { value: "dark", label: "Dark" },
                   { value: "light", label: "Light" },
