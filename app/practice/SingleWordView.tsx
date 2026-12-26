@@ -49,9 +49,14 @@ export function SingleWordView({
     userInput.toLowerCase() !== word.text.toLowerCase();
 
   // A verdict on the last word must not be read out again as if it were about
-  // this one, so it is only there until typing starts
+  // this one, so it is only there until typing starts. The final word has no
+  // next word to carry its verdict.
+  const isFinalWord = currentWordIndex === words.length - 1;
+  const verdict = showFeedback === "correct" ? "Correct." : "Not quite.";
   const announcement = showFeedback
-    ? ""
+    ? isFinalWord
+      ? verdict
+      : ""
     : isFullButWrong && !reveal.isRevealed
       ? "Not a match yet. Fix it, or press Space to move on."
       : userInput && !reveal.isRevealed
@@ -61,7 +66,7 @@ export function SingleWordView({
             currentWordIndex,
             results,
             dictationMode,
-            isRevealed: reveal.isRevealed,
+            reveal,
           });
 
   const hint =

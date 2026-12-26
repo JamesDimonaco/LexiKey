@@ -173,8 +173,7 @@ export default function PrivacyPolicy() {
                 <li>Export your data</li>
               </ul>
               <p className="mb-4">
-                To exercise these rights, please contact us or delete your
-                account through the settings page.
+                To exercise these rights, please contact us.
               </p>
             </section>
 

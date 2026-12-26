@@ -12,6 +12,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { Word, PhonicsGroup, PlacementTestResult } from "@/lib/types";
 import { useMutation, useQuery, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAnonymousUser } from "@/hooks/useAnonymousUser";
 import { useSyncPlacementData } from "@/hooks/useSyncPlacementData";
 import {
   usePostHogPageView,
@@ -248,6 +249,7 @@ export default function PlacementTest() {
   useSyncPlacementData();
 
   const { user, isSignedIn } = useUser();
+  const { savePlacement } = useAnonymousUser();
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [userInput, setUserInput] = useState("");
   const [results, setResults] = useState<PlacementTestResult["wordResults"]>(
@@ -487,25 +489,12 @@ export default function PlacementTest() {
           thresholdParams, // Include threshold params for migration
         }));
 
-        // Also update the anonymous user's level and threshold so practice uses them
-        // Use separate try-catch to ensure placement result is saved even if this fails
-        try {
-          const anonUserData = localStorage.getItem("lexikey-anonymous-user");
-          if (anonUserData) {
-            const anonUser = JSON.parse(anonUserData);
-            anonUser.currentLevel = result.determinedLevel;
-            anonUser.thresholdParams = thresholdParams;
-            // Recorded here too, not only in lexikey_placement_result: this is
-            // the store that survives into the Convex account at sign-up.
-            anonUser.hasCompletedPlacementTest = true;
-            anonUser.struggleGroups = result.identifiedStruggleGroups;
-            localStorage.setItem("lexikey-anonymous-user", JSON.stringify(anonUser));
-            console.log("✅ Anonymous user level updated to:", result.determinedLevel);
-            console.log("✅ Anonymous user threshold params set");
-          }
-        } catch (anonError) {
-          console.error("Failed to update anonymous user data:", anonError);
-        }
+        // Through the context, so the next session starts at this level
+        savePlacement({
+          currentLevel: result.determinedLevel,
+          thresholdParams,
+          struggleGroups: result.identifiedStruggleGroups,
+        });
 
         console.log("✅ Placement results saved locally");
       } catch (error) {

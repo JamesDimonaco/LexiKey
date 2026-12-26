@@ -14,6 +14,7 @@ import {
   patternWordCount,
 } from "@/lib/phonicsPatterns";
 import { cn } from "@/lib/utils";
+import { useOwnValue } from "@/hooks/useOwnValue";
 import { trackEvent } from "@/hooks/usePostHog";
 
 const SESSION_CONFIG_KEY = "lexikey-session-config";
@@ -114,9 +115,11 @@ export function SessionSetup({
       ? config.focus.patternId
       : PHONICS_PATTERNS[0].id;
   // Settings used to allow lengths in between; keep showing one if it was saved
-  const lengths = LENGTHS.includes(settings.sessionWordCount)
-    ? LENGTHS
-    : [...LENGTHS, settings.sessionWordCount].sort((a, b) => a - b);
+  const ownLength = useOwnValue(settings.sessionWordCount, LENGTHS);
+  const lengths =
+    ownLength === null
+      ? LENGTHS
+      : [...LENGTHS, ownLength].sort((a, b) => a - b);
 
   return (
     <div className="@container">

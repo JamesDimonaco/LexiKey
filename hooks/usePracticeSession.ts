@@ -178,6 +178,8 @@ export function usePracticeSession({
   // write). Keyed by index, not word id: the same word can appear twice in a
   // session and the second occurrence still needs its own submit.
   const submittedIndexRef = useRef<number | null>(null);
+  // A word the phone keyboard put in with its own space, so it is finished
+  const suggestionRef = useRef<string | null>(null);
   // Wall clock from the session's first keystroke. Per-word timers start at
   // each word's first keystroke, so their sum leaves out the gaps between
   // words, including listening to every word after the first.
@@ -540,6 +542,9 @@ export function usePracticeSession({
         return;
       }
 
+      // A tapped suggestion brings its own space: "cat " in one go
+      if (e.target.value.endsWith(" ")) suggestionRef.current = newValue;
+
       // Start timer on first keystroke (when going from 0 to 1 character)
       if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
         setStartTime(Date.now());
@@ -560,10 +565,15 @@ export function usePracticeSession({
   // this effect can fire freely.
   useEffect(() => {
     if (!currentWord || isComplete) return;
-    if (userInput.toLowerCase() !== currentWord.text.toLowerCase()) return;
+    const isSuggestion = userInput !== "" && userInput === suggestionRef.current;
+    suggestionRef.current = null;
 
-    const isLastWord = currentWordIndex === sessionWords.length - 1;
-    if (sentenceMode && !isLastWord) return;
+    if (!isSuggestion) {
+      if (userInput.toLowerCase() !== currentWord.text.toLowerCase()) return;
+
+      const isLastWord = currentWordIndex === sessionWords.length - 1;
+      if (sentenceMode && !isLastWord) return;
+    }
 
     if (sentenceMode) {
       submitSentenceWord();

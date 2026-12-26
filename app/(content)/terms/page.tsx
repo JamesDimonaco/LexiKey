@@ -183,8 +183,7 @@ export default function TermsOfService() {
                 including if you breach these Terms.
               </p>
               <p className="mb-4">
-                You may terminate your account at any time by deleting it
-                through the settings page or contacting us.
+                You may terminate your account at any time by contacting us.
               </p>
             </section>
 

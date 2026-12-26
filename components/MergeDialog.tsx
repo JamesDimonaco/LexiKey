@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 
@@ -14,7 +14,8 @@ type MergeDialogProps = {
     totalWords: number;
     currentLevel: number;
   };
-  onMerge: (useAccountLevel: boolean) => void;
+  /** Rejects when nothing was saved */
+  onMerge: (useAccountLevel: boolean) => Promise<void>;
   onDiscard: () => void;
 };
 
@@ -26,6 +27,19 @@ export function MergeDialog({
 }: MergeDialogProps) {
   const [level, setLevel] = useState<"account" | "device">("account");
   const [isDeleting, setIsDeleting] = useState(false);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+
+  // Adding twice would count the same words twice
+  const merge = async () => {
+    setSaving("saving");
+    try {
+      await onMerge(level === "account");
+    } catch (error) {
+      console.error("[Migration] Merge failed:", error);
+      setSaving("failed");
+    }
+  };
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
@@ -72,18 +86,30 @@ export function MergeDialog({
         <Button
           variant="action"
           size="lg"
-          onClick={() => onMerge(level === "account")}
+          disabled={saving === "saving"}
+          onClick={merge}
         >
-          Add it to my account
+          {saving === "saving" ? "Adding…" : "Add it to my account"}
         </Button>
-        {!isDeleting && (
-          <Button size="lg" onClick={() => setIsDeleting(true)}>
-            Delete the device data
-          </Button>
-        )}
+        <Button
+          ref={deleteRef}
+          size="lg"
+          disabled={saving === "saving"}
+          aria-expanded={isDeleting}
+          onClick={() => setIsDeleting(true)}
+        >
+          Delete the device data
+        </Button>
       </div>
 
-      {isDeleting && (
+      {saving === "failed" && (
+        <p role="alert" className="mt-4 text-bad">
+          That didn&apos;t save. Your practice is still on this device. Try
+          again.
+        </p>
+      )}
+
+      {isDeleting && saving !== "saving" && (
         <div
           role="group"
           aria-labelledby="delete-question"
@@ -95,7 +121,14 @@ export function MergeDialog({
             You can&apos;t undo this.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button autoFocus onClick={() => setIsDeleting(false)}>
+            <Button
+              autoFocus
+              onClick={() => {
+                setIsDeleting(false);
+                // This button is about to go: keep the place
+                deleteRef.current?.focus();
+              }}
+            >
               Keep it
             </Button>
             <Button variant="ghost" onClick={onDiscard}>

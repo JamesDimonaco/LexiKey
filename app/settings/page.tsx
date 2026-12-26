@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { useOwnValue } from "@/hooks/useOwnValue";
 import { usePostHogPageView, trackEvent } from "@/hooks/usePostHog";
 import { useTTS } from "@/hooks/useTTS";
 import type { AccessibilitySettings } from "@/lib/types";
@@ -59,13 +60,18 @@ const MIXES = [
 
 /** The old page had sliders, so a saved value may match none of the choices.
  * Show it as its own choice rather than changing it behind someone's back. */
-function withSaved<T extends string | number>(
+function useChoicesWithOwn<T extends string | number>(
   choices: { value: T; label: string }[],
-  saved: { value: T; label: string },
+  saved: T,
+  labelOwn: (value: T) => string,
 ) {
-  return choices.some((choice) => choice.value === saved.value)
+  const own = useOwnValue(
+    saved,
+    choices.map((choice) => choice.value),
+  );
+  return own === null
     ? choices
-    : [...choices, saved];
+    : [...choices, { value: own, label: labelOwn(own) }];
 }
 
 export default function SettingsPage() {
@@ -81,9 +87,10 @@ export default function SettingsPage() {
   );
   // What to go back to if the reset was a mistake
   const resetRef = useRef<HTMLButtonElement>(null);
-  const [beforeReset, setBeforeReset] = useState<AccessibilitySettings | null>(
-    null,
-  );
+  const [beforeReset, setBeforeReset] = useState<{
+    settings: AccessibilitySettings;
+    theme: string | undefined;
+  } | null>(null);
 
   const change = (updates: Partial<AccessibilitySettings>) => {
     const keys = Object.keys(updates) as (keyof AccessibilitySettings)[];
@@ -98,6 +105,15 @@ export default function SettingsPage() {
   };
 
   const mix = `${settings.strugglePercent}-${settings.newPercent}-${settings.confidencePercent}`;
+  const mixes = useChoicesWithOwn(MIXES, mix, (own) => {
+    const [tricky, fresh, easy] = own.split("-");
+    return `Yours (${tricky}% tricky, ${fresh}% new, ${easy}% easy)`;
+  });
+  const speeds = useChoicesWithOwn(
+    SPEEDS,
+    settings.voiceSpeed,
+    (own) => `Yours (${own})`,
+  );
 
   return (
     <>
@@ -239,10 +255,7 @@ export default function SettingsPage() {
               className={SIDE_BY_SIDE}
               value={settings.voiceSpeed}
               onChange={(voiceSpeed) => change({ voiceSpeed })}
-              choices={withSaved(SPEEDS, {
-                value: settings.voiceSpeed,
-                label: `Yours (${settings.voiceSpeed})`,
-              })}
+              choices={speeds}
             />
             <Button onClick={() => speakWord("bath")}>
               <Volume2 aria-hidden="true" />
@@ -294,10 +307,7 @@ export default function SettingsPage() {
                       value.split("-").map(Number);
                     change({ strugglePercent, newPercent, confidencePercent });
                   }}
-                  choices={withSaved(MIXES, {
-                    value: mix,
-                    label: `Yours (${settings.strugglePercent}% tricky, ${settings.newPercent}% new, ${settings.confidencePercent}% easy)`,
-                  })}
+                  choices={mixes}
                 />
                 <ChoiceGroup
                   legend="Easy words to warm up"
@@ -334,8 +344,9 @@ export default function SettingsPage() {
               ref={resetRef}
               onClick={() => {
                 trackEvent("settings_reset");
-                setBeforeReset(settings);
+                setBeforeReset({ settings, theme });
                 resetSettings();
+                setTheme("dark");
               }}
             >
               Reset all settings
@@ -355,7 +366,8 @@ export default function SettingsPage() {
                   Your settings are back to the start.
                   <Button
                     onClick={() => {
-                      updateSettings(beforeReset);
+                      updateSettings(beforeReset.settings);
+                      setTheme(beforeReset.theme ?? "dark");
                       setBeforeReset(null);
                       // This button is about to go: keep the place
                       resetRef.current?.focus();

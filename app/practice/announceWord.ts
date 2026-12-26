@@ -1,3 +1,4 @@
+import type { RevealState } from "@/hooks/useReveal";
 import { Word, WordResult } from "@/lib/types";
 
 /**
@@ -10,17 +11,21 @@ export function announceWord({
   currentWordIndex,
   results,
   dictationMode,
-  isRevealed,
+  reveal,
 }: {
   words: Word[];
   currentWordIndex: number;
   results: WordResult[];
   dictationMode: boolean;
-  isRevealed: boolean;
+  reveal: Pick<RevealState, "isRevealed" | "revealCount">;
 }): string {
   // "Show the word" shows it to everyone
-  if (dictationMode && isRevealed) {
+  if (dictationMode && reveal.isRevealed) {
     return `The word is ${words[currentWordIndex].text}`;
+  }
+  // Not the last word's verdict again: it would sound like this word's
+  if (dictationMode && reveal.revealCount > 0) {
+    return "The word is hidden again. Type what you hear.";
   }
 
   const last = results[currentWordIndex - 1];

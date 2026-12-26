@@ -51,7 +51,7 @@ export function SentenceModeView({
         currentWordIndex,
         results,
         dictationMode,
-        isRevealed: reveal.isRevealed,
+        reveal,
       })}
       locked={dictationMode && reveal.isRevealed}
       controls={

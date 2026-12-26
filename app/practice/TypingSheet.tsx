@@ -114,6 +114,10 @@ export function TypingSheet({
           if (!locked) onKeyDown(e);
         }}
         readOnly={locked}
+        // Nobody can see where a click puts the caret, so typing carries on at the end
+        onClick={() =>
+          inputRef.current?.setSelectionRange(value.length, value.length)
+        }
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         autoFocus
