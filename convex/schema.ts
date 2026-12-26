@@ -161,6 +161,30 @@ export default defineSchema({
     .index("by_mode", ["mode"]),
 
   // ====================
+  // CHALLENGE RUNS
+  // ====================
+
+  /**
+   * One row per finished challenge. Kept apart from practiceSessions because a
+   * run never touches the tricky words or the person's pace.
+   */
+  challengeRuns: defineTable({
+    userId: v.id("users"),
+    /** setupKey() in lib/challenges.ts. Personal bests are kept per setup. */
+    setupKey: v.string(),
+    /** Words typed correctly */
+    score: v.number(),
+    wordsTyped: v.number(),
+    /** First letter of each word to its Space, added up */
+    typingSeconds: v.number(),
+    /** The whole run without its pauses */
+    durationSeconds: v.number(),
+    missedWords: v.array(v.string()),
+    timestamp: v.number(),
+  })
+    .index("by_userId_setupKey_score", ["userId", "setupKey", "score"]),
+
+  // ====================
   // STRUGGLE WORDS (Simple Bucket System)
   // ====================
 

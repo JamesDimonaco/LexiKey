@@ -16,6 +16,7 @@ import {
 import { BACKSPACE_THRESHOLD } from "@/hooks/usePracticeSession";
 import { formatLevel } from "@/lib/formatLevel";
 import { useRestartKeys } from "@/hooks/useRestartKeys";
+import { RestartPrompt } from "./RestartPrompt";
 
 type SessionCompleteProps = {
   results: WordResult[];
@@ -287,22 +288,10 @@ export function SessionComplete({
             </Button>
           )}
         </div>
-        <p className="mt-5 text-muted-foreground pointer-coarse:hidden">
-          Or press Enter, or press space three times.
-        </p>
-        {/* Fixed, so it shows wherever the page is scrolled to */}
-        <p
-          role="status"
-          className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center"
-        >
-          {pressesLeft !== null && (
-            <span className="rounded-xl border-2 border-marker bg-marker-fill px-5 py-2.5 text-lg font-semibold text-marker-foreground shadow-lg">
-              {pressesLeft === 2
-                ? "Press space two more times to restart the session"
-                : "Press space one more time to restart the session"}
-            </span>
-          )}
-        </p>
+        <RestartPrompt
+          pressesLeft={pressesLeft}
+          action="restart the session"
+        />
       </div>
 
       {streakResult && <StreakCelebration streakResult={streakResult} />}
@@ -427,7 +416,7 @@ function StruggleWordsDisplay({
   );
 }
 
-function StreakCelebration({ streakResult }: { streakResult: StreakResult }) {
+export function StreakCelebration({ streakResult }: { streakResult: StreakResult }) {
   const { status, milestone, currentStreak } = streakResult;
 
   // Only the moments worth a gentle callout: hitting a milestone, or a

@@ -11,9 +11,9 @@ import {
 } from "@/lib/types";
 import {
   AdaptiveSessionGenerator,
-  calculateNewUserLevel,
   SessionOptions,
 } from "@/lib/AdaptiveEngine";
+import { calculateNewUserLevel } from "@/lib/userLevel";
 import {
   ThresholdParams,
   DEFAULT_THRESHOLD_PARAMS,

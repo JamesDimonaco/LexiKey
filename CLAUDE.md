@@ -1,7 +1,8 @@
 # LexiKey
 
 Typing practice organised by phonics rules (Orton-Gillingham) to reinforce spelling for dyslexic
-students. Not a WPM trainer. Calm and educational, not gamified. Teachers and schools (B2B) are
+students. Not a WPM trainer. Practice is calm and is the default: no timer, no score to beat. Challenges
+(`app/practice/challenges/`) are the one opt-in game, for signed-in people only. Teachers and schools (B2B) are
 the revenue; the free B2C tier is the funnel.
 
 ## Stack and commands
@@ -9,7 +10,8 @@ the revenue; the free B2C tier is the funnel.
 - Next.js 16 (App Router, React Compiler on), Convex, Clerk, Tailwind CSS 4, PostHog. pnpm.
 - next-themes with dark as default. Colours are tokens in `app/globals.css` (`bg-card`, `text-muted-foreground`,
   `text-good`...) that already cover light, dark and high contrast. Use them, not `gray-500` with a `dark:` pair.
-- `pnpm dev` (Next + `convex dev` in parallel), `pnpm build`, `pnpm lint`. No test suite.
+- `pnpm dev` (Next + `convex dev` in parallel), `pnpm build`, `pnpm lint`.
+- `pnpm test` runs Vitest on the Challenges rules and Convex functions. The rest has no tests.
 - `npx next build` is the definitive React Compiler check.
 - TTS: pre-rendered ElevenLabs MP3s in `public/audio/<voice>/`, built by
   `node --env-file=.env.local scripts/generate-tts.mts`. Web Speech API is the fallback.
@@ -58,6 +60,9 @@ the revenue; the free B2C tier is the funnel.
 
 ## Gotchas
 
+- Challenges rules live in `lib/challenges.ts` and `lib/challengeRun.ts`. Convex imports the first, so nothing
+  it imports may touch the browser or PostHog. Changing `setupKey` orphans people's best scores.
+- A run never lowers a level, and never touches pace, totals or tricky words.
 - Convex deletes graduated words reactively before results render. The results screen replays the
   3-in-a-row graduation rule against a session-start snapshot instead.
 
