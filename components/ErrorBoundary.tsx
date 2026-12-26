@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
             className="mx-auto max-w-2xl px-4 py-16 outline-none sm:px-6"
           >
             <div role="alert">
-              <h1 className="text-3xl font-bold">Something went wrong</h1>
+              <h1 className="text-3xl font-bold sm:text-4xl">Something went wrong</h1>
               <p className="mb-8 mt-2 text-lg text-muted-foreground">
                 We&apos;ve been told about it. Refresh the page to try again.
               </p>

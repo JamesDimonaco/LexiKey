@@ -21,7 +21,7 @@ export default function NotFound() {
             </span>
           ))}
         </p>
-        <h1 className="mt-6 text-3xl font-bold">Page not found</h1>
+        <h1 className="mt-6 text-3xl font-bold sm:text-4xl">Page not found</h1>
         <p className="mb-8 mt-2 text-lg text-muted-foreground">
           There is no page at this address. It may have moved, or the link may
           have a typo.

@@ -75,7 +75,10 @@ export function usePracticeSession({
   // Use personalized threshold or default
   const effectiveThreshold = thresholdParams ?? DEFAULT_THRESHOLD_PARAMS;
   const { settings } = useAccessibility();
-  const { speakWord } = useTTS(settings.voiceSpeed, settings.voice);
+  const { speakWord, hasFailed: hasNoSound } = useTTS(
+    settings.voiceSpeed,
+    settings.voice,
+  );
 
   // Display flow is fixed per session (chosen at setup)
   const sentenceMode = config.flow === "sentence";
@@ -180,6 +183,7 @@ export function usePracticeSession({
   const submittedIndexRef = useRef<number | null>(null);
   // A word the phone keyboard put in with its own space, so it is finished
   const suggestionRef = useRef<string | null>(null);
+  const nextWordTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Wall clock from the session's first keystroke. Per-word timers start at
   // each word's first keystroke, so their sum leaves out the gaps between
   // words, including listening to every word after the first.
@@ -201,7 +205,8 @@ export function usePracticeSession({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [currentWord?.id, dictationMode, speakWord]);
+    // sessionWords: a new session can start with the word just spoken
+  }, [currentWord?.id, sessionWords, dictationMode, speakWord]);
 
   // Track session start — once per mount. Only startSession bumps the
   // session key; restart/refresh rebuild in place and fire their own events.
@@ -402,7 +407,7 @@ export function usePracticeSession({
     const newResults = [...results, result];
     setResults(newResults);
 
-    setTimeout(() => {
+    nextWordTimerRef.current = setTimeout(() => {
       if (currentWordIndex < sessionWords.length - 1) {
         setCurrentWordIndex((prev) => prev + 1);
         setUserInput("");
@@ -531,17 +536,17 @@ export function usePracticeSession({
 
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      // Fingers carry on after a word has finished by itself
-      if (submittedIndexRef.current === currentWordIndex) return;
-
       // Phone keyboards don't say which key it was, so Space only shows up in
       // the text
       const newValue = e.target.value.trim();
       if (e.target.value.endsWith(" ") && newValue === userInput) {
-        pressSpace(false);
+        // As a repeat: phones have no key to press on the results screen
+        pressSpace(true);
         return;
       }
 
+      // Fingers carry on after a word has finished by itself
+      if (submittedIndexRef.current === currentWordIndex) return;
       // A tapped suggestion brings its own space: "cat " in one go
       if (e.target.value.endsWith(" ")) suggestionRef.current = newValue;
 
@@ -606,6 +611,8 @@ export function usePracticeSession({
     setBackspaceCount(0);
     setShowFeedback(null);
     submittedIndexRef.current = null;
+    clearTimeout(nextWordTimerRef.current); // Or it skips the new first word
+    lastSpokenWordIdRef.current = "";
     sessionStartRef.current = null;
     reveal.reset();
   }, [reveal]);
@@ -690,6 +697,7 @@ export function usePracticeSession({
     restartSession,
     refreshSession,
     handleRepeat,
+    hasNoSound,
   };
 }
 

@@ -53,12 +53,12 @@ Largest text, extra wide spacing, OpenDyslexic.
 27. One spelling style (US) across the app.
 28. Errors and empty screens say what happened and what to do next.
 29. Numbers are right at the edges: first word, last word, 0, 1, 100%, level 1 and 10.
-30. Nothing is timed, scolds, or compares the person with others.
+30. Nothing shows a clock or a speed unless asked, scolds, or compares the person with others.
 
 ## E. Layout and feel
 
 31. One yellow button in view at a time, and it is the next thing to do.
-32. The next step is in view without scrolling, at default size.
+32. The next step is in view without scrolling, at default size, on 1280 x 720 and 375 x 667.
 33. The same thing looks the same everywhere: cards, buttons, choices, headings.
 34. Spacing is even and edges line up.
 35. Colours come from the tokens in `globals.css`, never raw values.
@@ -67,6 +67,6 @@ Largest text, extra wide spacing, OpenDyslexic.
 
 ## F. Safety
 
-38. Nothing is lost without asking: words typed, settings, saved progress.
-39. Opening a page never changes what is saved.
+38. Nothing is lost without asking or an undo: three or more words typed, settings, saved progress.
+39. Opening a page never changes saved settings or progress.
 40. No errors in the browser console from our own code.

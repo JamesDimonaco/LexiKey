@@ -11,7 +11,12 @@ import {
 } from "@/hooks/usePracticeSession";
 import { SessionConfig, StreakResult, WordResult } from "@/lib/types";
 import { getPattern } from "@/lib/phonicsPatterns";
+import { formatLevel } from "@/lib/formatLevel";
 import { trackEvent } from "@/hooks/usePostHog";
+import {
+  WORDS_WORTH_ASKING_ABOUT,
+  useLeaveWarning,
+} from "@/hooks/useLeaveWarning";
 import {
   adjustThresholdFromSession,
   DEFAULT_THRESHOLD_PARAMS,
@@ -27,8 +32,6 @@ import { SentenceModeView } from "./SentenceModeView";
 import { SingleWordView } from "./SingleWordView";
 import { SessionComplete } from "./SessionComplete";
 import { SessionSetup } from "./SessionSetup";
-
-const WORDS_WORTH_ASKING_ABOUT = 3;
 
 type UserProgressData = ReturnType<typeof useUserProgress>;
 
@@ -145,6 +148,7 @@ function ActiveSession({
 
   const finishSession = useMutation(api.practiceSessions.finishSession);
   const [streakResult, setStreakResult] = useState<StreakResult | null>(null);
+  const [leave, setLeave] = useState<(() => void) | null>(null);
 
   // The input mode is fixed for a whole session, so the level and the
   // hesitation threshold are chosen once here. Listening and reading each keep
@@ -305,6 +309,7 @@ function ActiveSession({
     restartSession,
     refreshSession,
     handleRepeat,
+    hasNoSound,
   } = usePracticeSession({
     isAnonymous,
     isUserLoading,
@@ -318,6 +323,8 @@ function ActiveSession({
     dictationMode,
     onFinishSession: handleFinishSession,
   });
+
+  useLeaveWarning(!isComplete && currentWordIndex >= WORDS_WORTH_ASKING_ABOUT);
 
   // Loading state
   if (isUserLoading || isSessionLoading) {
@@ -345,7 +352,10 @@ function ActiveSession({
         results={results}
         struggleWordsAtStart={sessionStruggleWords}
         currentLevel={sessionLevel}
-        onRestart={restartSession}
+        onRestart={() => {
+          setLeave(null); // Finishing the last word can leave it open
+          restartSession();
+        }}
         endedWithSpace={endedWithSpace}
         onChangeFocus={onChangeFocus}
         showTimerPressure={settings.showTimerPressure}
@@ -365,11 +375,18 @@ function ActiveSession({
     userInput,
     results,
     inputRef,
-    onInputChange: handleInputChange,
-    onKeyDown: handleKeyDown,
+    onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setLeave(null); // Typing again answers "Stop here?"
+      handleInputChange(e);
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === " " || e.key === "Enter") setLeave(null);
+      handleKeyDown(e);
+    },
     dictationMode,
     reveal,
     onRepeat: handleRepeat,
+    hasNoSound,
     blindMode: settings.blindMode,
     showHints: settings.showHints,
   };
@@ -390,10 +407,12 @@ function ActiveSession({
           <span className="ml-4 text-muted-foreground">
             {focusLabel(config)} at{" "}
             {inputMode === "listen" ? "listening level" : "level"}{" "}
-            {sessionLevel.toFixed(1)}
+            {formatLevel(sessionLevel)}
           </span>
         </p>
         <LeaveSession
+          leave={leave}
+          setLeave={setLeave}
           wordsTyped={currentWordIndex}
           onNewWords={refreshSession}
           onChangePractice={onChangeFocus}
@@ -421,18 +440,21 @@ function ActiveSession({
 
 /** A session only saves at the end, so ask before a slip throws words away */
 function LeaveSession({
+  leave,
+  setLeave,
   wordsTyped,
   onNewWords,
   onChangePractice,
   onStay,
 }: {
+  /** What to do on "Yes, stop". Set while the question is showing. */
+  leave: (() => void) | null;
+  setLeave: React.Dispatch<React.SetStateAction<(() => void) | null>>;
   wordsTyped: number;
   onNewWords: () => void;
   onChangePractice: () => void;
   onStay: () => void;
 }) {
-  const [leave, setLeave] = useState<(() => void) | null>(null);
-
   if (leave) {
     const stay = () => {
       setLeave(null);
@@ -440,6 +462,8 @@ function LeaveSession({
     };
     return (
       <div
+        // New buttons, not the old two reused, or autoFocus would do nothing
+        key="question"
         role="group"
         aria-labelledby="leave-question"
         className="flex flex-wrap items-center gap-3"
@@ -468,7 +492,7 @@ function LeaveSession({
     wordsTyped < WORDS_WORTH_ASKING_ABOUT ? action() : setLeave(() => action);
 
   return (
-    <div className="-mx-3 flex flex-wrap">
+    <div key="buttons" className="-mx-3 flex flex-wrap">
       <Button variant="ghost" className="px-3" onClick={() => ask(onNewWords)}>
         <RefreshCw aria-hidden="true" />
         New words

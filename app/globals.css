@@ -36,6 +36,9 @@
   --bad-soft: #fbe4de;
   --review: #7a4f00;
   --review-soft: #fdf0cd;
+  /* The same in every theme */
+  --marker-foreground: #000000;
+  --scrim: rgb(0 0 0 / 0.7);
 }
 
 .dark {
@@ -113,6 +116,10 @@
 }
 
 @theme {
+  /* The default, 65ch, comes out near 90 letters in Atkinson */
+  --max-width-prose: 52ch;
+  --text-sm--line-height: 1.5;
+  --text-xl--line-height: 1.5;
   /* Headings stop growing before one word fills a phone's width */
   --text-2xl: min(1.5rem, 7.5vw);
   --text-3xl: min(1.875rem, 9vw);
@@ -137,6 +144,8 @@
   --color-action-edge: var(--action-edge);
   --color-marker: var(--marker);
   --color-marker-fill: var(--marker-fill);
+  --color-marker-foreground: var(--marker-foreground);
+  --color-scrim: var(--scrim);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
@@ -263,7 +272,10 @@
   display: inline-block;
   min-width: 0.5em;
   margin-inline: 0.03em;
-  border-bottom: 0.05em solid var(--input);
+  /* A set height, line included, so a thicker line moves nothing */
+  height: 1.42em;
+  --line: 0.05em;
+  border-bottom: var(--line) solid var(--input);
   border-radius: 0.06em 0.06em 0 0;
   line-height: 1.25;
   text-align: center;
@@ -271,11 +283,14 @@
 
   &[data-tone="good"] {
     color: var(--good);
-    border-bottom: 0.09em solid var(--good);
+    --line: 0.09em;
+    border-bottom-color: var(--good);
   }
   &[data-tone="bad"] {
     background: var(--bad-soft);
-    border-bottom: 0.14em double var(--bad);
+    --line: 0.14em;
+    border-bottom-style: double;
+    border-bottom-color: var(--bad);
   }
   &[data-tone="extra"] {
     color: var(--bad);
@@ -284,11 +299,33 @@
   }
   &[data-tone="neutral"] {
     color: var(--primary);
-    border-bottom: 0.09em solid var(--primary);
+    --line: 0.09em;
+    border-bottom-color: var(--primary);
   }
   &[data-next] {
     background: color-mix(in srgb, var(--marker-fill) 30%, transparent);
-    border-bottom: 0.14em solid var(--marker);
+    --line: 0.14em;
+    border-bottom-color: var(--marker);
+  }
+
+  /* Words in a line that are not being typed: same size, quieter */
+  &[data-still] {
+    border-bottom-color: transparent;
+  }
+  &[data-still="right"] {
+    color: var(--good);
+    --line: 0.09em;
+    border-bottom-color: var(--good);
+  }
+  &[data-still="missed"] {
+    --line: 0.14em;
+    border-bottom-style: double;
+    border-bottom-color: var(--bad);
+  }
+  &[data-still="tricky"] {
+    --line: 0.12em;
+    border-bottom-style: dotted;
+    border-bottom-color: var(--review);
   }
 }
 
@@ -296,14 +333,19 @@
    fills it too: with so few colours, a line alone looks like a typed letter. */
 :is([data-marker="large"], [data-contrast="high"]) .letter[data-next] {
   background: var(--marker-fill);
-  color: #000;
+  color: var(--marker-foreground);
 }
 [data-marker="large"] .letter[data-next] {
-  border-bottom-width: 0.2em;
+  --line: 0.2em;
 }
 
 /* Windows high contrast drops our colours, so ask for its own */
 @media (forced-colors: active) {
+  /* Transparent borders show up here, and would look like missing letters */
+  .letter[data-still=""],
+  .letter[data-tone="extra"] {
+    border-bottom-color: Canvas;
+  }
   .letter[data-next] {
     forced-color-adjust: none;
     background: Highlight;

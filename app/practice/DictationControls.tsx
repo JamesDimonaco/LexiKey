@@ -43,7 +43,7 @@ export function DictationControls({
         {isRevealed && !isPermanent && (
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-0 h-1.5 bg-marker"
+            className="absolute bottom-0 left-0 h-1.5 bg-marker motion-reduce:hidden forced-colors:bg-[Highlight]"
             style={{ width: `${progress}%` }}
           />
         )}

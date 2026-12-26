@@ -130,20 +130,26 @@ export function OnboardingTour({
               {TOUR_STEPS[currentStep].content}
             </DialogPrimitive.Description>
           </div>
-          {/* Next first, so it gets focus when the tour opens */}
-          <div className="mt-5 flex flex-row-reverse flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-row-reverse gap-3">
-              <Button variant="action" onClick={next}>
-                {isLastStep ? "Got it" : "Next"}
-              </Button>
-              {currentStep > 0 && (
-                <Button onClick={() => setCurrentStep(currentStep - 1)}>
-                  Back
-                </Button>
-              )}
-            </div>
-            <Button variant="ghost" className="-ml-4" onClick={skip}>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button variant="ghost" className="-ml-4 mr-auto" onClick={skip}>
               Skip the tour
+            </Button>
+            {currentStep > 0 && (
+              <Button onClick={() => setCurrentStep(currentStep - 1)}>
+                Back
+              </Button>
+            )}
+            <Button
+              autoFocus
+              // The Start step points at a yellow button already
+              variant={
+                TOUR_STEPS[currentStep].target === "start-button"
+                  ? "key"
+                  : "action"
+              }
+              onClick={next}
+            >
+              {isLastStep ? "Got it" : "Next"}
             </Button>
           </div>
         </TourPanel>
@@ -225,10 +231,10 @@ function TourPanel({
 
   return (
     <>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 has-[[style*=hidden]]:bg-black/70">
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 has-[[style*=hidden]]:bg-scrim">
         <div
           ref={spotlightRef}
-          className="absolute rounded-2xl border-3 border-action shadow-[0_0_0_200vmax_rgb(0_0_0/0.7)]"
+          className="absolute rounded-2xl border-3 border-action shadow-[0_0_0_200vmax_var(--scrim)]"
         />
       </DialogPrimitive.Overlay>
       <DialogPrimitive.Content

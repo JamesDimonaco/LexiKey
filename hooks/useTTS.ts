@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { TTSVoice } from '@/lib/types';
 
 /**
@@ -32,6 +32,8 @@ export function useTTS(
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastSpokenRef = useRef<string>("");
   const speakingRef = useRef<boolean>(false);
+  /** Neither the file nor the browser's own voice made a sound */
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -85,7 +87,10 @@ export function useTTS(
   }, []);
 
   const speakViaSynth = useCallback((text: string) => {
-    if (!synthRef.current) return;
+    if (!synthRef.current) {
+      setHasFailed(true);
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = voiceSpeed;
@@ -103,8 +108,12 @@ export function useTTS(
     utterance.onend = () => {
       speakingRef.current = false;
     };
-    utterance.onerror = () => {
+    utterance.onerror = (e) => {
       speakingRef.current = false;
+      // Cut short by the next word, not broken
+      if (e.error !== "canceled" && e.error !== "interrupted") {
+        setHasFailed(true);
+      }
     };
 
     synthRef.current.speak(utterance);
@@ -119,6 +128,7 @@ export function useTTS(
     }
 
     stop();
+    setHasFailed(false);
 
     // AdaptiveEngine appends "." "," "!" "?" to a share of words and
     // capitalises others, so the text on screen is "Cat." where the file is
@@ -142,14 +152,19 @@ export function useTTS(
       speakingRef.current = false;
     };
 
-    // play() can resolve and the media fail afterwards. Without this the
-    // dedupe guard above sees a word still "speaking" and makes Repeat — the
-    // only recovery a learner has in dictation — a silent no-op.
+    // play() can resolve and the media fail afterwards. Without clearing the
+    // flag, the dedupe guard above sees a word still "speaking" and makes
+    // Repeat, the only recovery a learner has in dictation, a silent no-op.
+    let hasStarted = false;
     audio.onerror = () => {
       speakingRef.current = false;
+      if (hasStarted && audioRef.current === audio) speakViaSynth(text);
     };
 
-    audio.play().catch((err: DOMException) => {
+    audio.play().then(() => {
+      hasStarted = true;
+    }).catch((err: DOMException) => {
+      if (err.name === "AbortError") return; // Stopped by the next word
       speakingRef.current = false;
       // Only cache a file the browser actually looked for and did not find.
       // An autoplay block, or a dropped connection on school wifi, says
@@ -178,6 +193,7 @@ export function useTTS(
   }, [speak]);
 
   return {
+    hasFailed,
     speak,
     stop,
     speakWord,

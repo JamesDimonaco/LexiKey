@@ -203,7 +203,7 @@ function Feature({
         {icon}
       </span>
       <h3 className="mb-1 text-lg font-bold">{title}</h3>
-      <p>{body}</p>
+      <p className="max-w-prose">{body}</p>
     </div>
   );
 }

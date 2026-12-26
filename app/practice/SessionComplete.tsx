@@ -14,6 +14,7 @@ import {
   triggerSurveyEligibility,
 } from "@/hooks/usePostHog";
 import { BACKSPACE_THRESHOLD } from "@/hooks/usePracticeSession";
+import { formatLevel } from "@/lib/formatLevel";
 import { useRestartKeys } from "@/hooks/useRestartKeys";
 
 type SessionCompleteProps = {
@@ -214,7 +215,7 @@ export function SessionComplete({
       ref={containerRef}
       tabIndex={-1}
       role="region"
-      aria-labelledby="session-complete-heading"
+      aria-labelledby="session-complete-heading last-word-result"
       className="mx-auto w-full max-w-3xl space-y-6 outline-none"
     >
       <div className="rounded-2xl border bg-card p-5 sm:p-8">
@@ -224,6 +225,11 @@ export function SessionComplete({
         >
           Session complete
         </h1>
+        {/* Focus lands here before the last word's result could be read out */}
+        <p id="last-word-result" hidden>
+          Your last word was{" "}
+          {results.at(-1)?.correct ? "right" : "not quite right"}.
+        </p>
         <p className="mt-1 text-lg text-muted-foreground">
           {accuracy >= 85
             ? "Great job!"
@@ -252,7 +258,7 @@ export function SessionComplete({
             <section>
               <h2 className="text-xl font-bold">
                 {inputMode === "voice" ? "Listening level" : "Level"}{" "}
-                {currentLevel.toFixed(1)}
+                {formatLevel(currentLevel)}
               </h2>
               <p className="mb-3 text-muted-foreground">
                 {isTopLevel
@@ -290,7 +296,7 @@ export function SessionComplete({
           className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center"
         >
           {pressesLeft !== null && (
-            <span className="rounded-xl border-2 border-marker bg-marker-fill px-5 py-2.5 text-lg font-semibold text-black shadow-lg">
+            <span className="rounded-xl border-2 border-marker bg-marker-fill px-5 py-2.5 text-lg font-semibold text-marker-foreground shadow-lg">
               {pressesLeft === 2
                 ? "Press space two more times to restart the session"
                 : "Press space one more time to restart the session"}
@@ -322,7 +328,7 @@ export function SessionComplete({
             device.
           </p>
           <SignUpButton mode="modal">
-            <Button>Create a free account</Button>
+            <Button>Sign up for free</Button>
           </SignUpButton>
         </section>
       )}
@@ -373,7 +379,7 @@ function StruggleWordsDisplay({
   return (
     <section className="rounded-2xl border bg-card p-5 sm:p-8">
       <h2 className="text-xl font-bold">Words to practice again</h2>
-      <p className="mt-1 text-muted-foreground">
+      <p className="mt-1 max-w-prose text-muted-foreground">
         These are on your tricky list now. They will come back in later
         sessions.
         {onReportInaudible &&

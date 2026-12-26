@@ -78,7 +78,7 @@ export default function SettingsPage() {
   usePostHogPageView();
   const router = useRouter();
   const { settings, updateSettings, resetSettings } = useAccessibility();
-  const { speakWord } = useTTS(settings.voiceSpeed, settings.voice);
+  const { speakWord, stop } = useTTS(settings.voiceSpeed, settings.voice);
   const { theme, setTheme } = useTheme();
   const isHydrated = useSyncExternalStore(
     () => () => {},
@@ -89,7 +89,7 @@ export default function SettingsPage() {
   const resetRef = useRef<HTMLButtonElement>(null);
   const [beforeReset, setBeforeReset] = useState<{
     settings: AccessibilitySettings;
-    theme: string | undefined;
+    theme: string;
   } | null>(null);
 
   const change = (updates: Partial<AccessibilitySettings>) => {
@@ -213,10 +213,7 @@ export default function SettingsPage() {
                 legend="Background"
                 className={SIDE_BY_SIDE}
                 value={(isHydrated && theme) || "dark"}
-                onChange={(next) => {
-                  setBeforeReset(null);
-                  setTheme(next);
-                }}
+                onChange={setTheme}
                 choices={[
                   { value: "dark", label: "Dark" },
                   { value: "light", label: "Light" },
@@ -260,7 +257,12 @@ export default function SettingsPage() {
               onChange={(voiceSpeed) => change({ voiceSpeed })}
               choices={speeds}
             />
-            <Button onClick={() => speakWord("bath")}>
+            <Button
+              onClick={() => {
+                stop(); // It may still be saying it the old way
+                speakWord("bath");
+              }}
+            >
               <Volume2 aria-hidden="true" />
               Hear the word &ldquo;bath&rdquo;
             </Button>
@@ -347,7 +349,7 @@ export default function SettingsPage() {
               ref={resetRef}
               onClick={() => {
                 trackEvent("settings_reset");
-                setBeforeReset({ settings, theme });
+                setBeforeReset({ settings, theme: theme ?? "dark" });
                 resetSettings();
                 setTheme("dark");
               }}
@@ -370,7 +372,8 @@ export default function SettingsPage() {
                   <Button
                     onClick={() => {
                       updateSettings(beforeReset.settings);
-                      setTheme(beforeReset.theme ?? "dark");
+                      // Unless they have picked another one since
+                      if (theme === "dark") setTheme(beforeReset.theme);
                       setBeforeReset(null);
                       // This button is about to go: keep the place
                       resetRef.current?.focus();

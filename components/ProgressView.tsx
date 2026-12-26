@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLevel } from "@/lib/formatLevel";
 import { useQuery } from "convex/react";
 import { Flame, Snowflake } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -65,7 +66,7 @@ export function ProgressView() {
   }
 
   const stats = [
-    { label: "Level", value: effectiveLevel.toFixed(1) },
+    { label: "Level", value: formatLevel(effectiveLevel) },
     { label: "Words typed", value: totalWords.toLocaleString() },
     { label: "Sessions", value: totalSessions },
     { label: "Tricky words left", value: struggleCount },
@@ -83,7 +84,7 @@ export function ProgressView() {
       {streak && streakAlive && (
         <p className="mt-2 flex items-center gap-2 font-semibold">
           <Flame className="size-5 shrink-0 text-review" aria-hidden="true" />
-          {streak.currentStreak} day streak
+          {streak.currentStreak}-day streak
         </p>
       )}
 

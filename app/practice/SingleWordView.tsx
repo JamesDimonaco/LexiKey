@@ -3,10 +3,11 @@
 import { Repeat } from "lucide-react";
 import { Word, WordResult } from "@/lib/types";
 import { RevealState } from "@/hooks/useReveal";
+import { cn } from "@/lib/utils";
 import { DictationControls } from "./DictationControls";
 import { PracticeWord, fitWord, lettersDrawn } from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
-import { announceWord } from "./announceWord";
+import { NO_SOUND, announceWord, listeningNote } from "./announceWord";
 
 export type TypingViewProps = {
   words: Word[];
@@ -21,6 +22,7 @@ export type TypingViewProps = {
   dictationMode: boolean;
   reveal: RevealState & { toggle: () => void };
   onRepeat: () => void;
+  hasNoSound: boolean;
 };
 
 type SingleWordViewProps = TypingViewProps & {
@@ -41,6 +43,7 @@ export function SingleWordView({
   dictationMode,
   reveal,
   onRepeat,
+  hasNoSound,
 }: SingleWordViewProps) {
   const word = words[currentWordIndex];
   const isHidden = dictationMode && !reveal.isRevealed;
@@ -48,26 +51,10 @@ export function SingleWordView({
     userInput.length >= word.text.length &&
     userInput.toLowerCase() !== word.text.toLowerCase();
 
-  // A verdict on the last word must not be read out again as if it were about
-  // this one, so it is only there until typing starts. The final word has no
-  // next word to carry its verdict.
-  const isFinalWord = currentWordIndex === words.length - 1;
-  const verdict = showFeedback === "correct" ? "Correct." : "Not quite.";
-  const announcement = showFeedback
-    ? isFinalWord
-      ? verdict
-      : ""
-    : isFullButWrong && !reveal.isRevealed
+  const note =
+    isFullButWrong && !showFeedback && !reveal.isRevealed
       ? "Not a match yet. Fix it, or press Space to move on."
-      : userInput && !reveal.isRevealed
-        ? ""
-        : announceWord({
-            words,
-            currentWordIndex,
-            results,
-            dictationMode,
-            reveal,
-          });
+      : listeningNote({ text: word.text, userInput, reveal, hasNoSound });
 
   const hint =
     showFeedback === "correct"
@@ -78,7 +65,9 @@ export function SingleWordView({
           ? "Hide the word to keep typing."
           : isFullButWrong
             ? "Not a match yet. Fix it, or press Space to move on."
-            : "When the word is right, it moves on by itself.";
+            : hasNoSound
+              ? NO_SOUND
+              : "When the word is right, it moves on by itself.";
 
   return (
     <TypingSheet
@@ -93,7 +82,13 @@ export function SingleWordView({
           : `Type this word: ${word.text}`
       }
       hint={hint}
-      announcement={announcement}
+      announcement={announceWord({
+        words,
+        currentWordIndex,
+        results,
+        dictationMode,
+      })}
+      note={note}
       locked={dictationMode && reveal.isRevealed}
       controls={
         dictationMode && (
@@ -113,15 +108,22 @@ export function SingleWordView({
                 ? "Listen, then type what you hear"
                 : "Type this word"}
             </p>
-            {word.isStruggle && (
-              <p className="flex items-center gap-1.5 rounded-md bg-review-soft px-2.5 text-review">
+            {/* Keeps its place when hidden, or the word below would move */}
+            {words.some(({ isStruggle }) => isStruggle) && (
+              <p
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md bg-review-soft px-2.5 text-review",
+                  !word.isStruggle && "invisible",
+                )}
+              >
                 <Repeat className="size-4" aria-hidden="true" />
                 Tricky word
               </p>
             )}
           </div>
 
-          <div className="@container py-2 text-center font-bold">
+          {/* As tall as the biggest word, so nothing moves between words */}
+          <div className="@container flex min-h-[9rem] flex-col justify-center py-2 text-center font-bold">
             <div
               data-current-word
               style={{
