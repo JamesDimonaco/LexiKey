@@ -175,6 +175,7 @@ function ActiveSession({
 
   const finishSession = useMutation(api.practiceSessions.finishSession);
   const [streakResult, setStreakResult] = useState<StreakResult | null>(null);
+  const [hasSaveFailed, setHasSaveFailed] = useState(false);
   const [leave, setLeave] = useState<(() => void) | null>(null);
 
   // The input mode is fixed for a whole session, so the level and the
@@ -258,7 +259,7 @@ function ActiveSession({
           setStreakResult(result);
           trackStreak(result);
         } catch (error) {
-          // The results screen still shows; nothing from this session saved.
+          setHasSaveFailed(true);
           console.error("[Session] Failed to save session:", error);
           trackEvent("practice_session_save_failed", {
             wordCount: allResults.length,
@@ -362,6 +363,8 @@ function ActiveSession({
         currentLevel={sessionLevel}
         onRestart={() => {
           setLeave(null); // Finishing the last word can leave it open
+          setStreakResult(null);
+          setHasSaveFailed(false);
           restartSession();
         }}
         endedWithSpace={endedWithSpace}
@@ -373,6 +376,7 @@ function ActiveSession({
         displayMode={sentenceMode ? "sentence" : "word"}
         onReportInaudible={handleReportInaudible}
         streakResult={streakResult}
+        hasSaveFailed={hasSaveFailed}
       />
     );
   }

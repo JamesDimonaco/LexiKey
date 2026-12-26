@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { PracticeSession } from "./practice/PracticeSession";
+import { CHALLENGES_PARAM } from "./practice/challenges/challengesParam";
 import { MergeDialog } from "@/components/MergeDialog";
 import { ProgressView } from "@/components/ProgressView";
 import { Loading } from "@/components/Loading";
@@ -81,6 +82,10 @@ function HomeContent() {
 
   // For authenticated users who haven't taken the placement test, show the prompt
   if (!isAnonymous && currentUser && !currentUser.stats.hasCompletedPlacementTest && !skippedPlacementTest) {
+    // Signed up to play a challenge: the test leads back to it
+    const isBoundForChallenges = new URLSearchParams(
+      window.location.search,
+    ).has(CHALLENGES_PARAM);
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
         <h1 className="text-3xl font-bold sm:text-4xl">Welcome to LexiKey!</h1>
@@ -90,7 +95,11 @@ function HomeContent() {
         </p>
         <div className="flex flex-wrap gap-4">
           <Link
-            href="/placement-test"
+            href={
+              isBoundForChallenges
+                ? `/placement-test?${CHALLENGES_PARAM}`
+                : "/placement-test"
+            }
             className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Take the placement test

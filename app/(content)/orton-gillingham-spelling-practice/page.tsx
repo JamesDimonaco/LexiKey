@@ -117,7 +117,7 @@ export default function OrtonGillinghamSpellingPractice() {
             </li>
             <li>
               <strong>
-                Practised to mastery.
+                Practiced to mastery.
               </strong>{" "}
               A word typed correctly after a long pause is not mastered. It
               returns in later sessions until it is right three times running,

@@ -183,6 +183,8 @@ export function usePracticeSession({
   const submittedIndexRef = useRef<number | null>(null);
   // A word the phone keyboard put in with its own space, so it is finished
   const suggestionRef = useRef<string | null>(null);
+  // The next word, when swiping it in finished the one before
+  const swipedRef = useRef<string | null>(null);
   // The session "New words" or a restart just replaced. React can still run its
   // last word's submit afterwards, which would land in the new session.
   const replacedWordsRef = useRef<Word[] | null>(null);
@@ -246,7 +248,11 @@ export function usePracticeSession({
   // Start each word fresh
   useEffect(() => {
     if (currentWord) {
-      setStartTime(null); // Timer starts on first keystroke, not when word appears
+      const swiped = swipedRef.current;
+      swipedRef.current = null;
+      if (swiped) setUserInput(swiped);
+      // Timer starts on first keystroke, not when word appears
+      setStartTime(swiped ? Date.now() : null);
       setBackspaceCount(0);
       setShowFeedback(null);
     }
@@ -552,6 +558,13 @@ export function usePracticeSession({
 
       // Fingers carry on after a word has finished by itself
       if (submittedIndexRef.current === currentWordIndex) return;
+      // Swiping puts the space first: "ship cat". It finishes "ship".
+      const finished = `${userInput} `;
+      if (sentenceMode && userInput && newValue.startsWith(finished)) {
+        swipedRef.current = newValue.slice(finished.length);
+        submitSentenceWord();
+        return;
+      }
       // A tapped suggestion brings its own space: "cat " in one go
       if (e.target.value.endsWith(" ")) suggestionRef.current = newValue;
 
@@ -563,7 +576,14 @@ export function usePracticeSession({
 
       setUserInput(newValue);
     },
-    [userInput, startTime, currentWordIndex, pressSpace],
+    [
+      userInput,
+      startTime,
+      currentWordIndex,
+      sentenceMode,
+      pressSpace,
+      submitSentenceWord,
+    ],
   );
 
   // Auto-advance correctly typed words. In single-word mode every correct
@@ -616,6 +636,7 @@ export function usePracticeSession({
     setBackspaceCount(0);
     setShowFeedback(null);
     submittedIndexRef.current = null;
+    swipedRef.current = null;
     replacedWordsRef.current = sessionWords;
     clearTimeout(nextWordTimerRef.current); // Or it skips the new first word
     lastSpokenWordIdRef.current = "";

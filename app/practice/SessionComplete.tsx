@@ -14,6 +14,7 @@ import {
   triggerSurveyEligibility,
 } from "@/hooks/usePostHog";
 import { BACKSPACE_THRESHOLD } from "@/hooks/usePracticeSession";
+import { formatDuration } from "@/lib/formatDuration";
 import { formatLevel } from "@/lib/formatLevel";
 import { useRestartKeys } from "@/hooks/useRestartKeys";
 import { RestartPrompt } from "./RestartPrompt";
@@ -37,6 +38,7 @@ type SessionCompleteProps = {
   /** Report that the voice mangled a word (dictation sessions only) */
   onReportInaudible?: (word: string) => void;
   streakResult?: StreakResult | null;
+  hasSaveFailed?: boolean;
 };
 
 export function SessionComplete({
@@ -53,6 +55,7 @@ export function SessionComplete({
   displayMode,
   onReportInaudible,
   streakResult,
+  hasSaveFailed = false,
 }: SessionCompleteProps) {
   // Only show WPM in sentence mode with visible words (not voice/dictation)
   const shouldShowWPM =
@@ -203,7 +206,7 @@ export function SessionComplete({
     ...(shouldShowWPM ? [`${wpm} words per minute`] : []),
     ...(showTimerPressure
       ? [
-          `${totalTime} seconds`,
+          formatDuration(totalTime),
           `${totalBackspaces} ${totalBackspaces === 1 ? "backspace" : "backspaces"}`,
         ]
       : []),
@@ -292,17 +295,24 @@ export function SessionComplete({
           pressesLeft={pressesLeft}
           action="restart the session"
         />
+        {/* Below the buttons, so they stay put when it shows */}
+        {hasSaveFailed && (
+          <p role="alert" className="mt-4 font-semibold text-bad">
+            This session was not saved. Something went wrong on our side.
+          </p>
+        )}
       </div>
 
       {streakResult && <StreakCelebration streakResult={streakResult} />}
 
-      {masteredWords.length > 0 && (
+      {masteredWords.length > 0 && !hasSaveFailed && (
         <MasteredWordsDisplay masteredWords={masteredWords} />
       )}
 
       {struggleWords.length > 0 && (
         <StruggleWordsDisplay
           struggleWords={struggleWords}
+          areSaved={!hasSaveFailed}
           onReportInaudible={
             inputMode === "voice" ? onReportInaudible : undefined
           }
@@ -351,9 +361,11 @@ function MasteredWordsDisplay({ masteredWords }: { masteredWords: string[] }) {
 
 function StruggleWordsDisplay({
   struggleWords,
+  areSaved,
   onReportInaudible,
 }: {
   struggleWords: WordResult[];
+  areSaved: boolean;
   /** Only passed for dictation sessions — a shown word can't be inaudible */
   onReportInaudible?: (word: string) => void;
 }) {
@@ -369,8 +381,8 @@ function StruggleWordsDisplay({
     <section className="rounded-2xl border bg-card p-5 sm:p-8">
       <h2 className="text-xl font-bold">Words to practice again</h2>
       <p className="mt-1 max-w-prose text-muted-foreground">
-        These are on your tricky list now. They will come back in later
-        sessions.
+        {areSaved &&
+          "These are on your tricky list now. They will come back in later sessions."}
         {onReportInaudible &&
           " If the voice said one badly, tell us and it won't be spoken to you again."}
       </p>
@@ -405,7 +417,7 @@ function StruggleWordsDisplay({
                   {reported.includes(r.word)
                     ? "Won't be spoken again"
                     : "Couldn't hear it"}
-                  <span className="sr-only">: {r.word}</span>
+                  <span className="sr-only">({r.word})</span>
                 </Button>
               )}
             </li>

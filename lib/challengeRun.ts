@@ -136,6 +136,15 @@ function countTime(state: RunState, now: number): RunState {
 }
 
 function typeInto(state: RunState, value: string, now: number): RunState {
+  // Swiping puts the space first: "ship cat". It finishes "ship".
+  const finished = `${state.typed} `;
+  if (state.typed && value.startsWith(finished) && value !== finished) {
+    const next = typeInto(state, finished, now);
+    return next.over
+      ? next
+      : typeInto(next, value.slice(finished.length), now);
+  }
+
   const typed = value.trim();
   const isStarting = typed.length > 0 && state.wordSeconds === null;
   const run: RunState = {

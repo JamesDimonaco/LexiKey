@@ -102,6 +102,27 @@ describe("endless", () => {
     expect(run.results).toHaveLength(allowed);
   });
 
+  test("a swiped word finishes the one before it", () => {
+    // Swiping puts the space first: the box goes "ship", then "ship cat"
+    const run = type(startRun(endless(1), words, pace), ["ship", "ship cat"]);
+    expect(score(run)).toBe(1);
+    expect(run.typed).toBe("cat");
+    expect(run.over).toBeNull();
+    expect(score(type(run, ["cat lamp "], 1000))).toBe(3);
+  });
+
+  test("a swipe after the last mistake goes nowhere", () => {
+    const run = type(startRun(endless(1), words, pace), ["x", "x cat "]);
+    expect(run.over).toBe("mistakes");
+    expect(run.results).toHaveLength(1);
+  });
+
+  test("a space put inside a word does not split it", () => {
+    const run = type(startRun(endless(1), words, pace), ["ship", "sh ip"]);
+    expect(run.results).toHaveLength(0);
+    expect(run.over).toBeNull();
+  });
+
   test("time never ends it", () => {
     let run = type(startRun(endless(1), words, pace), ["s"]);
     run = runReducer(run, { type: "tick", now: 600_000 });
