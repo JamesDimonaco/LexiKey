@@ -8,6 +8,7 @@ import {
   wordTime,
   type ChallengeSetup,
 } from "./challenges";
+import { readSwipe } from "./swipe";
 import type { ThresholdParams } from "./thresholdCalculator";
 import type { Word } from "./types";
 
@@ -136,13 +137,12 @@ function countTime(state: RunState, now: number): RunState {
 }
 
 function typeInto(state: RunState, value: string, now: number): RunState {
-  // Swiping puts the space first: "ship cat". It finishes "ship".
-  const finished = `${state.typed} `;
-  if (state.typed && value.startsWith(finished) && value !== finished) {
-    const next = typeInto(state, finished, now);
-    return next.over
-      ? next
-      : typeInto(next, value.slice(finished.length), now);
+  const swipe = readSwipe(state.typed, value, wordAt(state, state.index).text);
+  if (swipe) {
+    const next = swipe.finishes
+      ? typeInto(state, `${state.typed} `, now)
+      : state;
+    return next.over ? next : typeInto(next, swipe.rest, now);
   }
 
   const typed = value.trim();

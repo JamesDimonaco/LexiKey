@@ -380,7 +380,7 @@ function StruggleWordsDisplay({
   return (
     <section className="rounded-2xl border bg-card p-5 sm:p-8">
       <h2 className="text-xl font-bold">Words to practice again</h2>
-      <p className="mt-1 max-w-prose text-muted-foreground">
+      <p className="mt-1 max-w-prose text-muted-foreground empty:hidden">
         {areSaved &&
           "These are on your tricky list now. They will come back in later sessions."}
         {onReportInaudible &&

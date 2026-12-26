@@ -26,6 +26,7 @@ import {
   updateUserProperties,
   trackFunnelStep,
 } from "@/hooks/usePostHog";
+import { readSwipe } from "@/lib/swipe";
 import { calculateThresholdFromPlacementTest } from "@/lib/thresholdCalculator";
 
 // Adaptive Placement Test Word Pool
@@ -667,7 +668,8 @@ export default function PlacementTest() {
           onChange={(e) => {
             // Phone keyboards don't say which key it was, so Space only shows
             // up in the text
-            const newValue = e.target.value.trim();
+            const swipe = readSwipe(userInput, e.target.value, word);
+            const newValue = (swipe?.rest ?? e.target.value).trim();
             if (e.target.value.endsWith(" ") && newValue === userInput) {
               if (userInput) handleSubmitWord();
               return;

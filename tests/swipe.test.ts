@@ -1,0 +1,34 @@
+import { describe, expect, test } from "vitest";
+import { readSwipe } from "@/lib/swipe";
+
+describe("readSwipe", () => {
+  test("the next word finishes this one", () => {
+    expect(readSwipe("ship", "ship cat", "ship")).toEqual({ finishes: true, rest: "cat" });
+  });
+
+  test("a wrong word is finished too", () => {
+    expect(readSwipe("shop", "shop cat", "ship")).toEqual({ finishes: true, rest: "cat" });
+  });
+
+  test("the same word again is a correction", () => {
+    expect(readSwipe("shop", "shop Ship ", "ship")).toEqual({ finishes: false, rest: "Ship " });
+  });
+
+  test("a right word is not corrected by itself", () => {
+    expect(readSwipe("ship", "ship ship", "ship")?.finishes).toBe(true);
+  });
+
+  test("the keyboard's own last space is kept", () => {
+    expect(readSwipe("ship", "ship cat ", "ship")?.rest).toBe("cat ");
+  });
+
+  test.each([
+    ["nothing typed yet", "", " cat"],
+    ["one more letter", "shi", "ship"],
+    ["only a space", "ship", "ship "],
+    ["two spaces", "ship", "ship  "],
+    ["a space inside the word", "ship", "sh ip"],
+  ])("not a swipe: %s", (_, typed, value) => {
+    expect(readSwipe(typed, value, "ship")).toBeNull();
+  });
+});

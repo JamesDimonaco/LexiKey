@@ -117,6 +117,13 @@ describe("endless", () => {
     expect(run.results).toHaveLength(1);
   });
 
+  test("swiping the word again corrects it", () => {
+    const run = type(startRun(endless(1), words, pace), ["shop", "shop ship"]);
+    expect(run.typed).toBe("ship");
+    expect(run.results).toHaveLength(0);
+    expect(score(type(run, ["ship "], 1000))).toBe(1);
+  });
+
   test("a space put inside a word does not split it", () => {
     const run = type(startRun(endless(1), words, pace), ["ship", "sh ip"]);
     expect(run.results).toHaveLength(0);

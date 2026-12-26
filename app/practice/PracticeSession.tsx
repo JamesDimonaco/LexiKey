@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAccessibility } from "@/hooks/useAccessibility";
@@ -176,6 +176,8 @@ function ActiveSession({
   const finishSession = useMutation(api.practiceSessions.finishSession);
   const [streakResult, setStreakResult] = useState<StreakResult | null>(null);
   const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  /** Goes up with "Practice again", so a slow save can't speak for the next one */
+  const sessionRef = useRef(0);
   const [leave, setLeave] = useState<(() => void) | null>(null);
 
   // The input mode is fixed for a whole session, so the level and the
@@ -232,6 +234,7 @@ function ActiveSession({
         // Update threshold (gradual adjustment)
         updateAnonymousThreshold(adjustedThreshold, inputMode);
       } else if (currentUser) {
+        const session = sessionRef.current;
         try {
           const result = await finishSession({
             userId: currentUser._id,
@@ -256,10 +259,10 @@ function ActiveSession({
               wasStruggle: wordResultsForBucket[i].wasStruggle,
             })),
           });
-          setStreakResult(result);
+          if (session === sessionRef.current) setStreakResult(result);
           trackStreak(result);
         } catch (error) {
-          setHasSaveFailed(true);
+          if (session === sessionRef.current) setHasSaveFailed(true);
           console.error("[Session] Failed to save session:", error);
           trackEvent("practice_session_save_failed", {
             wordCount: allResults.length,
@@ -363,6 +366,7 @@ function ActiveSession({
         currentLevel={sessionLevel}
         onRestart={() => {
           setLeave(null); // Finishing the last word can leave it open
+          sessionRef.current += 1;
           setStreakResult(null);
           setHasSaveFailed(false);
           restartSession();
