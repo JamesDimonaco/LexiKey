@@ -31,9 +31,14 @@ export function useLeaveWarning(isActive: boolean) {
 
     // Back and forward. Not in TypeScript's types yet; older browsers just go.
     const { navigation } = window as { navigation?: EventTarget };
-    const onNavigate = (e: Event) => {
-      const isTraverse = "navigationType" in e && e.navigationType === "traverse";
-      if (!isTraverse || !e.cancelable) return;
+    const onNavigate = (event: Event) => {
+      const e = event as Event & {
+        navigationType: string;
+        destination: { url: string };
+      };
+      if (e.navigationType !== "traverse" || !e.cancelable) return;
+      const { pathname } = new URL(e.destination.url);
+      if (pathname === window.location.pathname) return;
       if (!window.confirm(QUESTION)) e.preventDefault();
     };
 

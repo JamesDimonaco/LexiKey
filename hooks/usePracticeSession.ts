@@ -183,6 +183,9 @@ export function usePracticeSession({
   const submittedIndexRef = useRef<number | null>(null);
   // A word the phone keyboard put in with its own space, so it is finished
   const suggestionRef = useRef<string | null>(null);
+  // The session "New words" or a restart just replaced. React can still run its
+  // last word's submit afterwards, which would land in the new session.
+  const replacedWordsRef = useRef<Word[] | null>(null);
   const nextWordTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Wall clock from the session's first keystroke. Per-word timers start at
   // each word's first keystroke, so their sum leaves out the gaps between
@@ -356,6 +359,7 @@ export function usePracticeSession({
   // Submit word (single word mode)
   const handleSubmitWord = useCallback(() => {
     if (!currentWord) return;
+    if (sessionWords === replacedWordsRef.current) return;
     if (submittedIndexRef.current === currentWordIndex) return;
     submittedIndexRef.current = currentWordIndex;
 
@@ -421,7 +425,7 @@ export function usePracticeSession({
     userInput,
     results,
     currentWordIndex,
-    sessionWords.length,
+    sessionWords,
     sentenceMode,
     dictationMode,
     finishSession,
@@ -431,6 +435,7 @@ export function usePracticeSession({
   // final-word auto-complete
   const submitSentenceWord = useCallback(() => {
     if (!currentWord) return;
+    if (sessionWords === replacedWordsRef.current) return;
     if (submittedIndexRef.current === currentWordIndex) return;
     submittedIndexRef.current = currentWordIndex;
 
@@ -481,7 +486,7 @@ export function usePracticeSession({
     userInput,
     calculateWordResult,
     currentWordIndex,
-    sessionWords.length,
+    sessionWords,
     dictationMode,
     advanceToNextWord,
   ]);
@@ -611,11 +616,12 @@ export function usePracticeSession({
     setBackspaceCount(0);
     setShowFeedback(null);
     submittedIndexRef.current = null;
+    replacedWordsRef.current = sessionWords;
     clearTimeout(nextWordTimerRef.current); // Or it skips the new first word
     lastSpokenWordIdRef.current = "";
     sessionStartRef.current = null;
     reveal.reset();
-  }, [reveal]);
+  }, [reveal, sessionWords]);
 
   // Restart session (generates new words)
   const restartSession = useCallback(() => {
@@ -659,6 +665,9 @@ export function usePracticeSession({
   const handleRepeat = useCallback(() => {
     if (currentWord) speakWord(currentWord.text);
   }, [currentWord, speakWord]);
+
+  // "Yes, stop" just after the last word must not save the session after all
+  useEffect(() => () => clearTimeout(nextWordTimerRef.current), []);
 
   // Focus input on mount
   useEffect(() => {

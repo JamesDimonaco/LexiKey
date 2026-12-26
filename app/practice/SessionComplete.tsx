@@ -30,7 +30,7 @@ type SessionCompleteProps = {
   onChangeFocus?: () => void;
   showTimerPressure?: boolean;
   isAnonymous?: boolean;
-  showTypingSpeed?: boolean;
+  showTypingSpeed: boolean;
   // Mode tracking
   inputMode: "visible" | "voice";
   displayMode: "sentence" | "word";
@@ -48,7 +48,7 @@ export function SessionComplete({
   onChangeFocus,
   showTimerPressure = false,
   isAnonymous = false,
-  showTypingSpeed = true,
+  showTypingSpeed,
   inputMode,
   displayMode,
   onReportInaudible,

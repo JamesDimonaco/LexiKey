@@ -332,7 +332,7 @@ function ActiveSession({
     onFinishSession: handleFinishSession,
   });
 
-  useLeaveWarning(!isComplete && currentWordIndex >= WORDS_WORTH_ASKING_ABOUT);
+  useLeaveWarning(!isComplete && results.length >= WORDS_WORTH_ASKING_ABOUT);
 
   // Loading state
   if (isUserLoading || isSessionLoading) {
@@ -421,7 +421,7 @@ function ActiveSession({
         <LeaveSession
           leave={leave}
           setLeave={setLeave}
-          wordsTyped={currentWordIndex}
+          wordsTyped={results.length}
           onNewWords={refreshSession}
           onChangePractice={onChangeFocus}
           onStay={() => inputRef.current?.focus()}

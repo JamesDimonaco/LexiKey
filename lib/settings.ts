@@ -25,13 +25,13 @@ export const DEFAULT_SETTINGS: AccessibilitySettings = {
   voice: "alice",
   voiceSpeed: 1,
   showTimerPressure: false,
-  showTypingSpeed: true,
+  showTypingSpeed: false,
 };
 
 /**
  * Version 1 saved every setting on every visit, so its values may be old
- * defaults nobody chose. Helvetica, 24px and 2px were those defaults: they move
- * to the new ones. Anything else was picked by hand, so it keeps its meaning.
+ * defaults nobody chose. Helvetica, 24px, 2px and typing speed on were those
+ * defaults: they move to the new ones. Anything else was picked by hand, so it keeps its meaning.
  */
 function fromVersion1(saved: {
   font?: string;
@@ -56,6 +56,7 @@ function fromVersion1(saved: {
               ? "xlarge"
               : "xxlarge",
     letterSpacing: spacing <= 2 ? "normal" : spacing <= 5 ? "wide" : "wider",
+    showTypingSpeed: DEFAULT_SETTINGS.showTypingSpeed,
   };
 }
 
