@@ -1,21 +1,35 @@
-import Link from 'next/link';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { buttonVariants } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black">
-      <div className="text-center">
-        <h1 className="text-6xl font-bold text-black dark:text-white mb-4">404</h1>
-        <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-300 mb-4">Page Not Found</h2>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          The page you&apos;re looking for doesn&apos;t exist.
+    <>
+      <SiteHeader>{null}</SiteHeader>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-2xl px-4 py-16 outline-none sm:px-6"
+      >
+        <p aria-hidden="true" className="text-6xl font-bold">
+          {["4", "0", "4"].map((digit, i) => (
+            <span key={i} className="letter" data-tone="bad">
+              {digit}
+            </span>
+          ))}
         </p>
-        <Link
-          href="/"
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Go Home
+        <h1 className="mt-6 text-3xl font-bold">Page not found</h1>
+        <p className="mb-8 mt-2 text-lg text-muted-foreground">
+          There is no page at this address. It may have moved, or the link may
+          have a typo.
+        </p>
+        <Link href="/" className={buttonVariants({ variant: "action", size: "lg" })}>
+          Go to practice
         </Link>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }

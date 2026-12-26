@@ -25,7 +25,6 @@ const missingAudio = new Set<string>();
  */
 export function useTTS(
   voiceSpeed: number = 1.0,
-  enabled: boolean = true,
   voice: TTSVoice = "alice",
 ) {
   const synthRef = useRef<SpeechSynthesis | null>(null);
@@ -112,7 +111,7 @@ export function useTTS(
   }, [voiceSpeed]);
 
   const speak = useCallback((text: string) => {
-    if (!enabled || !text) return;
+    if (!text) return;
 
     // Prevent speaking the same word multiple times in rapid succession
     if (speakingRef.current && lastSpokenRef.current === text) {
@@ -164,7 +163,7 @@ export function useTTS(
       }
       speakViaSynth(text);
     });
-  }, [enabled, voice, voiceSpeed, speakViaSynth, stop]);
+  }, [voice, voiceSpeed, speakViaSynth, stop]);
 
   const speakWord = useCallback((word: string) => {
     speak(word);

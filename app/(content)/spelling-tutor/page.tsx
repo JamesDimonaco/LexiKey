@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Answers as structured data, so assistants and AI overviews that answer
@@ -55,17 +56,17 @@ const FAQ_SCHEMA = {
  */
 export default function SpellingTutor() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
       />
-      <article className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-black dark:text-white mb-6 text-balance">
+      <article className="mx-auto max-w-[34rem]">
+        <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           Do you need a spelling tutor?
         </h1>
 
-        <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+        <p className="mb-10 text-xl">
           LexiKey is not a tutor, and it would be easy to let you assume
           otherwise. It is daily spelling practice that does some of what a
           tutor does, for free. Here is where the line actually falls, so you
@@ -73,17 +74,17 @@ export default function SpellingTutor() {
         </p>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What a human tutor gives you
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             A good specialist tutor watches your child work and adjusts in the
             moment. They notice that the problem is confidence rather than
             phonics, or that a word was misread rather than misspelled. They
             hold a child&apos;s attention on a bad afternoon. None of that can
             be automated, and this page is not going to claim it can.
           </p>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             The constraint is arithmetic. Tutoring is priced by the hour and
             usually happens once a week. Spelling is a memory problem, and
             memory responds to short, frequent repetition rather than one long
@@ -92,18 +93,18 @@ export default function SpellingTutor() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What LexiKey does in between
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Finds the level.
               </strong>{" "}
               A short{" "}
               <Link
                 href="/placement-test"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 placement test
               </Link>{" "}
@@ -111,14 +112,14 @@ export default function SpellingTutor() {
               starts where the gaps are.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Teaches by rule, not by list.
               </strong>{" "}
               1,114 words are grouped into 108 phonics patterns following the
               same{" "}
               <Link
                 href="/how-it-works"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 Orton-Gillingham
               </Link>{" "}
@@ -126,7 +127,7 @@ export default function SpellingTutor() {
               group helps with the rest of it.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Notices hesitation, not just errors.
               </strong>{" "}
               A word typed correctly after a long pause has not been learned
@@ -134,7 +135,7 @@ export default function SpellingTutor() {
               right three times running.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Runs every day.
               </strong>{" "}
               Ten minutes daily beats an hour weekly for this particular
@@ -144,10 +145,10 @@ export default function SpellingTutor() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What it does not do
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
               It cannot diagnose dyslexia. That needs a qualified assessor, and
               if you suspect it, the assessment is worth more than any app.
@@ -169,16 +170,16 @@ export default function SpellingTutor() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             So which do you need?
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             If your child is behind on spelling and nobody knows why, get an
             assessment first. If spelling is the specific problem and you know
             it, daily practice on the right patterns will do more than a weekly
             hour — and you can start that this afternoon for nothing.
           </p>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             If you already have a tutor, this is what fills the six days
             between sessions. Bring them the list of patterns that keep coming
             back; it is the part they would otherwise spend the first twenty
@@ -187,10 +188,10 @@ export default function SpellingTutor() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Why I built it
           </h2>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             I am dyslexic. Writing a word out ten times never made it stick, and
             it did not stick for anyone I went to school with either. What
             eventually fixed a handful of words for me was typing them a few
@@ -199,16 +200,16 @@ export default function SpellingTutor() {
           </p>
         </section>
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/"
-            className="py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Try it free
           </Link>
           <Link
             href="/for-parents"
-            className="py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            className={buttonVariants({ variant: "key", size: "lg" })}
           >
             More for parents
           </Link>

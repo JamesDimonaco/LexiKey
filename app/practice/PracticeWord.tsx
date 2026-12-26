@@ -1,0 +1,99 @@
+type PracticeWordProps = {
+  text: string;
+  typed: string;
+  /** Mark the next letter to type */
+  showMarker: boolean;
+  /** Show what was typed, not the word, and don't say if it is right */
+  hidden?: boolean;
+  /** Hide what has been typed */
+  blind?: boolean;
+};
+
+/** Past the end of the word, show this many letters and then "…" */
+const EXTRAS_SHOWN = 3;
+
+/** How many letters wide the drawing is, counting the marker and any extras */
+export const lettersDrawn = (text: string, typed: string) =>
+  Math.max(
+    text.length,
+    Math.min(typed.length, text.length + EXTRAS_SHOWN + 1) + 1,
+  );
+
+/**
+ * A font size that shrinks a long word to fit its @container, so it never
+ * breaks across lines. How much room a letter takes depends on the font and
+ * spacing the reader picked (globals.css).
+ */
+export const fitWord = (largest: string, letters: number) =>
+  `min(${largest}, calc(100cqi / (${letters} * (var(--letter-room) + var(--gap-room)))))`;
+
+/**
+ * The word being typed, each letter on its own piece of ruled line. The line's
+ * shape says what happened: thin = to do, thick = right, double = wrong. The
+ * word itself always shows its right spelling, so it is never drawn in red;
+ * letters that don't belong are red and struck out.
+ *
+ * Hidden from screen readers, which would spell it out letter by letter. The
+ * typing box carries the word instead.
+ */
+export function PracticeWord({
+  text,
+  typed,
+  showMarker,
+  hidden = false,
+  blind = false,
+}: PracticeWordProps) {
+  const noVerdict = blind || hidden;
+  const allExtras = blind ? "" : typed.slice(text.length);
+  const extra =
+    allExtras.length > EXTRAS_SHOWN
+      ? `${allExtras.slice(0, EXTRAS_SHOWN)}…`
+      : allExtras;
+
+  return (
+    <span aria-hidden="true" className="whitespace-nowrap">
+      {text.split("").map((char, i) => {
+        const typedChar: string | undefined = typed[i];
+        const isRight = typedChar?.toLowerCase() === char.toLowerCase();
+
+        return (
+          <span
+            key={i}
+            className="letter"
+            data-tone={
+              typedChar === undefined
+                ? undefined
+                : noVerdict
+                  ? "neutral"
+                  : isRight
+                    ? "good"
+                    : "bad"
+            }
+            data-next={(showMarker && i === typed.length) || undefined}
+          >
+            {blind && typedChar !== undefined
+              ? "•"
+              : hidden
+                ? (typedChar ?? "\u00a0")
+                : char}
+          </span>
+        );
+      })}
+      {extra.split("").map((char, i) => (
+        <span
+          key={`extra-${i}`}
+          className="letter"
+          data-tone={noVerdict ? "neutral" : "extra"}
+        >
+          {char}
+        </span>
+      ))}
+      {/* Past the end and still not right: the marker needs somewhere to be */}
+      {showMarker && typed.length >= text.length && (
+        <span className="letter" data-next>
+          {"\u00a0"}
+        </span>
+      )}
+    </span>
+  );
+}

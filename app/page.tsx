@@ -6,8 +6,9 @@ import { Header } from "@/components/Header";
 import { PracticeSession } from "./practice/PracticeSession";
 import { MergeDialog } from "@/components/MergeDialog";
 import { ProgressView } from "@/components/ProgressView";
-import { OnboardingTour } from "@/components/OnboardingTour";
-import { WhatIsThis, SEEN_INTRO_KEY } from "@/components/WhatIsThis";
+import { Loading } from "@/components/Loading";
+import { buttonVariants, Button } from "@/components/ui/button";
+import { SEEN_INTRO_KEY } from "@/components/WhatIsThis";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { usePostHogPageView } from "@/hooks/usePostHog";
 
@@ -15,7 +16,11 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 sm:py-12"
+      >
         <HomeContent />
       </main>
     </>
@@ -38,7 +43,7 @@ function HomeContent() {
   // during render (a pure localStorage read, no write — render purity is
   // load-bearing here, React Compiler is on); WhatIsThis marks itself seen
   // when it renders.
-  const [showWhatIsThis, setShowWhatIsThis] = useState(
+  const [isFirstVisit] = useState(
     () =>
       typeof window !== "undefined" && !localStorage.getItem(SEEN_INTRO_KEY),
   );
@@ -51,24 +56,13 @@ function HomeContent() {
     }
   }, [isAnonymous]);
 
-  // Loading state
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="text-6xl mb-4">⏳</div>
-          <p className="text-xl text-gray-600 dark:text-gray-400">
-            Loading...
-          </p>
-        </div>
-      </div>
-    );
+    return <Loading />;
   }
 
   // Show merge dialog for existing users with anonymous data
   if (pendingMigration && currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <MergeDialog
           anonymousData={{
             totalWords: pendingMigration.totalWords,
@@ -82,33 +76,28 @@ function HomeContent() {
           onMerge={handleMerge}
           onDiscard={handleDiscard}
         />
-      </div>
     );
   }
 
   // For authenticated users who haven't taken the placement test, show the prompt
   if (!isAnonymous && currentUser && !currentUser.stats.hasCompletedPlacementTest && !skippedPlacementTest) {
     return (
-      <div className="max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[60vh]">
-        <div className="bg-white dark:bg-gray-900 p-8 rounded-lg shadow-md dark:shadow-none border border-gray-200 dark:border-gray-800 text-center">
-          <h2 className="text-2xl font-bold mb-4 text-black dark:text-white">
-            Welcome to LexiKey!
-          </h2>
-          <p className="text-gray-700 dark:text-gray-400 mb-6">
-            Take a quick placement test to personalize your learning experience.
-          </p>
+      <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
+        <h1 className="text-3xl font-bold">Welcome to LexiKey!</h1>
+        <p className="mb-8 mt-2 text-lg text-muted-foreground">
+          Take a quick placement test, so you start with words at the right
+          level.
+        </p>
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/placement-test"
-            className="block w-full py-4 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
-            Take Placement Test
+            Take the placement test
           </Link>
-          <button
-            onClick={() => setSkippedPlacementTest(true)}
-            className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-          >
+          <Button size="lg" onClick={() => setSkippedPlacementTest(true)}>
             Skip for now
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -116,32 +105,24 @@ function HomeContent() {
 
   // Show practice session for everyone (anonymous and authenticated)
   return (
-    <>
-      <div className="flex flex-col items-center justify-center w-full max-w-4xl mx-auto">
-        {showWhatIsThis && (
-          <WhatIsThis onDismiss={() => setShowWhatIsThis(false)} />
-        )}
-        {/* Subtle placement test banner for anonymous users who haven't taken it */}
-        {isAnonymous && !hasCompletedPlacementTest && (
-          <div className="w-full mb-4 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
-              Take a quick placement test to find your level
-            </p>
-            <Link
-              href="/placement-test"
-              className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 whitespace-nowrap"
-            >
-              Take Test →
-            </Link>
-          </div>
-        )}
-        <ProgressView />
-        <PracticeSession />
-      </div>
-      <OnboardingTour
-        userId={currentUser?._id}
-        hasCompletedTourInDb={currentUser?.stats.hasCompletedTour}
-      />
-    </>
+    <PracticeSession
+      isFirstVisit={isFirstVisit}
+      aside={
+        <>
+          <ProgressView />
+          {isAnonymous && !hasCompletedPlacementTest && (
+            <div className="rounded-2xl border bg-card p-5">
+              <h2 className="text-lg font-bold">Not sure of your level?</h2>
+              <p className="mb-4 mt-1 text-muted-foreground">
+                A short test finds the right words to start with.
+              </p>
+              <Link href="/placement-test" className={buttonVariants()}>
+                Take the placement test
+              </Link>
+            </div>
+          )}
+        </>
+      }
+    />
   );
 }

@@ -20,6 +20,15 @@ export function useReveal(onWordChange?: string) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const totalDurationRef = useRef<number>(0);
 
+  // A new word starts unseen. In render, not an effect, or a screen reader
+  // hears about the last word's peek as if it were this word's.
+  const [word, setWord] = useState(onWordChange);
+  if (word !== onWordChange) {
+    setWord(onWordChange);
+    setRevealCount(0);
+    setTimeRemaining(null);
+  }
+
   // Derived state
   const isRevealed = timeRemaining !== null;
   const isPermanent = timeRemaining === -1;
@@ -91,13 +100,6 @@ export function useReveal(onWordChange?: string) {
 
     return clearTimer;
   }, [timeRemaining === null, timeRemaining === -1, clearTimer]);
-
-  // Reset when word changes
-  useEffect(() => {
-    if (onWordChange !== undefined) {
-      reset();
-    }
-  }, [onWordChange, reset]);
 
   return {
     // State

@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SignInButton, SignedIn, SignedOut, useUser } from "@clerk/nextjs";
+import { SignInButton, SignedOut, useUser } from "@clerk/nextjs";
+import { getPattern, PHONICS_PATTERNS } from "@/lib/phonicsPatterns";
+import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
+import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Word, PhonicsGroup, PlacementTestResult } from "@/lib/types";
 import { useMutation, useQuery, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAnonymousUser } from "@/hooks/useAnonymousUser";
 import { useSyncPlacementData } from "@/hooks/useSyncPlacementData";
 import {
   usePostHogPageView,
@@ -230,13 +235,21 @@ function selectNextWord(
 
 const TOTAL_PLACEMENT_WORDS = 20;
 
+/** The test's groups are pattern ids, except for a few finer ones */
+function patternLabel(group: string): string {
+  const pattern =
+    getPattern(group) ??
+    PHONICS_PATTERNS.find(({ prefixes }) => prefixes.includes(group));
+  return pattern?.label ?? group;
+}
+
 export default function PlacementTest() {
   usePostHogPageView();
   // Sync placement data from localStorage when user signs in
   useSyncPlacementData();
 
-  const router = useRouter();
   const { user, isSignedIn } = useUser();
+  const { savePlacement } = useAnonymousUser();
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [userInput, setUserInput] = useState("");
   const [results, setResults] = useState<PlacementTestResult["wordResults"]>(
@@ -252,8 +265,8 @@ export default function PlacementTest() {
     useState<PlacementTestResult | null>(null);
   const [usedWordIds, setUsedWordIds] = useState<Set<string>>(new Set());
   const [currentWord, setCurrentWord] = useState<Word | null>(null);
-  const [isFocused, setIsFocused] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const autoSubmittedWordIdRef = useRef<string | null>(null);
   // Wall clock for the whole test. Per-word timeSpent now measures only
   // first-keystroke-to-submit, so summing it would silently redefine
@@ -291,6 +304,9 @@ export default function PlacementTest() {
     if (e.key === "Backspace") {
       setBackspaceCount((prev) => prev + 1);
     }
+
+    // A stray space would push the next word out of place
+    if (e.key === " " && userInput.length === 0) e.preventDefault();
 
     // Advance on Enter or Space (if user has typed something)
     if ((e.key === "Enter" || e.key === " ") && userInput.length > 0) {
@@ -473,25 +489,12 @@ export default function PlacementTest() {
           thresholdParams, // Include threshold params for migration
         }));
 
-        // Also update the anonymous user's level and threshold so practice uses them
-        // Use separate try-catch to ensure placement result is saved even if this fails
-        try {
-          const anonUserData = localStorage.getItem("lexikey-anonymous-user");
-          if (anonUserData) {
-            const anonUser = JSON.parse(anonUserData);
-            anonUser.currentLevel = result.determinedLevel;
-            anonUser.thresholdParams = thresholdParams;
-            // Recorded here too, not only in lexikey_placement_result: this is
-            // the store that survives into the Convex account at sign-up.
-            anonUser.hasCompletedPlacementTest = true;
-            anonUser.struggleGroups = result.identifiedStruggleGroups;
-            localStorage.setItem("lexikey-anonymous-user", JSON.stringify(anonUser));
-            console.log("✅ Anonymous user level updated to:", result.determinedLevel);
-            console.log("✅ Anonymous user threshold params set");
-          }
-        } catch (anonError) {
-          console.error("Failed to update anonymous user data:", anonError);
-        }
+        // Through the context, so the next session starts at this level
+        savePlacement({
+          currentLevel: result.determinedLevel,
+          thresholdParams,
+          struggleGroups: result.identifiedStruggleGroups,
+        });
 
         console.log("✅ Placement results saved locally");
       } catch (error) {
@@ -528,10 +531,6 @@ export default function PlacementTest() {
     }
   };
 
-  const handleStartPractice = () => {
-    router.push("/");
-  };
-
   // Auto-advance once the word is typed correctly — no spacebar needed.
   // Space/Enter still submits a word the user believes is done (typos and
   // all), which is what the adaptive difficulty needs to see.
@@ -546,243 +545,164 @@ export default function PlacementTest() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userInput, currentWord, isComplete]);
 
+  // The typing box is gone, so take keyboard and screen-reader users to the result
+  useEffect(() => {
+    if (isComplete) resultHeadingRef.current?.focus();
+  }, [isComplete]);
+
   if (isComplete && calculatedResult) {
+    const { determinedLevel, identifiedStruggleGroups, wordResults } =
+      calculatedResult;
+    const correctCount = wordResults.filter((r) => r.correct).length;
+
     return (
       <>
         <Header />
-        <main className="bg-gray-100 dark:bg-black min-h-screen p-8 flex flex-col items-center justify-center">
-          <div className="max-w-2xl w-full bg-white dark:bg-gray-900 p-8 rounded-lg shadow-md border border-gray-200 dark:border-gray-800">
-            <h1 className="text-3xl font-bold mb-6 text-center text-black dark:text-white">
-              Placement Test Complete! 🎉
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto max-w-3xl px-4 py-8 outline-none sm:px-6 sm:py-12"
+        >
+          <div className="rounded-2xl border bg-card p-6 sm:p-10">
+            <h1
+              ref={resultHeadingRef}
+              tabIndex={-1}
+              className="text-3xl font-bold outline-none sm:text-4xl"
+            >
+              You start at level {determinedLevel}
             </h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+              You typed {correctCount} of {wordResults.length} words right. The
+              level will change to fit you as you practice.
+            </p>
 
-            <div className="space-y-6">
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
-                <h2 className="text-xl font-bold mb-2 text-black dark:text-white">
-                  Your Starting Level
-                </h2>
-                <p className="text-4xl font-bold text-blue-600 dark:text-blue-400">
-                  Level {calculatedResult.determinedLevel}
+            <h2 className="mt-8 text-xl font-bold">Patterns to work on</h2>
+            {identifiedStruggleGroups.length > 0 ? (
+              <>
+                <p className="mt-1 text-muted-foreground">
+                  You&apos;ll get extra practice with these.
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                  We&apos;ll start you here and adapt as you progress
-                </p>
-              </div>
+                <ul className="mt-4 flex flex-wrap gap-3">
+                  {identifiedStruggleGroups.map((group) => (
+                    <li
+                      key={group}
+                      className="rounded-lg bg-muted px-3.5 py-1.5 font-semibold"
+                    >
+                      {patternLabel(group)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-1 text-muted-foreground">
+                Great job! Nothing stood out as tricky.
+              </p>
+            )}
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800">
-                <h2 className="text-xl font-bold mb-3 text-black dark:text-white">
-                  Focus Areas
-                </h2>
-                {calculatedResult.identifiedStruggleGroups.length > 0 ? (
-                  <div className="space-y-2">
-                    {calculatedResult.identifiedStruggleGroups.map((group) => (
-                      <div
-                        key={group}
-                        className="bg-white dark:bg-gray-800 px-4 py-2 rounded-md border border-purple-300 dark:border-purple-700"
-                      >
-                        <span className="font-medium text-black dark:text-white capitalize">
-                          {group.replace(/-/g, " ")}
-                        </span>
-                      </div>
-                    ))}
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-                      We&apos;ll give you extra practice in these phonics patterns
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Great job! No specific struggle areas identified.
-                  </p>
-                )}
-              </div>
-
-              <div className="bg-green-50 dark:bg-green-900/20 p-6 rounded-lg border border-green-200 dark:border-green-800">
-                <h2 className="text-xl font-bold mb-2 text-black dark:text-white">
-                  Test Results
-                </h2>
-                <div className="space-y-1">
-                  <p className="text-gray-700 dark:text-gray-300">
-                    <span className="font-semibold">Accuracy:</span>{" "}
-                    {Math.round(
-                      (calculatedResult.wordResults.filter((r) => r.correct)
-                        .length /
-                        calculatedResult.wordResults.length) *
-                        100,
-                    )}
-                    %
-                  </p>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    <span className="font-semibold">Words Completed:</span>{" "}
-                    {calculatedResult.wordResults.length}
-                  </p>
-                </div>
-              </div>
-
-              <SignedIn>
-                <button
-                  onClick={handleStartPractice}
-                  className="w-full py-4 bg-blue-600 text-white text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  Start Practice →
-                </button>
-              </SignedIn>
-
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link
+                href="/"
+                className={buttonVariants({ variant: "action", size: "lg" })}
+              >
+                Start practice
+              </Link>
               <SignedOut>
-                <div className="space-y-4">
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                    <p className="text-sm text-gray-700 dark:text-gray-300 text-center">
-                      💾 Your results are saved locally. Sign in to sync across devices!
-                    </p>
-                  </div>
-                  <Link
-                    href="/"
-                    className="block w-full py-4 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    Start Practice →
-                  </Link>
-                  <SignInButton mode="modal">
-                    <button className="w-full py-3 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white text-center text-lg font-semibold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors cursor-pointer">
-                      Sign In to Save Progress
-                    </button>
-                  </SignInButton>
-                </div>
+                <SignInButton mode="modal">
+                  <Button size="lg">Sign in to save this</Button>
+                </SignInButton>
               </SignedOut>
             </div>
+            <SignedOut>
+              <p className="mt-5 text-muted-foreground">
+                Your result is saved on this device. Sign in to use it anywhere.
+              </p>
+            </SignedOut>
           </div>
         </main>
       </>
     );
   }
 
+  const wordCount = `Word ${currentWordIndex + 1} of ${TOTAL_PLACEMENT_WORDS}`;
+  const word = currentWord?.text ?? "";
+
   return (
     <>
       <Header />
-      <main className="bg-gray-100 dark:bg-black min-h-screen p-8 flex flex-col items-center justify-center">
-        <div className="max-w-2xl w-full">
-          {/* Progress */}
-          <div className="mb-8">
-            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-              <span>Finding your level</span>
-              <span>
-                {currentWordIndex + 1} / {TOTAL_PLACEMENT_WORDS}
-              </span>
-            </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{
-                  width: `${(currentWordIndex / TOTAL_PLACEMENT_WORDS) * 100}%`,
-                }}
-              />
-            </div>
-          </div>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-4xl px-4 py-8 outline-none sm:px-6 sm:py-12"
+      >
+        <h1 className="text-3xl font-bold sm:text-4xl">Find your level</h1>
+        <p className="mb-6 mt-2 text-lg text-muted-foreground">
+          Type each word as best you can. There&apos;s no rush.
+        </p>
 
-          {/* Typing Card */}
-          <div
-            className={`relative bg-white dark:bg-gray-900 p-8 rounded-lg shadow-md dark:shadow-none border transition-all cursor-text ${
-              isFocused
-                ? "border-gray-200 dark:border-gray-800"
-                : "border-gray-300 dark:border-gray-700"
-            }`}
-            onClick={() => inputRef.current?.focus()}
-          >
-            {/* Unfocused overlay */}
-            {!isFocused && (
-              <div className="absolute inset-0 bg-gray-500/10 dark:bg-gray-900/50 rounded-lg flex items-center justify-center z-10 cursor-pointer">
-                <div className="bg-white dark:bg-gray-800 px-6 py-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                  <p className="text-gray-700 dark:text-gray-300 font-medium">
-                    Click to continue typing
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <p className="text-center text-gray-600 dark:text-gray-400 mb-8">
-              {currentWordIndex === 0
-                ? "Type each word as best you can — there's no rush and no wrong answers."
-                : "Type the word below"}
-            </p>
-
-            {/* Word Display with typed letters overlaid (neutral colors —
-                this is measurement, not teaching) */}
-            <div
-              key={currentWord?.id}
-              className="mb-8 p-8 bg-gray-100 dark:bg-gray-800 rounded-lg border-2 border-gray-300 dark:border-gray-700 animate-in fade-in duration-200 motion-reduce:animate-none"
-            >
-              <div className="text-6xl font-bold text-center tracking-wider font-mono">
-                {currentWord ? (
-                  <>
-                    {currentWord.text.split("").map((char, charIdx) => {
-                      const typed = userInput[charIdx] !== undefined;
-                      const isNext = charIdx === userInput.length;
-                      return (
-                        <span
-                          key={charIdx}
-                          className={`relative ${
-                            typed
-                              ? "text-blue-500 dark:text-blue-400"
-                              : "text-gray-800 dark:text-gray-200"
-                          }`}
-                        >
-                          {char}
-                          {isNext && isFocused && (
-                            <span
-                              className="absolute left-0 right-0 -bottom-1 h-1 bg-blue-500 rounded-full animate-pulse motion-reduce:animate-none"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </span>
-                      );
-                    })}
-                    {/* Extra characters beyond the word length */}
-                    {userInput.length > currentWord.text.length &&
-                      userInput
-                        .slice(currentWord.text.length)
-                        .split("")
-                        .map((char, idx) => (
-                          <span
-                            key={`overflow-${idx}`}
-                            className="text-blue-400/60 dark:text-blue-300/50"
-                          >
-                            {char}
-                          </span>
-                        ))}
-                  </>
-                ) : (
-                  <span className="text-gray-400">…</span>
-                )}
-              </div>
-            </div>
-
-            {/* Hidden input captures the typing */}
-            <input
-              ref={inputRef}
-              type="text"
-              value={userInput}
-              onChange={(e) => {
-                const newValue = e.target.value;
-                if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
-                  setStartTime(Date.now());
-                }
-                setUserInput(newValue);
-              }}
-              onKeyDown={handleKeyDown}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
-              autoFocus
-              autoCapitalize="off"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label="Type the word shown above"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-text"
-            />
-
-            <p className="text-center text-sm text-gray-500 dark:text-gray-500">
-              Words move on by themselves — or press Space if you&apos;re done
-            </p>
-          </div>
+        <p className="mb-2 font-semibold">{wordCount}</p>
+        <div className="mb-6">
+          <ProgressBar
+            label="Test progress"
+            value={currentWordIndex}
+            max={TOTAL_PLACEMENT_WORDS}
+            valueText={wordCount}
+          />
         </div>
+
+        <TypingSheet
+          wordIndex={currentWordIndex}
+          inputRef={inputRef}
+          value={userInput}
+          onChange={(e) => {
+            // Phone keyboards don't say which key it was, so Space only shows
+            // up in the text
+            const newValue = e.target.value.trim();
+            if (e.target.value.endsWith(" ") && newValue === userInput) {
+              if (userInput) handleSubmitWord();
+              return;
+            }
+            if (userInput.length === 0 && newValue.length > 0 && startTime === null) {
+              setStartTime(Date.now());
+            }
+            setUserInput(newValue);
+          }}
+          onKeyDown={handleKeyDown}
+          label={`Type this word: ${word}`}
+          hint={
+            userInput.length >= word.length &&
+            userInput.toLowerCase() !== word.toLowerCase()
+              ? "Press Space when you're happy with it."
+              : "Words move on by themselves. Or press Space when you're done."
+          }
+          announcement={currentWordIndex > 0 ? `${wordCount}: ${word}` : ""}
+        >
+          {/* What was typed goes under the word, with no right or wrong: this
+              measures, it doesn't teach */}
+          {(isFocused) => (
+            <div className="@container py-6 text-center font-bold">
+              <div
+                data-current-word
+                style={{
+                  fontSize: fitWord(
+                    "4.75rem",
+                    Math.max(lettersDrawn(word, userInput), 3),
+                  ),
+                }}
+                className="min-h-[2.8em]"
+              >
+                <p aria-hidden="true" className="mb-[0.25em] leading-none">
+                  {word}
+                </p>
+                <PracticeWord
+                  text={word}
+                  typed={userInput}
+                  showMarker={isFocused && word !== ""}
+                  hidden
+                />
+              </div>
+            </div>
+          )}
+        </TypingSheet>
       </main>
     </>
   );

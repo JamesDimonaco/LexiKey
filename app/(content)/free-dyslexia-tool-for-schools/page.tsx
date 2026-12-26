@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { FaqSection, type Faq } from "@/components/FaqSection";
 import { TeacherSignup } from "@/components/TeacherSignup";
 
@@ -42,13 +43,13 @@ const FAQS: Faq[] = [
  */
 export default function FreeDyslexiaToolForSchools() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
-      <article className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-black dark:text-white mb-6 text-balance">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
+      <article className="mx-auto max-w-[34rem]">
+        <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           A free spelling tool for dyslexic students in schools
         </h1>
 
-        <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+        <p className="mb-10 text-xl">
           LexiKey is free spelling practice through typing, built for dyslexic
           learners. Words are grouped into 108 phonics patterns following the
           Orton-Gillingham approach, every word is spoken aloud by a recorded
@@ -58,34 +59,34 @@ export default function FreeDyslexiaToolForSchools() {
         </p>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What it costs and what it needs
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             Nothing, and almost nothing. There is no license to approve, no
             trial that expires and no card to enter. Students open the site on
             a laptop with a keyboard and start typing. No admin rights, no
             software install.
           </p>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             There are no class lists or teacher dashboards today, and this
             page will not pretend there are.
           </p>
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             How a learning support teacher uses it
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Place each student.
               </strong>{" "}
               The{" "}
               <Link
                 href="/placement-test"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 placement test
               </Link>{" "}
@@ -93,28 +94,28 @@ export default function FreeDyslexiaToolForSchools() {
               fifteen-year-old is not started on &quot;cat&quot;.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Match the pattern to the lesson.
               </strong>{" "}
               If this week is vowel teams, the student practices vowel teams.
               The pattern list follows the order an{" "}
               <Link
                 href="/orton-gillingham-spelling-practice"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 Orton-Gillingham
               </Link>{" "}
               tutor would teach.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Ten minutes, often.
               </strong>{" "}
               Short daily sessions beat a weekly hour for spelling. Nothing is
               timed, so a slow typist is not punished for being slow.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Read the review list.
               </strong>{" "}
               A word typed correctly after a pause of more than a second and a
@@ -126,10 +127,10 @@ export default function FreeDyslexiaToolForSchools() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Built for the students it is for
           </h2>
-          <ul className="space-y-2 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-2 pl-6 marker:text-input">
             <li>Adjustable font, text size and letter spacing</li>
             <li>High contrast and dark mode</li>
             <li>
@@ -143,16 +144,16 @@ export default function FreeDyslexiaToolForSchools() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Student data
           </h2>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             Typing is checked in the browser. Individual keystrokes are never
             sent to a server. Only a summary of each session is stored, in the
             student&apos;s own account if they have one. The{" "}
             <Link
               href="/privacy"
-              className="text-blue-600 dark:text-blue-400 hover:underline"
+              className="link"
             >
               privacy policy
             </Link>{" "}
@@ -161,10 +162,10 @@ export default function FreeDyslexiaToolForSchools() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What it does not do
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
               No teacher dashboard yet. Progress lives on the student&apos;s
               results screen.
@@ -180,10 +181,10 @@ export default function FreeDyslexiaToolForSchools() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Want the school features when they exist?
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-6">
+          <p className="mb-6">
             Try it on one student first. If it earns a place, leave an address
             and I will tell you if a classroom version is ready to try.
           </p>
@@ -192,16 +193,16 @@ export default function FreeDyslexiaToolForSchools() {
 
         <FaqSection faqs={FAQS} />
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/"
-            className="py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Try it on one student
           </Link>
           <Link
             href="/for-teachers"
-            className="py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            className={buttonVariants({ variant: "key", size: "lg" })}
           >
             More for teachers
           </Link>

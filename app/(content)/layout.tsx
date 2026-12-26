@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Layout for static content pages (no auth needed)
@@ -13,20 +15,12 @@ export default function ContentLayout({
 }) {
   return (
     <>
-      <header className="sticky top-0 z-10 bg-white dark:bg-gray-950 p-4 border-b border-gray-200 dark:border-gray-800 shadow-sm dark:shadow-none flex flex-row justify-between items-center">
-        <Link
-          href="/"
-          className="text-xl font-bold text-black dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-        >
-          LexiKey
+      <SiteHeader>
+        <Link href="/" className={buttonVariants()}>
+          <span className="max-sm:hidden">Start practice</span>
+          <span className="sm:hidden">Practice</span>
         </Link>
-        <Link
-          href="/"
-          className="text-sm font-medium px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Start Practicing
-        </Link>
-      </header>
+      </SiteHeader>
       {children}
     </>
   );

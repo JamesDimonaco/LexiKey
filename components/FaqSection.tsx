@@ -28,16 +28,16 @@ export function FaqSection({ faqs }: { faqs: Faq[] }) {
           __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
-      <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+      <h2 className="mb-4 text-2xl font-bold">
         Questions people ask
       </h2>
       <dl className="space-y-6">
         {faqs.map(({ question, answer }) => (
           <div key={question}>
-            <dt className="font-semibold text-black dark:text-white mb-1">
+            <dt className="mb-1 font-bold">
               {question}
             </dt>
-            <dd className="text-gray-700 dark:text-gray-300">{answer}</dd>
+            <dd>{answer}</dd>
           </div>
         ))}
       </dl>

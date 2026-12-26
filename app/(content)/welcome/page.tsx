@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { PracticeWord, fitWord } from "@/app/practice/PracticeWord";
 import { Ear, Keyboard, Repeat } from "lucide-react";
 import { TeacherSignup } from "@/components/TeacherSignup";
 
@@ -18,26 +20,26 @@ import { TeacherSignup } from "@/components/TeacherSignup";
  */
 export default function Welcome() {
   return (
-    <main className="bg-gray-100 dark:bg-black">
-      <section className="max-w-4xl mx-auto px-6 pt-16 pb-12">
-        <h1 className="text-4xl sm:text-5xl font-bold text-black dark:text-white mb-5 text-balance">
+    <main id="main" tabIndex={-1} className="outline-none">
+      <section className="mx-auto max-w-4xl px-4 pb-12 pt-12 sm:px-6 sm:pt-20">
+        <h1 className="mb-5 max-w-3xl text-4xl font-bold leading-tight text-balance sm:text-5xl">
           Typing practice that teaches spelling, not speed
         </h1>
-        <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 max-w-2xl">
+        <p className="mb-8 max-w-[34rem] text-xl">
           Most typing apps drill random words and time you. LexiKey groups words
           by the spelling rule behind them, so the practice actually transfers
           to writing. Free, and you don&apos;t need an account.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/"
-            className="py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Start typing
           </Link>
           <Link
             href="/placement-test"
-            className="py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            className={buttonVariants({ variant: "key", size: "lg" })}
           >
             Find my level
           </Link>
@@ -46,11 +48,11 @@ export default function Welcome() {
 
       <TypingDemo />
 
-      <section className="max-w-4xl mx-auto px-6 py-12">
-        <h2 className="text-3xl font-bold text-black dark:text-white mb-8">
+      <section className="@container mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <h2 className="mb-8 text-3xl font-bold leading-tight">
           What makes it different
         </h2>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-6 @2xl:grid-cols-3">
           <Feature
             icon={<Keyboard className="h-6 w-6" aria-hidden="true" />}
             title="Words grouped by rule"
@@ -69,18 +71,18 @@ export default function Welcome() {
         </div>
       </section>
 
-      <section className="bg-white dark:bg-gray-950 border-y border-gray-200 dark:border-gray-800">
-        <div className="max-w-4xl mx-auto px-6 py-12">
-          <h2 className="text-3xl font-bold text-black dark:text-white mb-5">
+      <section className="border-y bg-card">
+        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+          <h2 className="mb-5 text-3xl font-bold leading-tight">
             No timer. No leaderboard.
           </h2>
-          <p className="text-lg text-gray-700 dark:text-gray-300 mb-4 max-w-2xl">
+          <p className="mb-4 max-w-[34rem] text-lg">
             Every other typing app is a race, which is fine if you are already
             fast. Put a countdown in front of the person who is slowest in the
             room and you rebuild the thing that made them hate spelling in the
             first place.
           </p>
-          <p className="text-lg text-gray-700 dark:text-gray-300 max-w-2xl">
+          <p className="max-w-[34rem] text-lg">
             Nothing here is timed and nothing is ranked. You can change the
             font, the size and the letter spacing, turn the voice on, and work
             at whatever pace suits you.
@@ -88,15 +90,15 @@ export default function Welcome() {
         </div>
       </section>
 
-      <section className="max-w-4xl mx-auto px-6 py-12">
-        <h2 className="text-3xl font-bold text-black dark:text-white mb-5">
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <h2 className="mb-5 text-3xl font-bold leading-tight">
           Built for dyslexic learners
         </h2>
-        <p className="text-lg text-gray-700 dark:text-gray-300 mb-4 max-w-2xl">
+        <p className="mb-4 max-w-[34rem] text-lg">
           The word groups follow the{" "}
           <Link
             href="/how-it-works"
-            className="text-blue-600 dark:text-blue-400 hover:underline"
+            className="link"
           >
             Orton-Gillingham
           </Link>{" "}
@@ -105,25 +107,25 @@ export default function Welcome() {
           paper: your fingers learn the pattern while your eyes and ears work on
           the same word.
         </p>
-        <p className="text-lg text-gray-700 dark:text-gray-300 max-w-2xl">
+        <p className="max-w-[34rem] text-lg">
           I built it because I am dyslexic and nothing else worked on me.
           Writing a word out ten times never stuck. Typing the same words for
           years, by accident, did.
         </p>
       </section>
 
-      <section className="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
-        <div className="max-w-4xl mx-auto px-6 py-12">
-          <h2 className="text-3xl font-bold text-black dark:text-white mb-4">
+      <section className="border-y bg-card">
+        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+          <h2 className="mb-4 text-3xl font-bold leading-tight">
             Teaching a class?
           </h2>
-          <p className="text-lg text-gray-700 dark:text-gray-300 mb-6 max-w-2xl">
+          <p className="mb-6 max-w-[34rem] text-lg">
             The free tier is the whole tool — try it on one student before you
             trust it with thirty. Classroom management and progress reports are
             what I am building next. See{" "}
             <Link
               href="/for-teachers"
-              className="text-blue-600 dark:text-blue-400 hover:underline"
+              className="link"
             >
               the teacher page
             </Link>{" "}
@@ -133,16 +135,16 @@ export default function Welcome() {
         </div>
       </section>
 
-      <section className="max-w-4xl mx-auto px-6 py-16 text-center">
-        <h2 className="text-3xl font-bold text-black dark:text-white mb-4 text-balance">
+      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <h2 className="mb-4 text-3xl font-bold leading-tight text-balance">
           Pick a spelling rule and type a few words
         </h2>
-        <p className="text-lg text-gray-700 dark:text-gray-300 mb-8">
+        <p className="mb-8 text-lg">
           Takes about two minutes. Nothing to sign up for.
         </p>
         <Link
           href="/"
-          className="inline-block py-4 px-10 bg-blue-600 text-white text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+          className={buttonVariants({ variant: "action", size: "lg" })}
         >
           Start typing
         </Link>
@@ -158,28 +160,27 @@ export default function Welcome() {
  * once that exists.
  */
 function TypingDemo() {
-  const typed = "shi";
-  const remaining = "ne";
-
   return (
     <section
       aria-label="What a practice session looks like"
-      className="max-w-4xl mx-auto px-6"
+      className="mx-auto max-w-4xl px-4 sm:px-6"
     >
-      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-8 shadow-sm dark:shadow-none">
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400 mb-1">
+      <div className="rounded-2xl border-2 bg-card p-6 sm:p-10">
+        <p className="font-bold text-primary">
           Magic E
         </p>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+        <p className="mb-6 text-muted-foreground">
           Word 4 of 10 &middot; rate, bite, hope, shine
         </p>
 
-        <p className="font-mono text-5xl sm:text-6xl tracking-[0.15em] mb-6">
-          <span className="text-black dark:text-white">{typed}</span>
-          <span className="text-gray-500 dark:text-gray-500">{remaining}</span>
+        <p className="@container my-5 font-bold">
+          <span className="sr-only">shine</span>
+          <span style={{ fontSize: fitWord("3.75rem", 5) }}>
+            <PracticeWord text="shine" typed="shi" showMarker />
+          </span>
         </p>
 
-        <p className="text-gray-700 dark:text-gray-300">
+        <p>
           The lamp will <span className="font-semibold">shine</span> all night.
         </p>
       </div>
@@ -197,12 +198,12 @@ function Feature({
   body: string;
 }) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-6">
-      <span className="text-blue-600 dark:text-blue-400 block mb-3">
+    <div>
+      <span className="mb-3 block text-primary">
         {icon}
       </span>
-      <h3 className="font-bold text-black dark:text-white mb-2">{title}</h3>
-      <p className="text-gray-700 dark:text-gray-300 text-sm">{body}</p>
+      <h3 className="mb-1 text-lg font-bold">{title}</h3>
+      <p>{body}</p>
     </div>
   );
 }

@@ -1,24 +1,25 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { TeacherSignup } from "@/components/TeacherSignup";
 
 export default function ForTeachers() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
-      <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl font-bold text-black dark:text-white mb-6">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-[34rem]">
+          <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
             Spelling Intervention Tool for Classrooms
           </h1>
 
-          <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+          <p className="mb-10 text-xl">
             LexiKey reinforces spelling through structured typing practice.
             Built on Orton-Gillingham principles for students who need extra support.
           </p>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Orton-Gillingham Approach
             </h2>
-            <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+            <ul className="list-disc space-y-3 pl-6 marker:text-input">
               <li>Words organized by phonics patterns, not just difficulty</li>
               <li>Multi-sensory: visual, auditory, and kinesthetic learning</li>
               <li>Systematic progression through spelling rules</li>
@@ -27,10 +28,10 @@ export default function ForTeachers() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Accessibility Built In
             </h2>
-            <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+            <ul className="list-disc space-y-3 pl-6 marker:text-input">
               <li>Adjustable font sizes and letter spacing</li>
               <li>High contrast and dark mode options</li>
               <li>Text-to-speech for auditory reinforcement</li>
@@ -39,10 +40,10 @@ export default function ForTeachers() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Progress Tracking
             </h2>
-            <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+            <ul className="list-disc space-y-3 pl-6 marker:text-input">
               <li>Automatic identification of struggle words</li>
               <li>Words students hesitate on get added to review</li>
               <li>Track accuracy by phonics group</li>
@@ -51,10 +52,10 @@ export default function ForTeachers() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Free for Individual Use
             </h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-4">
+            <p className="mb-4">
               Students can start practicing immediately. Create a free account to
               save progress. School licenses are not built yet — classroom
               management and IEP reporting are what I am working towards.
@@ -62,16 +63,16 @@ export default function ForTeachers() {
             <TeacherSignup source="for-teachers" />
           </section>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-wrap gap-4">
             <Link
               href="/"
-              className="inline-block py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
+              className={buttonVariants({ variant: "action", size: "lg" })}
             >
               Try It Free
             </Link>
             <Link
               href="/placement-test"
-              className="inline-block py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+              className={buttonVariants({ variant: "key", size: "lg" })}
             >
               View Placement Test
             </Link>

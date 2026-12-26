@@ -190,28 +190,24 @@ export function useUserProgress() {
       ? currentUser.stats.currentLevel
       : pendingMigration.currentLevel;
 
-    try {
-      await migrateAnonymousData({
-        clerkId: user.id,
-        anonymousData: {
-          currentLevel: levelToUse,
-          listenLevel: pendingMigration.listenLevel,
-          totalWords: pendingMigration.totalWords,
-          totalSessions: pendingMigration.totalSessions,
-          struggleWords: pendingMigration.struggleWords,
-          lastPracticeDate: pendingMigration.lastPracticeDate,
-          thresholdParams: pendingMigration.thresholdParams,
-          listenThresholdParams: pendingMigration.listenThresholdParams,
-          inaudibleWords: pendingMigration.inaudibleWords,
-          hasCompletedPlacementTest: pendingMigration.hasCompletedPlacementTest,
-          struggleGroups: pendingMigration.struggleGroups,
-        },
-      });
-      clearAnonymousData();
-      setPendingMigration(null);
-    } catch (error) {
-      console.error("[Migration] Merge failed:", error);
-    }
+    await migrateAnonymousData({
+      clerkId: user.id,
+      anonymousData: {
+        currentLevel: levelToUse,
+        listenLevel: pendingMigration.listenLevel,
+        totalWords: pendingMigration.totalWords,
+        totalSessions: pendingMigration.totalSessions,
+        struggleWords: pendingMigration.struggleWords,
+        lastPracticeDate: pendingMigration.lastPracticeDate,
+        thresholdParams: pendingMigration.thresholdParams,
+        listenThresholdParams: pendingMigration.listenThresholdParams,
+        inaudibleWords: pendingMigration.inaudibleWords,
+        hasCompletedPlacementTest: pendingMigration.hasCompletedPlacementTest,
+        struggleGroups: pendingMigration.struggleGroups,
+      },
+    });
+    clearAnonymousData();
+    setPendingMigration(null);
   }, [pendingMigration, currentUser, user, migrateAnonymousData, clearAnonymousData]);
 
   // Handle discard decision from dialog

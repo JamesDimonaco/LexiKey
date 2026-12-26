@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { FaqSection, type Faq } from "@/components/FaqSection";
 
 const FAQS: Faq[] = [
@@ -40,13 +41,13 @@ const FAQS: Faq[] = [
  */
 export default function TypingPracticeForDyslexicStudents() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
-      <article className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-black dark:text-white mb-6 text-balance">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
+      <article className="mx-auto max-w-[34rem]">
+        <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           Typing practice for dyslexic teenagers and secondary students
         </h1>
 
-        <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+        <p className="mb-10 text-xl">
           LexiKey is free typing practice where the typing teaches the
           spelling. Words are grouped by the phonics rule behind them, spoken
           aloud, and brought back when a student hesitates. There is no timer
@@ -54,40 +55,40 @@ export default function TypingPracticeForDyslexicStudents() {
         </p>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Why most typing apps do not help
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             By secondary school, a dyslexic student has usually been told to
             type their work, and often been given a typing app to get faster.
             Those apps are speed trainers. They drill random words or random
             text, count the words per minute, and put a clock on the screen.
           </p>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             Put a countdown in front of the slowest typist in the room and you
             rebuild the thing that made them hate spelling in the first place.
             The alternative is usually a spelling game drawn for a
             seven-year-old, which a fourteen-year-old will not open twice.
           </p>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             Neither fixes the actual problem, which is that the student does
             not know which letters go in the word. Speed does not teach that.
           </p>
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What LexiKey does instead
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Words grouped by rule.
               </strong>{" "}
               1,114 words sorted into 108 phonics groups following the{" "}
               <Link
                 href="/orton-gillingham-spelling-practice"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 Orton-Gillingham
               </Link>{" "}
@@ -95,7 +96,7 @@ export default function TypingPracticeForDyslexicStudents() {
               &quot;shine&quot; right helps with &quot;stripe&quot;.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Every word spoken aloud.
               </strong>{" "}
               Each word has a recorded voice, British or American, rather than
@@ -104,7 +105,7 @@ export default function TypingPracticeForDyslexicStudents() {
               hear.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Hesitation counts.
               </strong>{" "}
               A word typed correctly after a pause of more than a second and a
@@ -113,13 +114,13 @@ export default function TypingPracticeForDyslexicStudents() {
               running.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Starts at the right level.
               </strong>{" "}
               A short{" "}
               <Link
                 href="/placement-test"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 placement test
               </Link>{" "}
@@ -127,7 +128,7 @@ export default function TypingPracticeForDyslexicStudents() {
               not made to type &quot;cat&quot;.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Nothing childish on the screen.
               </strong>{" "}
               A word, a sentence that uses it, and the letters filling in as
@@ -137,10 +138,10 @@ export default function TypingPracticeForDyslexicStudents() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Built to be adjusted
           </h2>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             Font, text size and letter spacing can all be changed. There is a
             high contrast option and dark mode. The voice speed is adjustable.
             Nothing flashes and nothing is timed, so a student can work at
@@ -149,10 +150,10 @@ export default function TypingPracticeForDyslexicStudents() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What it does not do
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
               It does not teach touch typing. There is no finger placement
               guide and no words-per-minute score.
@@ -172,10 +173,10 @@ export default function TypingPracticeForDyslexicStudents() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             Where to start
           </h2>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             Take the placement test, then practice the first pattern it
             suggests for ten minutes. If the student has a learning support
             teacher or tutor, the list of patterns that keep coming back is
@@ -185,16 +186,16 @@ export default function TypingPracticeForDyslexicStudents() {
 
         <FaqSection faqs={FAQS} />
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/placement-test"
-            className="py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Find my level
           </Link>
           <Link
             href="/free-dyslexia-tool-for-schools"
-            className="py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            className={buttonVariants({ variant: "key", size: "lg" })}
           >
             Using it in a school
           </Link>

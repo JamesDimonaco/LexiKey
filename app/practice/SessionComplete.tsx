@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SignUpButton } from "@clerk/nextjs";
 import { Flame, Snowflake, Trophy, VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { WordResult, StreakResult, StruggleWord } from "@/lib/types";
 import {
   trackEvent,
@@ -12,6 +14,7 @@ import {
   triggerSurveyEligibility,
 } from "@/hooks/usePostHog";
 import { BACKSPACE_THRESHOLD } from "@/hooks/usePracticeSession";
+import { useRestartKeys } from "@/hooks/useRestartKeys";
 
 type SessionCompleteProps = {
   results: WordResult[];
@@ -19,6 +22,8 @@ type SessionCompleteProps = {
   struggleWordsAtStart?: StruggleWord[];
   currentLevel: number;
   onRestart: () => void;
+  /** A space already came after the last word: it is the first of the three */
+  endedWithSpace?: boolean;
   /** Return to the session setup screen */
   onChangeFocus?: () => void;
   showTimerPressure?: boolean;
@@ -37,6 +42,7 @@ export function SessionComplete({
   struggleWordsAtStart,
   currentLevel,
   onRestart,
+  endedWithSpace = false,
   onChangeFocus,
   showTimerPressure = false,
   isAnonymous = false,
@@ -137,33 +143,13 @@ export function SessionComplete({
     [masteredWordDetails],
   );
 
-  // Handle Enter key to restart — but only when focus isn't already inside
-  // an interactive control (a button, a Clerk sign-up modal's form field,
-  // etc). Otherwise this fires on top of whatever Enter was supposed to do
-  // there, e.g. restarting the session instead of activating "Create Free
-  // Account".
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Enter") return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target?.closest(
-          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
-        )
-      ) {
-        return;
-      }
-      e.preventDefault();
-      onRestart();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onRestart]);
+  const pressesLeft = useRestartKeys(onRestart, endedWithSpace);
 
   // Focus container for keyboard events and track analytics
   useEffect(() => {
-    containerRef.current?.focus();
+    // The heading, not the middle of a tall screen
+    containerRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     // Update user properties for segmentation
     updateUserProperties({
@@ -206,238 +192,165 @@ export function SessionComplete({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const stats: { label: string; value: string }[] = [
+    { label: "Words", value: String(results.length) },
+    { label: "Right", value: `${accuracy}%` },
+  ];
+  // Smaller, and in a sentence: this is not a speed test
+  const speed = [
+    ...(shouldShowWPM ? [`${wpm} words per minute`] : []),
+    ...(showTimerPressure
+      ? [
+          `${totalTime} seconds`,
+          `${totalBackspaces} ${totalBackspaces === 1 ? "backspace" : "backspaces"}`,
+        ]
+      : []),
+  ];
+  const isTopLevel = currentLevel >= 10;
+  const nextLevel = Math.floor(currentLevel) + 1;
+
   return (
     <div
       ref={containerRef}
       tabIndex={-1}
       role="region"
       aria-labelledby="session-complete-heading"
-      className="max-w-2xl w-full bg-white dark:bg-gray-900 p-8 rounded-lg shadow-md dark:shadow-none border border-gray-200 dark:border-gray-800 outline-none animate-in fade-in duration-300 motion-reduce:animate-none"
+      className="mx-auto w-full max-w-3xl space-y-6 outline-none"
     >
-      <h1
-        id="session-complete-heading"
-        className="text-3xl font-bold mb-6 text-center text-black dark:text-white"
-      >
-        Session Complete!
-      </h1>
-
-      <div className="space-y-6">
-        {/* Streak milestone / freeze celebration */}
-        {streakResult && <StreakCelebration streakResult={streakResult} />}
-
-        {/* Sign up prompt for anonymous users */}
-        {isAnonymous && (
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 p-5 rounded-lg border border-green-200 dark:border-green-800">
-            <h2 className="text-lg font-bold text-green-800 dark:text-green-300 mb-2">
-              Save Your Progress
-            </h2>
-            <p className="text-sm text-green-700 dark:text-green-400 mb-4">
-              Create a free account to save your level, track struggle words
-              across sessions, and unlock personalized practice.
-            </p>
-            <SignUpButton mode="modal">
-              <button className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors">
-                Create Free Account
-              </button>
-            </SignUpButton>
-          </div>
-        )}
-
-        {/* Level Display */}
-        <LevelDisplay currentLevel={currentLevel} accuracy={accuracy} />
-
-        {/* Stats Grid */}
-        <StatsGrid
-          wordsCount={results.length}
-          accuracy={accuracy}
-          totalTime={totalTime}
-          totalBackspaces={totalBackspaces}
-          showTimerPressure={showTimerPressure}
-          showTypingSpeed={shouldShowWPM}
-          wpm={wpm}
-        />
-
-        {/* Words mastered this session */}
-        {masteredWords.length > 0 && (
-          <MasteredWordsDisplay masteredWords={masteredWords} />
-        )}
-
-        {/* Struggle words */}
-        {struggleWords.length > 0 && (
-          <StruggleWordsDisplay
-            struggleWords={struggleWords}
-            onReportInaudible={
-              inputMode === "voice" ? onReportInaudible : undefined
-            }
-          />
-        )}
-
-        {/* Actions */}
-        <button
-          onClick={onRestart}
-          className="w-full py-4 bg-blue-600 text-white text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
+      <div className="rounded-2xl border bg-card p-5 sm:p-8">
+        <h1
+          id="session-complete-heading"
+          className="text-3xl font-bold sm:text-4xl"
         >
-          Practice Again
-          <span className="block text-sm font-normal opacity-75">
-            Press Enter
-          </span>
-        </button>
-        {onChangeFocus && (
-          <button
-            onClick={onChangeFocus}
-            className="w-full py-3 text-gray-600 dark:text-gray-400 font-medium rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-          >
-            Change what you practice
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function LevelDisplay({
-  currentLevel,
-  accuracy,
-}: {
-  currentLevel: number;
-  accuracy: number;
-}) {
-  return (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 p-6 rounded-lg border-2 border-purple-300 dark:border-purple-700">
-      <div className="text-center mb-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-          Current Level
-        </p>
-        <p className="text-5xl font-bold text-purple-600 dark:text-purple-400">
-          {currentLevel.toFixed(1)}
-        </p>
-        <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+          Session complete
+        </h1>
+        <p className="mt-1 text-lg text-muted-foreground">
           {accuracy >= 85
             ? "Great job!"
             : accuracy >= 70
-              ? "Keep practicing!"
-              : "Take your time!"}
+              ? "Good work. Keep practicing!"
+              : "Good effort. Take your time."}
+        </p>
+
+        <div className="@container mt-7">
+          <div className="grid gap-x-12 gap-y-8 @xl:grid-cols-2">
+            <div>
+              <dl className="flex flex-wrap gap-x-12 gap-y-4">
+                {stats.map(({ label, value }) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="text-4xl font-bold leading-tight">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {speed.length > 0 && (
+                <p className="mt-3 text-muted-foreground">{speed.join(", ")}</p>
+              )}
+            </div>
+            <section>
+              <h2 className="text-xl font-bold">
+                {inputMode === "voice" ? "Listening level" : "Level"}{" "}
+                {currentLevel.toFixed(1)}
+              </h2>
+              <p className="mb-3 text-muted-foreground">
+                {isTopLevel
+                  ? "This is the top level."
+                  : `On the way to level ${nextLevel}`}
+              </p>
+              {!isTopLevel && (
+                <ProgressBar
+                  label={`Progress to level ${nextLevel}`}
+                  value={Math.round((currentLevel % 1) * 100)}
+                  max={100}
+                  valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
+                />
+              )}
+            </section>
+          </div>
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-4">
+          <Button variant="action" size="lg" onClick={onRestart}>
+            Practice again
+          </Button>
+          {onChangeFocus && (
+            <Button size="lg" onClick={onChangeFocus}>
+              Change practice
+            </Button>
+          )}
+        </div>
+        <p className="mt-5 text-muted-foreground pointer-coarse:hidden">
+          Or press Enter, or press space three times.
+        </p>
+        {/* Fixed, so it shows wherever the page is scrolled to */}
+        <p
+          role="status"
+          className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center"
+        >
+          {pressesLeft !== null && (
+            <span className="rounded-xl border-2 border-marker bg-marker-fill px-5 py-2.5 text-lg font-semibold text-black shadow-lg">
+              {pressesLeft === 2
+                ? "Press space two more times to restart the session"
+                : "Press space one more time to restart the session"}
+            </span>
+          )}
         </p>
       </div>
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
-        <div
-          className="bg-gradient-to-r from-purple-500 to-blue-500 h-3 rounded-full transition-all duration-500"
-          style={{ width: `${(currentLevel % 1) * 100}%` }}
-        />
-      </div>
-      <p className="text-center text-xs text-gray-500 dark:text-gray-500 mt-2">
-        Progress to Level {Math.ceil(currentLevel)}
-      </p>
-    </div>
-  );
-}
 
-function StatsGrid({
-  wordsCount,
-  accuracy,
-  totalTime,
-  totalBackspaces,
-  showTimerPressure = false,
-  showTypingSpeed = true,
-  wpm = 0,
-}: {
-  wordsCount: number;
-  accuracy: number;
-  totalTime: number;
-  totalBackspaces: number;
-  showTimerPressure?: boolean;
-  showTypingSpeed?: boolean;
-  wpm?: number;
-}) {
-  // When showTimerPressure is false, only show words, accuracy, and optionally WPM
-  if (!showTimerPressure) {
-    return (
-      <div
-        className={`grid ${showTypingSpeed ? "grid-cols-3" : "grid-cols-2"} gap-3`}
-      >
-        <StatCard value={wordsCount} label="Words" colorClass="blue" />
-        <StatCard value={`${accuracy}%`} label="Accuracy" colorClass="green" />
-        {showTypingSpeed && (
-          <StatCard value={`${wpm}`} label="WPM" colorClass="purple" />
-        )}
-      </div>
-    );
-  }
+      {streakResult && <StreakCelebration streakResult={streakResult} />}
 
-  // Calculate grid columns based on what's shown
-  const cols = showTypingSpeed ? 5 : 4;
-
-  return (
-    <div className={`grid grid-cols-2 md:grid-cols-${cols} gap-3`}>
-      <StatCard value={wordsCount} label="Words" colorClass="blue" />
-      <StatCard value={`${accuracy}%`} label="Accuracy" colorClass="green" />
-      {showTypingSpeed && (
-        <StatCard value={`${wpm}`} label="WPM" colorClass="purple" />
+      {masteredWords.length > 0 && (
+        <MasteredWordsDisplay masteredWords={masteredWords} />
       )}
-      <StatCard value={`${totalTime}s`} label="Time" colorClass="yellow" />
-      <StatCard
-        value={totalBackspaces}
-        label="Backspaces"
-        colorClass="yellow"
-      />
-    </div>
-  );
-}
 
-function StatCard({
-  value,
-  label,
-  colorClass,
-}: {
-  value: string | number;
-  label: string;
-  colorClass: "blue" | "green" | "purple" | "yellow";
-}) {
-  const colors = {
-    blue: "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400",
-    green:
-      "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-600 dark:text-green-400",
-    purple:
-      "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400",
-    yellow:
-      "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-600 dark:text-yellow-400",
-  };
+      {struggleWords.length > 0 && (
+        <StruggleWordsDisplay
+          struggleWords={struggleWords}
+          onReportInaudible={
+            inputMode === "voice" ? onReportInaudible : undefined
+          }
+        />
+      )}
 
-  const [bgBorder, textColor] = colors[colorClass].split(" text-");
-
-  return (
-    <div className={`${bgBorder} p-4 rounded-lg border text-center`}>
-      <p className={`text-2xl font-bold text-${textColor}`}>{value}</p>
-      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{label}</p>
+      {isAnonymous && (
+        <section className="px-5 pt-4 sm:px-8">
+          <h2 className="text-xl font-bold">Save your progress</h2>
+          <p className="mb-5 mt-1 text-muted-foreground">
+            A free account keeps your level and your tricky words, on any
+            device.
+          </p>
+          <SignUpButton mode="modal">
+            <Button>Create a free account</Button>
+          </SignUpButton>
+        </section>
+      )}
     </div>
   );
 }
 
 function MasteredWordsDisplay({ masteredWords }: { masteredWords: string[] }) {
   return (
-    <div className="bg-emerald-50 dark:bg-emerald-900/20 p-6 rounded-lg border border-emerald-200 dark:border-emerald-800">
-      <h2 className="text-xl font-bold mb-3 text-black dark:text-white flex items-center gap-2">
-        <Trophy
-          className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0"
-          aria-hidden="true"
-        />
-        Words Mastered
+    <section className="rounded-2xl border-2 border-good bg-good-soft p-5 sm:p-8">
+      <h2 className="flex items-center gap-2.5 text-2xl font-bold">
+        <Trophy className="size-7 shrink-0 text-good" aria-hidden="true" />
+        Words you&apos;ve learned
       </h2>
-      <div className="flex flex-wrap gap-2">
+      <p className="mt-1">
+        Right three times in a row, so they are off your tricky list.
+      </p>
+      <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-4 text-4xl font-bold">
         {masteredWords.map((word) => (
-          <span
+          <li
             key={word}
-            className="px-3 py-1.5 bg-emerald-100 dark:bg-emerald-600/30 border border-emerald-300 dark:border-emerald-700 rounded-lg font-mono font-semibold text-emerald-900 dark:text-emerald-200"
+            className="border-b-4 border-good leading-tight text-good"
           >
             {word}
-          </span>
+          </li>
         ))}
-      </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-        Typed correctly 3 times in a row — these are out of your review list.
-        Nice work.
-      </p>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -451,73 +364,60 @@ function StruggleWordsDisplay({
 }) {
   const [reported, setReported] = useState<string[]>([]);
 
-  const report = useCallback(
-    (word: string) => {
-      setReported((prev) => (prev.includes(word) ? prev : [...prev, word]));
-      onReportInaudible?.(word);
-    },
-    [onReportInaudible],
-  );
+  const report = (word: string) => {
+    if (reported.includes(word)) return;
+    setReported((prev) => [...prev, word]);
+    onReportInaudible?.(word);
+  };
 
   return (
-    <div className="bg-yellow-50 dark:bg-yellow-900/20 p-6 rounded-lg border border-yellow-200 dark:border-yellow-800">
-      <h2 className="text-xl font-bold mb-3 text-black dark:text-white">
-        Words to Review
-      </h2>
-      <div className="space-y-2">
+    <section className="rounded-2xl border bg-card p-5 sm:p-8">
+      <h2 className="text-xl font-bold">Words to practice again</h2>
+      <p className="mt-1 text-muted-foreground">
+        These are on your tricky list now. They will come back in later
+        sessions.
+        {onReportInaudible &&
+          " If the voice said one badly, tell us and it won't be spoken to you again."}
+      </p>
+      <p role="status" className="sr-only">
+        {reported.length > 0 && `${reported.at(-1)} won't be spoken again`}
+      </p>
+      <ul className="mt-3 divide-y">
         {struggleWords.map((r) => {
           const reasons: string[] = [];
-          if (!r.correct) reasons.push("incorrect");
-          if (r.hesitationDetected) reasons.push("slow");
+          if (!r.correct) reasons.push(`you typed “${r.userInput}”`);
+          if (r.hesitationDetected) reasons.push("took a while");
           if (r.backspaceCount > BACKSPACE_THRESHOLD)
             reasons.push(`${r.backspaceCount} backspaces`);
 
           return (
-            <div
+            <li
               key={r.wordId}
-              className="flex items-center gap-3 px-3 py-2 bg-yellow-200 dark:bg-yellow-600/30 border border-yellow-300 dark:border-yellow-700 rounded-lg"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5"
             >
-              <span className="font-mono font-semibold text-yellow-900 dark:text-yellow-200">
-                {r.word}
+              <span className="text-xl font-bold">{r.word}</span>
+              <span className="text-muted-foreground">
+                {reasons.join(", ")}
               </span>
-              {!r.correct && r.userInput && (
-                <span className="text-sm text-red-600 dark:text-red-400">
-                  <span className="text-gray-500 dark:text-gray-400">
-                    typed:{" "}
-                  </span>
-                  <span className="font-mono line-through">
-                    {r.userInput || "(empty)"}
-                  </span>
-                </span>
+              {onReportInaudible && (
+                // Stays after a press, so keyboard focus has somewhere to be
+                <Button
+                  className="ml-auto aria-disabled:border-transparent aria-disabled:shadow-none"
+                  aria-disabled={reported.includes(r.word)}
+                  onClick={() => report(r.word)}
+                >
+                  <VolumeX aria-hidden="true" />
+                  {reported.includes(r.word)
+                    ? "Won't be spoken again"
+                    : "Couldn't hear it"}
+                  <span className="sr-only">: {r.word}</span>
+                </Button>
               )}
-              <span className="ml-auto text-xs text-yellow-600 dark:text-yellow-400">
-                {reasons.join(" · ")}
-              </span>
-              {onReportInaudible &&
-                (reported.includes(r.word) ? (
-                  <span className="text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                    Won&apos;t be spoken again
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => report(r.word)}
-                    className="flex items-center gap-1 text-xs font-medium text-yellow-900 dark:text-yellow-200 underline underline-offset-2 hover:no-underline whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
-                  >
-                    <VolumeX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Couldn&apos;t hear it
-                  </button>
-                ))}
-            </div>
+            </li>
           );
         })}
-      </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-        {onReportInaudible
-          ? "These words have been added to your review bucket. If the voice mangled one, say so and it won't be spoken to you again."
-          : "These words have been added to your review bucket for extra practice"}
-      </p>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -526,39 +426,32 @@ function StreakCelebration({ streakResult }: { streakResult: StreakResult }) {
 
   // Only the moments worth a gentle callout: hitting a milestone, or a
   // freeze quietly saving the day. Everyday increments stay invisible here -
-  // the dashboard streak counter is where day-to-day progress lives.
+  // the progress panel is where day-to-day streaks live.
   if (status !== "freeze_used" && milestone === null) {
     return null;
   }
 
-  const isMilestone = milestone !== null;
-
   return (
     <div
       role="status"
-      className={`relative overflow-hidden rounded-lg border p-4 text-center animate-in fade-in slide-in-from-top-2 duration-500 motion-reduce:animate-none ${
-        isMilestone
-          ? "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800"
-          : "bg-sky-50 dark:bg-sky-900/20 border-sky-200 dark:border-sky-800"
-      }`}
+      className="relative overflow-hidden rounded-2xl border-2 border-review bg-review-soft p-5 text-review sm:px-8"
     >
-      {isMilestone && <ConfettiBurst />}
-
-      {isMilestone ? (
-        <div className="relative">
-          <p className="text-lg font-semibold text-orange-700 dark:text-orange-300 flex items-center justify-center gap-2">
-            <Flame className="h-5 w-5 shrink-0" aria-hidden="true" />
+      {milestone !== null ? (
+        <>
+          <ConfettiBurst />
+          <p className="flex items-center gap-2.5 text-xl font-bold">
+            <Flame className="size-6 shrink-0" aria-hidden="true" />
             {milestone}-day streak!
           </p>
-          <p className="text-sm text-orange-900 dark:text-orange-200 mt-1">
-            You&apos;ve practiced {milestone} days in a row — wonderful
+          <p className="mt-1">
+            You&apos;ve practiced {milestone} days in a row. Wonderful
             consistency.
           </p>
-        </div>
+        </>
       ) : (
-        <p className="relative text-sm font-medium text-sky-800 dark:text-sky-300 flex items-center justify-center gap-2">
-          <Snowflake className="h-4 w-4 shrink-0" aria-hidden="true" />A freeze
-          covered your missed day — your {currentStreak}-day streak is safe
+        <p className="flex items-center gap-2.5 font-semibold">
+          <Snowflake className="size-5 shrink-0" aria-hidden="true" />A freeze
+          covered your missed day. Your {currentStreak}-day streak is safe.
         </p>
       )}
     </div>
@@ -569,11 +462,11 @@ function StreakCelebration({ streakResult }: { streakResult: StreakResult }) {
 // hidden from screen readers, and skipped entirely under reduced motion.
 function ConfettiBurst() {
   const particles = [
-    { left: "12%", delay: "0ms", color: "bg-orange-400" },
-    { left: "28%", delay: "80ms", color: "bg-amber-400" },
-    { left: "50%", delay: "40ms", color: "bg-purple-400" },
-    { left: "72%", delay: "120ms", color: "bg-blue-400" },
-    { left: "88%", delay: "60ms", color: "bg-orange-300" },
+    { left: "12%", delay: "0ms", color: "bg-action" },
+    { left: "28%", delay: "80ms", color: "bg-good" },
+    { left: "50%", delay: "40ms", color: "bg-primary" },
+    { left: "72%", delay: "120ms", color: "bg-bad" },
+    { left: "88%", delay: "60ms", color: "bg-action" },
   ];
 
   return (

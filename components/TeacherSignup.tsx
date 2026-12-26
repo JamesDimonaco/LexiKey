@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { RATE_LIMITED } from "@/convex/teacherSignups";
+import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/hooks/usePostHog";
 
 type Props = {
@@ -56,7 +57,7 @@ export function TeacherSignup({ source }: Props) {
         ref={statusRef}
         tabIndex={-1}
         role="status"
-        className="text-green-800 dark:text-green-300 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4"
+        className="rounded-xl border-2 border-good bg-good-soft p-4 text-good"
       >
         Thanks — you&apos;re on the list. You&apos;ll hear from me when the
         classroom version is ready to try, and not otherwise.
@@ -65,10 +66,9 @@ export function TeacherSignup({ source }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex max-w-[34rem] flex-col gap-3">
       <label
         htmlFor="teacher-email"
-        className="text-gray-700 dark:text-gray-300"
       >
         Leave your email and I&apos;ll tell you when classroom management and
         progress reports are ready. No newsletter.
@@ -86,15 +86,15 @@ export function TeacherSignup({ source }: Props) {
           }}
           placeholder="you@school.sch.uk"
           autoComplete="email"
-          className="flex-1 px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white placeholder:text-gray-600 dark:placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-input bg-card px-4 placeholder:text-muted-foreground"
         />
-        <button
+        <Button
           type="submit"
           disabled={status === "sending"}
-          className="py-3 px-6 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+          className="min-h-12 px-6"
         >
           {status === "sending" ? "Adding…" : "Keep me posted"}
-        </button>
+        </Button>
       </div>
 
       <input
@@ -113,8 +113,8 @@ export function TeacherSignup({ source }: Props) {
         aria-live="polite"
         className={
           status === "busy"
-            ? "text-sm empty:hidden text-gray-700 dark:text-gray-300"
-            : "text-sm empty:hidden text-red-700 dark:text-red-400"
+            ? "empty:hidden"
+            : "font-semibold text-bad empty:hidden"
         }
       >
         {status === "error" &&

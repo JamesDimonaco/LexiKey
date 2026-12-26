@@ -1,185 +1,328 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Configure dark mode to use class-based toggling for next-themes */
+/* next-themes puts the class on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant tall (@media (min-height: 40rem));
 
-/* Dark mode via next-themes class */
+/*
+ * Colour. The idea is a school exercise book: tinted paper, blue ink, a yellow
+ * pencil, a red margin.
+ *
+ * border  = decoration only. input = the edge of a control, always 3:1 or more.
+ * action  = the one yellow key on a screen. marker = the next letter to type.
+ * good / bad / review always come with a shape or a word, never colour alone.
+ */
+:root {
+  color-scheme: light;
+  --background: #e8efec;
+  --foreground: #1b2733;
+  --card: #fbfcf9;
+  --muted: #dfe8e5;
+  --muted-foreground: #44525f;
+  --border: #c5d2ce;
+  --input: #6a7a86;
+  --primary: #27489b;
+  --primary-soft: #e1e8f8;
+  --ring: #27489b;
+  --action: #ffc83d;
+  --action-foreground: #1b2733;
+  --action-edge: #a87400;
+  --marker: #b07800;
+  --marker-fill: #ffd569;
+  --good: #0b6a4c;
+  --good-soft: #dcf0e6;
+  --bad: #ab2f1c;
+  --bad-soft: #fbe4de;
+  --review: #7a4f00;
+  --review-soft: #fdf0cd;
+}
+
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #18212c;
+  --foreground: #f4f0e6;
+  --card: #212c3a;
+  --muted: #2c3949;
+  --muted-foreground: #bfc9d3;
+  --border: #3b4a5c;
+  --input: #8696a8;
+  --primary: #a9c4ff;
+  --primary-soft: #2b3d5e;
+  --ring: #a9c4ff;
+  --action: #ffcb4d;
+  --action-foreground: #1b2430;
+  --action-edge: #a37a1c;
+  --marker: #ffcb4d;
+  --marker-fill: #ffcb4d;
+  --good: #83dfb8;
+  --good-soft: #1f4238;
+  --bad: #ffab99;
+  --bad-soft: #51302f;
+  --review: #ffd985;
+  --review-soft: #453a22;
+}
+
+/* After both themes, so it wins over either. */
+:root[data-contrast="high"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --muted: #ffffff;
+  --muted-foreground: #000000;
+  --border: #000000;
+  --input: #000000;
+  --primary: #0000b8;
+  --primary-soft: #ffffff;
+  --ring: #0000b8;
+  --action: #000000;
+  --action-foreground: #ffffff;
+  --action-edge: #000000;
+  --marker: #0000b8;
+  --marker-fill: #ffe45c;
+  --good: #00482f;
+  --good-soft: #ffffff;
+  --bad: #8f0000;
+  --bad-soft: #ffffff;
+  --review: #000000;
+  --review-soft: #ffffff;
+}
+
+.dark[data-contrast="high"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --muted: #000000;
+  --muted-foreground: #ffffff;
+  --border: #ffffff;
+  --input: #ffffff;
+  --primary: #9ecbff;
+  --primary-soft: #000000;
+  --ring: #ffe600;
+  --action: #ffe600;
+  --action-foreground: #000000;
+  --action-edge: #ffe600;
+  --marker: #ffe600;
+  --marker-fill: #ffe600;
+  --good: #7dffc4;
+  --good-soft: #000000;
+  --bad: #ffb8a8;
+  --bad-soft: #000000;
+  --review: #ffffff;
+  --review-soft: #000000;
+}
+
+@theme {
+  /* Headings stop growing before one word fills a phone's width */
+  --text-2xl: min(1.5rem, 7.5vw);
+  --text-3xl: min(1.875rem, 9vw);
+  --text-4xl: min(2.25rem, 10vw);
+  --text-5xl: min(3rem, 11vw);
 }
 
 @theme inline {
+  --font-sans: var(--reading-font);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-ring: var(--ring);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-action-edge: var(--action-edge);
+  --color-marker: var(--marker);
+  --color-marker-fill: var(--marker-fill);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
 }
 
+/*
+ * Reading settings. lib/settings.ts puts these attributes on <html>; the values
+ * live here. Text size changes the root size, so everything set in rem grows.
+ *
+ * Letter and word gaps move together on purpose: wider letters without wider
+ * word gaps slowed readers down (Galliussi et al. 2020).
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-
-  /* Accessibility settings - defaults */
-  --accessibility-font-family: helvetica;
-  --accessibility-font-size: 24px;
-  --accessibility-letter-spacing: 2px;
-  --cursor-width: 1px;
-  --cursor-animation: blink 1s step-end infinite;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.955 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.885 0 0);
-  --input: oklch(0.885 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --reading-font: var(--font-atkinson), Arial, sans-serif;
+  --letter-gap: 0.01em;
+  --word-gap: 0.06em;
+  /* Widest a bold letter runs on average, and the gap again, for fitWord() */
+  --letter-room: 0.84;
+  --gap-room: 0;
+  font-size: 112.5%;
 }
+[data-font="lexend"] { --reading-font: var(--font-lexend), Arial, sans-serif; }
+[data-font="arial"] { --reading-font: Arial, Helvetica, sans-serif; }
+[data-font="opendyslexic"] { --reading-font: var(--font-opendyslexic), Arial, sans-serif; --letter-room: 0.9; }
+
+[data-text-size="small"] { font-size: 100%; }
+[data-text-size="large"] { font-size: 131.25%; }
+[data-text-size="xlarge"] { font-size: 150%; }
+[data-text-size="xxlarge"] { font-size: 181.25%; }
+/* Smaller steps on a phone, and padding that doesn't grow with the text, or
+   only a word or two fits on each line */
+@media (max-width: 30rem) {
+  :root { --spacing: 4.5px; }
+  [data-text-size="large"] { font-size: 125%; }
+  [data-text-size="xlarge"] { font-size: 137.5%; }
+  [data-text-size="xxlarge"] { font-size: 156.25%; }
+}
+
+[data-letter-spacing="wide"] { --letter-gap: 0.06em; --word-gap: 0.22em; --gap-room: 0.05; }
+[data-letter-spacing="wider"] { --letter-gap: 0.12em; --word-gap: 0.42em; --gap-room: 0.11; }
+/* OpenDyslexic is already spaced out, so it needs less added */
+[data-font="opendyslexic"][data-letter-spacing="wide"] { --letter-gap: 0.03em; --word-gap: 0.11em; }
+[data-font="opendyslexic"][data-letter-spacing="wider"] { --letter-gap: 0.07em; --word-gap: 0.24em; }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    /* On every element, not inherited: an inherited em gap is fixed at the
+       body's size and comes out too tight on big text. */
+    letter-spacing: var(--letter-gap);
+    word-spacing: var(--word-gap);
   }
+
   body {
-    @apply bg-background text-foreground;
-    font-family: var(--accessibility-font-family), sans-serif !important;
-    font-size: var(--accessibility-font-size) !important;
-    letter-spacing: var(--accessibility-letter-spacing) !important;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--reading-font);
+    line-height: 1.6;
+    overflow-wrap: break-word;
   }
 
-  /* Apply accessibility font settings to all text */
-  h1, h2, h3, h4, h5, h6, p, span, div, button, input, textarea, label, a {
-    font-family: var(--accessibility-font-family), sans-serif !important;
-    letter-spacing: var(--accessibility-letter-spacing) !important;
+  button,
+  [role="button"],
+  summary,
+  label:has(input:enabled) {
+    cursor: pointer;
   }
 
-  /* Cursor settings for inputs */
-  input, textarea {
-    caret-color: currentColor;
+  /* Room for the focus ring when Tab brings something in from off screen */
+  a,
+  button,
+  input,
+  label,
+  summary {
+    scroll-margin-block: 0.75rem;
   }
 
-  input:focus, textarea:focus {
-    caret-color: currentColor;
-    animation: var(--cursor-animation);
-  }
-
-  /* High contrast mode */
-  .high-contrast {
-    --background: oklch(0 0 0); /* Pure black */
-    --foreground: oklch(1 0 0); /* Pure white */
-  }
-
-  .high-contrast.dark {
-    --background: oklch(0 0 0); /* Pure black */
-    --foreground: oklch(1 0 0); /* Pure white */
-  }
-
-  /* Blink animation for cursor */
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  /* Confetti particles for the streak milestone celebration */
-  @keyframes confetti-fall {
-    0% { transform: translateY(-8px) rotate(0deg); opacity: 0; }
-    15% { opacity: 1; }
-    100% { transform: translateY(48px) rotate(180deg); opacity: 0; }
-  }
-
-  .confetti-particle {
-    animation: confetti-fall 900ms ease-out forwards;
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .confetti-particle {
-      animation: none;
-      opacity: 0;
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* A key on a keyboard: a solid edge underneath that closes when pressed. */
+@utility keycap {
+  box-shadow: 0 0.2rem 0 var(--key-edge);
+  transition: transform 80ms, box-shadow 80ms;
+  &:active:not(:disabled) {
+    transform: translateY(0.14rem);
+    box-shadow: 0 0.06rem 0 var(--key-edge);
+  }
+}
+
+/* Links inside text are underlined: colour alone is not enough to find one. */
+@utility link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 0.15em;
+  }
+}
+
+/*
+ * One letter of a practice word, sitting on its own piece of ruled line.
+ * The line carries the state by shape: thin = to do, thick = right,
+ * double = wrong, struck out = extra. Real borders, so they survive forced-colours mode.
+ */
+@utility letter {
+  display: inline-block;
+  min-width: 0.5em;
+  margin-inline: 0.03em;
+  border-bottom: 0.05em solid var(--input);
+  border-radius: 0.06em 0.06em 0 0;
+  line-height: 1.25;
+  text-align: center;
+  position: relative;
+
+  &[data-tone="good"] {
+    color: var(--good);
+    border-bottom: 0.09em solid var(--good);
+  }
+  &[data-tone="bad"] {
+    background: var(--bad-soft);
+    border-bottom: 0.14em double var(--bad);
+  }
+  &[data-tone="extra"] {
+    color: var(--bad);
+    border-bottom-color: transparent;
+    text-decoration: line-through 0.07em;
+  }
+  &[data-tone="neutral"] {
+    color: var(--primary);
+    border-bottom: 0.09em solid var(--primary);
+  }
+  &[data-next] {
+    background: color-mix(in srgb, var(--marker-fill) 30%, transparent);
+    border-bottom: 0.14em solid var(--marker);
+  }
+}
+
+/* "Bigger typing marker": the whole next letter is filled in. High contrast
+   fills it too: with so few colours, a line alone looks like a typed letter. */
+:is([data-marker="large"], [data-contrast="high"]) .letter[data-next] {
+  background: var(--marker-fill);
+  color: #000;
+}
+[data-marker="large"] .letter[data-next] {
+  border-bottom-width: 0.2em;
+}
+
+/* Windows high contrast drops our colours, so ask for its own */
+@media (forced-colors: active) {
+  .letter[data-next] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* While typing, the header is just the logo: nothing to press by mistake */
+body:has([data-typing-session]) [data-header-links] {
+  display: none;
+}
+
+/* Confetti for a streak milestone */
+@keyframes confetti-fall {
+  0% { transform: translateY(-8px) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(48px) rotate(180deg); opacity: 0; }
+}
+
+.confetti-particle {
+  animation: confetti-fall 900ms ease-out forwards;
 }

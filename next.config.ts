@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Auto-memoizes components so per-keystroke re-renders skip unchanged
   // subtrees (session header, non-current words) — key for input latency.
   reactCompiler: true,
+  // Dev only. Without it Next blocks its own scripts when the dev server is
+  // opened at 127.0.0.1, and pages never become interactive.
+  allowedDevOrigins: ['127.0.0.1'],
   async headers() {
     return [
       {

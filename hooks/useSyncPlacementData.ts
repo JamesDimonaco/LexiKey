@@ -60,9 +60,6 @@ export function useSyncPlacementData() {
 
       try {
         const placementResult = JSON.parse(localData);
-        // Read the anon store straight from localStorage rather than context
-        // state: the placement page writes the new level with a raw
-        // setItem, so the React state is still the pre-test value here.
         const anonData = getDataForMigration();
         // Prefer the live store's level (moved by any practice sessions since
         // the test) — fall back to the frozen snapshot if the store is gone.

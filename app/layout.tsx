@@ -1,25 +1,43 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Lexend } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { ClerkProvider } from "@clerk/nextjs";
-import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { AnonymousUserProvider } from "@/contexts/AnonymousUserContext";
 import { AccessibilityStyler } from "@/components/AccessibilityStyler";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
+import { DISPLAY_SCRIPT } from "@/lib/settings";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// All three are under the SIL Open Font License and served from our own domain.
+// Only the default is preloaded; the others download when someone picks them.
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
   subsets: ["latin"],
+  adjustFontFallback: false, // Next has no metrics for this font, and warns
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const lexend = Lexend({
+  variable: "--font-lexend",
   subsets: ["latin"],
+  preload: false,
+});
+
+// The author's own files, unmodified: the licence reserves the font's name.
+const openDyslexic = localFont({
+  variable: "--font-opendyslexic",
+  src: [
+    { path: "./fonts/OpenDyslexic-Regular.woff2", weight: "400" },
+    { path: "./fonts/OpenDyslexic-Bold.woff2", weight: "700" },
+  ],
+  // Drawn much bigger than the others at the same size
+  declarations: [{ prop: "size-adjust", value: "88%" }],
+  adjustFontFallback: false,
+  preload: false,
 });
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lexikey.org';
@@ -106,6 +124,32 @@ export const metadata: Metadata = {
   },
 };
 
+// Clerk's sign-in and account windows, in the site's colours and type
+const CLERK_APPEARANCE = {
+  variables: {
+    fontFamily: "inherit",
+    fontSize: "1rem",
+    borderRadius: "0.75rem",
+    colorBackground: "var(--card)",
+    colorForeground: "var(--foreground)",
+    colorMuted: "var(--muted)",
+    colorMutedForeground: "var(--muted-foreground)",
+    colorPrimary: "var(--primary)",
+    colorPrimaryForeground: "var(--card)",
+    colorInput: "var(--card)",
+    colorInputForeground: "var(--foreground)",
+    colorNeutral: "var(--foreground)",
+    colorDanger: "var(--bad)",
+    colorSuccess: "var(--good)",
+    colorRing: "var(--ring)",
+  },
+  // Clerk's own edges are too faint to see
+  elements: {
+    formFieldInput: { border: "1px solid var(--input)" },
+    socialButtonsBlockButton: { border: "1px solid var(--input)" },
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -114,8 +158,13 @@ export default function RootLayout({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lexikey.org';
   
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${atkinson.variable} ${lexend.variable} ${openDyslexic.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: DISPLAY_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -142,11 +191,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-100 dark:bg-black text-gray-900 dark:text-white flex flex-col min-h-screen`}
-      >
+      <body className="flex min-h-screen flex-col antialiased">
         <PostHogProvider>
-          <ClerkProvider dynamic afterSignOutUrl="/">
+          <ClerkProvider dynamic afterSignOutUrl="/" appearance={CLERK_APPEARANCE}>
             <ConvexClientProvider>
               <ThemeProvider
                 attribute="class"
@@ -154,17 +201,15 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
               >
-                <AccessibilityProvider>
-                  <AnonymousUserProvider>
-                    <AccessibilityStyler />
-                    <ErrorBoundary>
-                      <div className="flex-1">
-                        {children}
-                      </div>
-                    </ErrorBoundary>
-                    <Footer />
-                  </AnonymousUserProvider>
-                </AccessibilityProvider>
+                <AnonymousUserProvider>
+                  <AccessibilityStyler />
+                  <ErrorBoundary>
+                    <div className="flex-1">
+                      {children}
+                    </div>
+                  </ErrorBoundary>
+                  <Footer />
+                </AnonymousUserProvider>
               </ThemeProvider>
             </ConvexClientProvider>
           </ClerkProvider>

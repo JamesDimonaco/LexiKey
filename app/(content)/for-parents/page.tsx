@@ -1,23 +1,24 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function ForParents() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
-      <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl font-bold text-black dark:text-white mb-6">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-[34rem]">
+          <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
             Help Your Child Learn to Spell
           </h1>
 
-          <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+          <p className="mb-10 text-xl">
             LexiKey uses typing practice to build spelling skills through muscle memory.
             Perfect for kids who struggle with spelling, including those with dyslexia.
           </p>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Why Typing Helps Spelling
             </h2>
-            <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+            <ul className="list-disc space-y-3 pl-6 marker:text-input">
               <li>Repetition builds muscle memory - fingers learn the patterns</li>
               <li>Multi-sensory learning: see it, hear it, type it</li>
               <li>No pressure - practice at your own pace</li>
@@ -26,10 +27,10 @@ export default function ForParents() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Built for Struggling Spellers
             </h2>
-            <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+            <ul className="list-disc space-y-3 pl-6 marker:text-input">
               <li>Words grouped by phonics patterns (silent-e, digraphs, blends)</li>
               <li>Struggling words automatically added to review</li>
               <li>Adjustable font size and letter spacing</li>
@@ -39,25 +40,25 @@ export default function ForParents() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+            <h2 className="mb-4 text-2xl font-bold">
               Free to Use
             </h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-4">
+            <p className="mb-4">
               Start practicing immediately - no account required. Create a free account
               to save progress across devices.
             </p>
           </section>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-wrap gap-4">
             <Link
               href="/"
-              className="inline-block py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors"
+              className={buttonVariants({ variant: "action", size: "lg" })}
             >
               Start Practicing Free
             </Link>
             <Link
               href="/placement-test"
-              className="inline-block py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+              className={buttonVariants({ variant: "key", size: "lg" })}
             >
               Take Placement Test
             </Link>

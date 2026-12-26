@@ -15,6 +15,10 @@ interface WordResultForBucket {
   inputMode: "see" | "listen";
 }
 
+type Placement = Required<
+  Pick<AnonymousUserData, "currentLevel" | "thresholdParams" | "struggleGroups">
+>;
+
 interface AnonymousUserContextType {
   anonymousUser: AnonymousUserData | null;
   isLoading: boolean;
@@ -26,7 +30,7 @@ interface AnonymousUserContextType {
   ) => void;
   getDataForMigration: () => AnonymousUserData | null;
   clearData: () => void;
-  setThresholdParams: (params: ThresholdParams) => void;
+  savePlacement: (placement: Placement) => void;
   updateThreshold: (params: ThresholdParams, inputMode: "see" | "listen") => void;
   reportInaudible: (word: string) => void;
 }
@@ -193,24 +197,13 @@ export function AnonymousUserProvider({ children }: { children: ReactNode }) {
     setAnonymousUser(null);
   }, []);
 
-  // Set threshold params (initial calibration from placement test)
-  const setThresholdParams = useCallback((params: ThresholdParams) => {
-    let currentUser: AnonymousUserData | null = null;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) currentUser = JSON.parse(saved);
-    } catch (e) {
-      console.error("[setThresholdParams] Failed to read localStorage:", e);
-    }
-    if (!currentUser) return;
-
-    const updated: AnonymousUserData = {
-      ...currentUser,
-      thresholdParams: params,
-    };
-
-    saveData(updated);
-  }, [saveData]);
+  // The placement test's result. The completion flag is kept here too, not only
+  // in lexikey_placement_result: this is what goes to the account at sign-up.
+  const savePlacement = useCallback((placement: Placement) => {
+    // Nothing is stored when they have just signed out of an account
+    const currentUser = getDataForMigration() ?? createDefaultAnonymousUser();
+    saveData({ ...currentUser, ...placement, hasCompletedPlacementTest: true });
+  }, [getDataForMigration, saveData]);
 
   // Update threshold params (gradual adjustment from practice session)
   const updateThreshold = useCallback((params: ThresholdParams, inputMode: "see" | "listen") => {
@@ -273,7 +266,7 @@ export function AnonymousUserProvider({ children }: { children: ReactNode }) {
       updateStats,
       getDataForMigration,
       clearData,
-      setThresholdParams,
+      savePlacement,
       updateThreshold,
       reportInaudible,
     }}>
