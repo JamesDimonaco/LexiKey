@@ -44,6 +44,7 @@ the revenue; the free B2C tier is the funnel.
 
 ## Review checklist
 
+- UI work: mark it against `docs/ui-checklist.md`, pass or fail. Reviews without it drift.
 - React Compiler makes render purity load-bearing. Watch side effects in lazy `useState`
   initialisers and module-level cache mutation during render.
 - AdaptiveEngine treats some PostHog events as alarms (`insufficient_words_for_level`). Word-pool
