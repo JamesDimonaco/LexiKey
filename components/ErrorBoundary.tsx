@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { trackError } from "@/hooks/usePostHog";
 
 interface Props {
@@ -39,26 +40,21 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-[400px] flex items-center justify-center p-8">
-          <div className="text-center max-w-md">
-            <h2 className="text-2xl font-bold text-black dark:text-white mb-4">
-              Something went wrong
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              We&apos;ve been notified and are working on a fix. Please try refreshing the page.
+        <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-16 outline-none sm:px-6">
+          <div role="alert">
+            <h1 className="text-3xl font-bold">Something went wrong</h1>
+            <p className="mb-8 mt-2 text-lg text-muted-foreground">
+              We&apos;ve been told about it. Refresh the page to try again.
             </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Refresh Page
-            </button>
+            <Button variant="action" size="lg" onClick={() => window.location.reload()}>
+              Refresh the page
+            </Button>
             {process.env.NODE_ENV === "development" && this.state.error && (
               <details className="mt-6 text-left">
-                <summary className="cursor-pointer text-sm text-gray-500">
+                <summary className="text-muted-foreground">
                   Error details (dev only)
                 </summary>
-                <pre className="mt-2 p-4 bg-gray-100 dark:bg-gray-900 rounded text-xs overflow-auto">
+                <pre className="mt-2 overflow-auto rounded-xl bg-muted p-4 text-sm">
                   {this.state.error.message}
                   {"\n\n"}
                   {this.state.error.stack}
@@ -66,7 +62,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </details>
             )}
           </div>
-        </div>
+        </main>
       );
     }
 
