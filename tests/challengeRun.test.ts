@@ -122,6 +122,15 @@ describe("endless", () => {
 });
 
 describe("strict", () => {
+  test("after a mistake, Space moves on even if the letters were deleted", () => {
+    const start = startRun(endless(3, true), words, pace);
+    const run = type(start, ["x", "", " "]);
+    expect(run.index).toBe(1);
+    expect(run.mistakes).toBe(1);
+    // With no mistake, a stray Space still does nothing
+    expect(type(start, [" "]).index).toBe(0);
+  });
+
   test("a wrong letter counts at once, even if it is then fixed", () => {
     const run = type(startRun(endless(3, true), words, pace), ["s", "sj"]);
     expect(run.mistakes).toBe(1);

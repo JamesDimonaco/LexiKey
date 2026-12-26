@@ -58,8 +58,6 @@ export function RunOver({
       durationSeconds: Math.round(run.activeSeconds),
       endedBy: run.over,
     });
-    // Caught before one word was finished: nothing to keep
-    if (run.results.length === 0) return;
 
     finishRun({
       userId,
@@ -113,9 +111,7 @@ export function RunOver({
         </p>
         {/* Always two lines high, so the buttons stay put when it saves */}
         <div role="status" className="min-h-[3.2em]">
-          {run.results.length === 0 ? (
-            <p>It got you before the first word. Have another go.</p>
-          ) : saved === "failed" ? (
+          {saved === "failed" ? (
             <p className="font-semibold text-bad">
               This run was not saved. Something went wrong on our side.
             </p>

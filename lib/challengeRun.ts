@@ -154,8 +154,9 @@ function typeInto(state: RunState, value: string, now: number): RunState {
     if (isOutOfMistakes(run)) return finishWord(run);
   }
 
-  const hasPressedSpace = value.endsWith(" ") && typed.length > 0;
-  return hasPressedSpace ? finishWord(run) : run;
+  // A stray Space before a word does nothing, unless the word is already lost
+  const canFinish = typed.length > 0 || run.slip !== null;
+  return value.endsWith(" ") && canFinish ? finishWord(run) : run;
 }
 
 function finishWord(run: RunState): RunState {

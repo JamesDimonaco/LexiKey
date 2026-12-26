@@ -17,7 +17,11 @@ export function ChallengesInvite({ onLeave }: { onLeave: () => void }) {
         <p className="mb-5 mt-1 max-w-prose text-muted-foreground">
           Then we can keep your best scores. Your practice so far comes with you.
         </p>
-        <SignUpButton mode="modal" forceRedirectUrl={`/?${CHALLENGES_PARAM}`}>
+        <SignUpButton
+          mode="modal"
+          forceRedirectUrl={`/?${CHALLENGES_PARAM}`}
+          signInForceRedirectUrl={`/?${CHALLENGES_PARAM}`}
+        >
           <Button variant="action" size="lg">
             Sign up for free
           </Button>
