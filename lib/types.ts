@@ -4,39 +4,32 @@
 export type TTSVoice = "alice" | "roger";
 
 export interface AccessibilitySettings {
-  // Practice settings
-  sessionWordCount: number; // 10-50
+  // Reading: globals.css holds what each value looks like
+  font: "atkinson" | "lexend" | "arial" | "opendyslexic";
+  textSize: "small" | "medium" | "large" | "xlarge" | "xxlarge";
+  letterSpacing: "normal" | "wide" | "wider"; // widens the word gaps too
+  highContrast: boolean;
+  largeCursor: boolean; // Bigger marker under the next letter to type
+
+  // Words in a session
+  sessionWordCount: number;
   capitalFrequency: "never" | "sometimes" | "often";
   punctuationFrequency: "never" | "sometimes" | "often";
+  strugglePercent: number; // These three sum to 100
+  newPercent: number;
+  confidencePercent: number;
+  startingBoosters: number; // Easy words at the start, 0-5
+  showHints: boolean; // Show an example sentence with each word
+  dictationMode: boolean; // Hide the word and speak it
+  blindMode: boolean; // Hide typed letters
 
-  // Session mix settings (percentages that should sum to 100)
-  strugglePercent: number; // 0-100, default 30
-  newPercent: number; // 0-100, default 50
-  confidencePercent: number; // 0-100, default 20
-  startingBoosters: number; // 0-5, default 2
-
-  // Font settings
-  font: "helvetica" | "arial" | "opendyslexic";
-  fontSize: number; // in px
-  letterSpacing: number; // in px
-
-  // Cursor settings
-  largeCursor: boolean;
-
-  // Contrast settings
-  highContrast: boolean;
-
-  // TTS settings
-  ttsEnabled: boolean;
-  voiceSpeed: number; // 0.5 to 2.0
+  // Voice
   voice: TTSVoice;
-  dictationMode: boolean; // Hide word, speak it aloud for user to type
+  voiceSpeed: number; // 1 = as recorded
 
-  // UI settings
-  showHints: boolean;
-  showTimerPressure: boolean; // Show time/backspace stats on session complete
-  blindMode: boolean; // Hide text to force muscle memory
-  showTypingSpeed: boolean; // Show WPM on session complete
+  // Results screen
+  showTimerPressure: boolean; // Show time and backspaces
+  showTypingSpeed: boolean; // Show WPM
 }
 
 // Import and re-export ThresholdParams for convenience
