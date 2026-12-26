@@ -4,7 +4,7 @@ import { Repeat } from "lucide-react";
 import { Word, WordResult } from "@/lib/types";
 import { RevealState } from "@/hooks/useReveal";
 import { DictationControls } from "./DictationControls";
-import { PracticeWord, fitWord } from "./PracticeWord";
+import { PracticeWord, fitWord, lettersDrawn } from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
 import { announceWord } from "./announceWord";
 
@@ -116,7 +116,7 @@ export function SingleWordView({
               style={{
                 fontSize: fitWord(
                   "4.75rem",
-                  Math.max(word.text.length, userInput.length + 1),
+                  lettersDrawn(word.text, userInput),
                 ),
               }}
             >

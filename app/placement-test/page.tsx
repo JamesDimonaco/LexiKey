@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { SignInButton, SignedOut, useUser } from "@clerk/nextjs";
-import { PracticeWord, fitWord } from "@/app/practice/PracticeWord";
+import { getPattern } from "@/lib/phonicsPatterns";
+import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
 import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -293,6 +294,9 @@ export default function PlacementTest() {
     if (e.key === "Backspace") {
       setBackspaceCount((prev) => prev + 1);
     }
+
+    // A stray space would push the next word out of place
+    if (e.key === " " && userInput.length === 0) e.preventDefault();
 
     // Advance on Enter or Space (if user has typed something)
     if ((e.key === "Enter" || e.key === " ") && userInput.length > 0) {
@@ -585,9 +589,9 @@ export default function PlacementTest() {
                   {identifiedStruggleGroups.map((group) => (
                     <li
                       key={group}
-                      className="rounded-lg border border-input bg-background px-3.5 py-1.5 font-semibold first-letter:uppercase"
+                      className="rounded-lg bg-muted px-3.5 py-1.5 font-semibold"
                     >
-                      {group === "cvc" ? "Short vowels" : group.replace(/-/g, " ")}
+                      {getPattern(group)?.label ?? group}
                     </li>
                   ))}
                 </ul>
@@ -678,7 +682,7 @@ export default function PlacementTest() {
                 style={{
                   fontSize: fitWord(
                     "4.75rem",
-                    Math.max(word.length, userInput.length + 1, 3),
+                    Math.max(lettersDrawn(word, userInput), 3),
                   ),
                 }}
                 className="min-h-[2.8em]"

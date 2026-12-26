@@ -9,6 +9,16 @@ type PracticeWordProps = {
   blind?: boolean;
 };
 
+/** Past the end of the word, show this many letters and then "…" */
+const EXTRAS_SHOWN = 3;
+
+/** How many letters wide the drawing is, counting the marker and any extras */
+export const lettersDrawn = (text: string, typed: string) =>
+  Math.max(
+    text.length,
+    Math.min(typed.length, text.length + EXTRAS_SHOWN + 1) + 1,
+  );
+
 /**
  * A font size that shrinks a long word to fit its @container, so it never
  * breaks across lines. How much room a letter takes depends on the font and
@@ -34,7 +44,11 @@ export function PracticeWord({
   blind = false,
 }: PracticeWordProps) {
   const noVerdict = blind || hidden;
-  const extra = blind ? "" : typed.slice(text.length);
+  const allExtras = blind ? "" : typed.slice(text.length);
+  const extra =
+    allExtras.length > EXTRAS_SHOWN
+      ? `${allExtras.slice(0, EXTRAS_SHOWN)}…`
+      : allExtras;
 
   return (
     <span aria-hidden="true" className="whitespace-nowrap">

@@ -1,7 +1,7 @@
 "use client";
 
 import { DictationControls } from "./DictationControls";
-import { PracticeWord, fitWord } from "./PracticeWord";
+import { PracticeWord, fitWord, lettersDrawn } from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
 import { announceWord } from "./announceWord";
 import type { TypingViewProps } from "./SingleWordView";
@@ -21,7 +21,10 @@ export function SentenceModeView({
   onRepeat,
 }: TypingViewProps) {
   const currentWord = words[currentWordIndex];
-  const longestWord = Math.max(...words.map((word) => word.text.length));
+  const longestWord = Math.max(
+    ...words.map((word) => word.text.length),
+    lettersDrawn(currentWord.text, userInput),
+  );
   const hasTrickyWords = words.some((word) => word.isStruggle);
 
   return (
@@ -72,7 +75,7 @@ export function SentenceModeView({
           <div className="@container">
             <p
               className="flex flex-wrap gap-x-3 gap-y-3 leading-tight"
-              style={{ fontSize: fitWord("1.75rem", longestWord + 1) }}
+              style={{ fontSize: fitWord("2rem", longestWord + 1) }}
             >
               {words.map((word, i) => {
                 if (i === currentWordIndex) {
@@ -126,11 +129,12 @@ export function SentenceModeView({
                     }`}
                   >
                     {dictationMode ? (
-                      <PracticeWord
-                        text={word.text}
-                        typed=""
-                        showMarker={false}
-                        hidden
+                      // A blank about as long as the word. Its letters would
+                      // be a row of dashes with nothing to say yet.
+                      <span
+                        aria-hidden="true"
+                        className="inline-block border-b-2 border-input"
+                        style={{ width: `${word.text.length * 0.5}em` }}
                       />
                     ) : (
                       word.text

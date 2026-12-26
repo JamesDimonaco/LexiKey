@@ -25,7 +25,7 @@ export function ChoiceGroup<T extends string | number>({
   value,
   onChange,
   className,
-  legendClassName,
+  isSection = false,
 }: {
   legend: string
   description?: string
@@ -35,7 +35,8 @@ export function ChoiceGroup<T extends string | number>({
   /** Grid columns for the options. Use container sizes (@md:), not screen sizes
    * (md:): they are in rem, so big text gets fewer columns. */
   className?: string
-  legendClassName?: string
+  /** The group is a section of its own, so its name is a heading */
+  isSection?: boolean
 }) {
   const id = React.useId()
 
@@ -44,7 +45,9 @@ export function ChoiceGroup<T extends string | number>({
       className="@container min-w-0"
       aria-describedby={description ? `${id}-description` : undefined}
     >
-      <legend className={cn("font-semibold", legendClassName)}>{legend}</legend>
+      <legend className="font-semibold">
+        {isSection ? <h2 className="text-xl font-bold">{legend}</h2> : legend}
+      </legend>
       {description && (
         <p id={`${id}-description`} className="text-sm text-muted-foreground">
           {description}

@@ -195,13 +195,14 @@ export function SessionComplete({
   const stats: { label: string; value: string }[] = [
     { label: "Words", value: String(results.length) },
     { label: "Right", value: `${accuracy}%` },
-    ...(shouldShowWPM
-      ? [{ label: "Words per minute", value: String(wpm) }]
-      : []),
+  ];
+  // Smaller, and in a sentence: this is not a speed test
+  const speed = [
+    ...(shouldShowWPM ? [`${wpm} words per minute`] : []),
     ...(showTimerPressure
       ? [
-          { label: "Time", value: `${totalTime}s` },
-          { label: "Backspaces", value: String(totalBackspaces) },
+          `${totalTime} seconds`,
+          `${totalBackspaces} ${totalBackspaces === 1 ? "backspace" : "backspaces"}`,
         ]
       : []),
   ];
@@ -230,7 +231,7 @@ export function SessionComplete({
               : "Good effort. Take your time."}
         </p>
 
-        <dl className="my-7 flex flex-wrap gap-x-12 gap-y-4">
+        <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-4">
           {stats.map(({ label, value }) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="text-muted-foreground">{label}</dt>
@@ -238,8 +239,11 @@ export function SessionComplete({
             </div>
           ))}
         </dl>
+        {speed.length > 0 && (
+          <p className="mt-3 text-muted-foreground">{speed.join(", ")}</p>
+        )}
 
-        <div className="flex flex-wrap gap-4">
+        <div className="mt-7 flex flex-wrap gap-4">
           <Button variant="action" size="lg" onClick={onRestart}>
             Practice again
           </Button>
@@ -353,7 +357,8 @@ function StruggleWordsDisplay({
   const [reported, setReported] = useState<string[]>([]);
 
   const report = (word: string) => {
-    setReported((prev) => (prev.includes(word) ? prev : [...prev, word]));
+    if (reported.includes(word)) return;
+    setReported((prev) => [...prev, word]);
     onReportInaudible?.(word);
   };
 
@@ -365,6 +370,9 @@ function StruggleWordsDisplay({
         sessions.
         {onReportInaudible &&
           " If the voice said one badly, tell us and it won't be spoken to you again."}
+      </p>
+      <p role="status" className="sr-only">
+        {reported.length > 0 && `${reported.at(-1)} won't be spoken again`}
       </p>
       <ul className="mt-3 divide-y">
         {struggleWords.map((r) => {
@@ -384,19 +392,18 @@ function StruggleWordsDisplay({
                 {reasons.join(", ")}
               </span>
               {onReportInaudible && (
-                <span role="status" className="ml-auto">
-                  {reported.includes(r.word) ? (
-                    <span className="text-muted-foreground">
-                      Won&apos;t be spoken again
-                    </span>
-                  ) : (
-                    <Button onClick={() => report(r.word)}>
-                      <VolumeX aria-hidden="true" />
-                      Couldn&apos;t hear it
-                      <span className="sr-only">: {r.word}</span>
-                    </Button>
-                  )}
-                </span>
+                // Stays after a press, so keyboard focus has somewhere to be
+                <Button
+                  className="ml-auto aria-disabled:border-transparent aria-disabled:shadow-none"
+                  aria-disabled={reported.includes(r.word)}
+                  onClick={() => report(r.word)}
+                >
+                  <VolumeX aria-hidden="true" />
+                  {reported.includes(r.word)
+                    ? "Won't be spoken again"
+                    : "Couldn't hear it"}
+                  <span className="sr-only">: {r.word}</span>
+                </Button>
               )}
             </li>
           );

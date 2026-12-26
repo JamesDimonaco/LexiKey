@@ -503,6 +503,13 @@ export function usePracticeSession({
         setBackspaceCount((prev) => prev + 1);
       }
 
+      // A second press of Space. Typed into the box, it would push every letter
+      // of the next word out of place and score it wrong.
+      if (e.key === " " && userInput.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
       if (
         !sentenceMode &&
         (e.key === "Enter" || e.key === " ") &&

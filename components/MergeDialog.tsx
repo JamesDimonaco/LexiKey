@@ -25,6 +25,7 @@ export function MergeDialog({
   onDiscard,
 }: MergeDialogProps) {
   const [level, setLevel] = useState<"account" | "device">("account");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 sm:p-10">
@@ -75,10 +76,34 @@ export function MergeDialog({
         >
           Add it to my account
         </Button>
-        <Button size="lg" onClick={onDiscard}>
-          Delete the device data
-        </Button>
+        {!isDeleting && (
+          <Button size="lg" onClick={() => setIsDeleting(true)}>
+            Delete the device data
+          </Button>
+        )}
       </div>
+
+      {isDeleting && (
+        <div
+          role="group"
+          aria-labelledby="delete-question"
+          className="mt-6 rounded-xl border-2 border-bad p-5"
+        >
+          <p id="delete-question">
+            Delete {anonymousData.totalWords} words and{" "}
+            {anonymousData.struggleWordsCount} tricky words from this device?
+            You can&apos;t undo this.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button autoFocus onClick={() => setIsDeleting(false)}>
+              Keep it
+            </Button>
+            <Button variant="ghost" onClick={onDiscard}>
+              Yes, delete it
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

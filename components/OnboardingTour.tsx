@@ -149,6 +149,7 @@ export function OnboardingTour({
 /** Around the highlighted part, and between it and the panel */
 const PADDING = 14;
 const GAP = 16;
+const SMALLEST_SPOTLIGHT = 60;
 
 /** Darkens the page except for the step's target, and sits beside it */
 function TourPanel({
@@ -187,12 +188,15 @@ function TourPanel({
 
       const spotlightTop = rect.top - PADDING;
       const full = rect.height + PADDING * 2;
+      const lit = fits ? full : Math.min(full, top - GAP - spotlightTop);
       Object.assign(spotlight.style, {
         left: `${rect.left - PADDING}px`,
         top: `${spotlightTop}px`,
         width: `${rect.width + PADDING * 2}px`,
-        // Too tall to sit beside: light up the part above the panel
-        height: `${fits ? full : Math.max(0, Math.min(full, top - GAP - spotlightTop))}px`,
+        // Too tall to sit beside: light up the part above the panel, unless
+        // that would be a sliver
+        height: `${lit}px`,
+        visibility: lit < SMALLEST_SPOTLIGHT ? "hidden" : "visible",
       });
       return fits;
     };
@@ -215,7 +219,7 @@ function TourPanel({
 
   return (
     <>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50">
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 has-[[style*=hidden]]:bg-black/70">
         <div
           ref={spotlightRef}
           className="absolute rounded-2xl border-3 border-action shadow-[0_0_0_200vmax_rgb(0_0_0/0.7)]"

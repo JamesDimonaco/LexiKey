@@ -278,7 +278,8 @@
     border-bottom: 0.09em solid var(--primary);
   }
   &[data-next] {
-    border-bottom: 0.12em solid var(--marker);
+    background: color-mix(in srgb, var(--marker-fill) 30%, transparent);
+    border-bottom: 0.14em solid var(--marker);
   }
 }
 
@@ -290,6 +291,20 @@
 }
 [data-marker="large"] .letter[data-next] {
   border-bottom-width: 0.2em;
+}
+
+/* Windows high contrast drops our colours, so ask for its own */
+@media (forced-colors: active) {
+  .letter[data-next] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* While typing, the header is just the logo: nothing to press by mistake */
+body:has([data-typing-session]) [data-header-links] {
+  display: none;
 }
 
 /* Confetti for a streak milestone */

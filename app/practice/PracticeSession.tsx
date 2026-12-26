@@ -375,7 +375,10 @@ function ActiveSession({
 
   return (
     // Tall enough to keep the footer out of sight while typing
-    <div className="mx-auto min-h-[calc(100dvh-10rem)] w-full max-w-4xl">
+    <div
+      data-typing-session
+      className="mx-auto min-h-[calc(100dvh-10rem)] w-full max-w-4xl"
+    >
       <h1 className="sr-only">Practice session</h1>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -435,7 +438,7 @@ function LeaveSession({
     };
     return (
       <div
-        role="alertdialog"
+        role="group"
         aria-labelledby="leave-question"
         className="flex flex-wrap items-center gap-3"
         onKeyDown={(e) => e.key === "Escape" && stay()}

@@ -30,7 +30,11 @@ export function SiteHeader({ children }: { children: React.ReactNode }) {
           </span>
           LexiKey
         </Link>
-        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+        {/* Same height with or without buttons, so nothing jumps */}
+        <div
+          data-header-links
+          className="flex flex-wrap items-center gap-1 sm:gap-2"
+        >
           {children}
           <ThemeToggle />
         </div>

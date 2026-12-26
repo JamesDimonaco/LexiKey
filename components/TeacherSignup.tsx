@@ -90,7 +90,6 @@ export function TeacherSignup({ source }: Props) {
         />
         <Button
           type="submit"
-          variant="action"
           disabled={status === "sending"}
           className="min-h-12 px-6"
         >

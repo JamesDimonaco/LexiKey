@@ -157,7 +157,7 @@ export function SessionSetup({
             <div data-tour="focus-picker">
               <ChoiceGroup
                 legend="What to practice"
-                legendClassName="text-xl font-bold"
+                isSection
                 value={config.focus.type}
                 onChange={(type) =>
                   setFocus(type === "pattern" ? { type, patternId } : { type })
@@ -245,7 +245,7 @@ export function SessionSetup({
             <div>
               <ChoiceGroup
                 legend="How many words"
-                legendClassName="text-xl font-bold"
+                isSection
                 className="grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]"
                 value={settings.sessionWordCount}
                 onChange={(sessionWordCount) =>
