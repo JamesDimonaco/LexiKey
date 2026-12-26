@@ -7,7 +7,8 @@ the revenue; the free B2C tier is the funnel.
 ## Stack and commands
 
 - Next.js 16 (App Router, React Compiler on), Convex, Clerk, Tailwind CSS 4, PostHog. pnpm.
-- next-themes with dark as default: always pair `dark:` classes.
+- next-themes with dark as default. Colours are tokens in `app/globals.css` (`bg-card`, `text-muted-foreground`,
+  `text-good`...) that already cover light, dark and high contrast. Use them, not `gray-500` with a `dark:` pair.
 - `pnpm dev` (Next + `convex dev` in parallel), `pnpm build`, `pnpm lint`. No test suite.
 - `npx next build` is the definitive React Compiler check.
 - TTS: pre-rendered ElevenLabs MP3s in `public/audio/<voice>/`, built by
@@ -19,6 +20,12 @@ the revenue; the free B2C tier is the funnel.
   browser, track hesitations (>1.5s goes to the review bucket) locally, persist session summaries only.
 - Words stay categorised by phonics rules. Quality over quantity; context sentences for TTS.
 - Not greenlit, don't build unprompted: TTS by default, kid-first results screen, teacher IEP report.
+
+- Reading settings (`lib/settings.ts`) become `data-*` attributes on `<html>`; `globals.css` holds what they do.
+  Never write settings on load: only a person changing one may save. Size text in `rem` so Text size works.
+- One yellow button (`variant="action"`) per screen. State is shown by shape and colour, never colour alone.
+- Fonts are self-hosted (OFL). No dyslexia font has good evidence; OpenDyslexic stays as a preference. Keep
+  letter and word spacing moving together. Don't subset or edit the OpenDyslexic files: its name is reserved.
 
 ## Where things live
 
@@ -39,9 +46,9 @@ the revenue; the free B2C tier is the funnel.
   initialisers and module-level cache mutation during render.
 - AdaptiveEngine treats some PostHog events as alarms (`insufficient_words_for_level`). Word-pool
   changes can turn an alarm into routine noise; check alarm semantics on pool-math changes.
-- Contrast: `text-gray-500/600` small text (~4.6:1) is the accepted baseline. Don't re-raise it;
-  flag anything below it (gray-400 on white fails AA).
-- Custom `role="radio"` buttons keep appearing without roving tabindex and arrow keys. Catch them.
+- Contrast: text tokens are 4.5:1 or more on every surface, `border-input` 3:1. `border-border` is decoration
+  only. Flag raw colours, and check any token change in all four themes.
+- Pick-one controls use `components/ui/choice-group.tsx` (native radios). Catch custom `role="radio"` buttons.
 - Lint has accepted pre-existing problems. Review the diff only; new files add zero.
 - Client-only work in render (Math.random, localStorage) relies on the `userProgress.isLoading`
   gate for SSR safety. Check the gate still wraps it.
