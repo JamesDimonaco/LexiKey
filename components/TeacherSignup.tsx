@@ -66,7 +66,7 @@ export function TeacherSignup({ source }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex max-w-[34rem] flex-col gap-3">
       <label
         htmlFor="teacher-email"
       >

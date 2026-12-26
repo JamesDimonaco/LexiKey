@@ -28,6 +28,8 @@ import { SingleWordView } from "./SingleWordView";
 import { SessionComplete } from "./SessionComplete";
 import { SessionSetup } from "./SessionSetup";
 
+const WORDS_WORTH_ASKING_ABOUT = 3;
+
 type UserProgressData = ReturnType<typeof useUserProgress>;
 
 /** Human label for the session's focus, shown in the session header */
@@ -91,7 +93,9 @@ export function PracticeSession({
         {!showIntro && (
           <OnboardingTour
             userId={userProgress.currentUser?._id}
-            hasCompletedTourInDb={userProgress.currentUser?.stats.hasCompletedTour}
+            hasCompletedTourInDb={
+              userProgress.currentUser?.stats.hasCompletedTour
+            }
           />
         )}
       </>
@@ -155,7 +159,11 @@ function ActiveSession({
 
   // Handle finishing session - save results to appropriate storage
   const handleFinishSession = useCallback(
-    async (allResults: WordResult[], newLevel: number, durationSeconds: number) => {
+    async (
+      allResults: WordResult[],
+      newLevel: number,
+      durationSeconds: number,
+    ) => {
       // Build word results with wasStruggle flag for bucket processing
       // A word is a struggle if: incorrect, took too long, or required many corrections
       const wordResultsForBucket = allResults.map((r) => ({
@@ -197,7 +205,9 @@ function ActiveSession({
             inputMode,
             displayMode: config.flow,
             phonicsGroupFocus:
-              config.focus.type === "pattern" ? config.focus.patternId : undefined,
+              config.focus.type === "pattern"
+                ? config.focus.patternId
+                : undefined,
             durationSeconds,
             newLevel,
             thresholdParams: adjustedThreshold,
@@ -378,15 +388,12 @@ function ActiveSession({
             {sessionLevel.toFixed(1)}
           </span>
         </p>
-        <div className="-mx-3 flex flex-wrap">
-          <Button variant="ghost" className="px-3" onClick={refreshSession}>
-            <RefreshCw aria-hidden="true" />
-            New words
-          </Button>
-          <Button variant="ghost" className="px-3" onClick={onChangeFocus}>
-            Change practice
-          </Button>
-        </div>
+        <LeaveSession
+          wordsTyped={currentWordIndex}
+          onNewWords={refreshSession}
+          onChangePractice={onChangeFocus}
+          onStay={() => inputRef.current?.focus()}
+        />
       </div>
 
       <div className="mb-6">
@@ -403,6 +410,71 @@ function ActiveSession({
       ) : (
         <SingleWordView {...viewProps} showFeedback={showFeedback} />
       )}
+    </div>
+  );
+}
+
+/** A session only saves at the end, so ask before a slip throws words away */
+function LeaveSession({
+  wordsTyped,
+  onNewWords,
+  onChangePractice,
+  onStay,
+}: {
+  wordsTyped: number;
+  onNewWords: () => void;
+  onChangePractice: () => void;
+  onStay: () => void;
+}) {
+  const [leave, setLeave] = useState<(() => void) | null>(null);
+
+  if (leave) {
+    const stay = () => {
+      setLeave(null);
+      onStay();
+    };
+    return (
+      <div
+        role="alertdialog"
+        aria-labelledby="leave-question"
+        className="flex flex-wrap items-center gap-3"
+        onKeyDown={(e) => e.key === "Escape" && stay()}
+      >
+        <p id="leave-question">
+          Stop here? Your {wordsTyped} words won&apos;t be saved.
+        </p>
+        <Button autoFocus onClick={stay}>
+          Keep typing
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setLeave(null);
+            leave();
+          }}
+        >
+          Yes, stop
+        </Button>
+      </div>
+    );
+  }
+
+  const ask = (action: () => void) =>
+    wordsTyped < WORDS_WORTH_ASKING_ABOUT ? action() : setLeave(() => action);
+
+  return (
+    <div className="-mx-3 flex flex-wrap">
+      <Button variant="ghost" className="px-3" onClick={() => ask(onNewWords)}>
+        <RefreshCw aria-hidden="true" />
+        New words
+      </Button>
+      <Button
+        variant="ghost"
+        className="px-3"
+        onClick={() => ask(onChangePractice)}
+      >
+        Change practice
+      </Button>
     </div>
   );
 }

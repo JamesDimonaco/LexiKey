@@ -80,16 +80,17 @@ export function SentenceModeView({
                     <span
                       key={word.id}
                       data-current-word
-                    className="rounded-lg bg-primary-soft px-1.5 pb-0.5 outline-2 outline-primary"
+                      className="rounded-lg bg-primary-soft px-1.5 pb-0.5 outline-2 outline-primary"
                     >
-                      {!dictationMode && <span className="sr-only">{word.text} </span>}
+                      {!dictationMode && (
+                        <span className="sr-only">{word.text} </span>
+                      )}
                       <PracticeWord
                         text={word.text}
-                        typed={userInput}
-                        showMarker={isFocused}
+                        typed={reveal.isRevealed ? "" : userInput}
+                        showMarker={isFocused && !reveal.isRevealed}
                         hidden={dictationMode && !reveal.isRevealed}
                         blind={blindMode}
-                        neutral={dictationMode}
                       />
                     </span>
                   );
@@ -119,11 +120,18 @@ export function SentenceModeView({
                   <span
                     key={word.id}
                     className={`px-1.5 text-muted-foreground ${
-                      word.isStruggle ? "border-b-4 border-dotted border-review" : ""
+                      word.isStruggle
+                        ? "border-b-4 border-dotted border-review"
+                        : ""
                     }`}
                   >
                     {dictationMode ? (
-                      <PracticeWord text={word.text} typed="" showMarker={false} hidden />
+                      <PracticeWord
+                        text={word.text}
+                        typed=""
+                        showMarker={false}
+                        hidden
+                      />
                     ) : (
                       word.text
                     )}

@@ -42,7 +42,7 @@ const FAQS: Faq[] = [
 export default function TypingPracticeForDyslexicStudents() {
   return (
     <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
-      <article className="mx-auto max-w-2xl">
+      <article className="mx-auto max-w-[34rem]">
         <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           Typing practice for dyslexic teenagers and secondary students
         </h1>

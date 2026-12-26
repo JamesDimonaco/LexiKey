@@ -34,13 +34,13 @@ const TOUR_STEPS: TourStep[] = [
   {
     target: "start-button",
     title: "Start practice",
-    content:
-      "Your level changes to fit you as you go. There is no timer.",
+    content: "Your level changes to fit you as you go. There is no timer.",
   },
   {
     target: "settings-button",
     title: "Make it easy to read",
-    content: "Change the font, text size, spacing, colors and voice in Settings.",
+    content:
+      "Change the font, text size, spacing, colors and voice in Settings.",
   },
 ];
 
@@ -55,7 +55,10 @@ type OnboardingTourProps = {
   hasCompletedTourInDb?: boolean;
 };
 
-export function OnboardingTour({ userId, hasCompletedTourInDb }: OnboardingTourProps) {
+export function OnboardingTour({
+  userId,
+  hasCompletedTourInDb,
+}: OnboardingTourProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const updateUserStats = useMutation(api.users.updateUserStats);
@@ -100,7 +103,10 @@ export function OnboardingTour({ userId, hasCompletedTourInDb }: OnboardingTourP
   };
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && skip()}>
+    <DialogPrimitive.Root
+      open={isOpen}
+      onOpenChange={(open) => !open && skip()}
+    >
       <DialogPrimitive.Portal>
         <TourPanel
           step={TOUR_STEPS[currentStep]}
@@ -164,32 +170,41 @@ function TourPanel({
     const spotlight = spotlightRef.current;
     if (!target || !panel || !spotlight) return;
 
+    /** Returns whether the panel fits beside the target */
     const place = () => {
       const rect = target.getBoundingClientRect();
-      Object.assign(spotlight.style, {
-        left: `${rect.left - PADDING}px`,
-        top: `${rect.top - PADDING}px`,
-        width: `${rect.width + PADDING * 2}px`,
-        height: `${rect.height + PADDING * 2}px`,
-      });
-
       const { offsetWidth: width, offsetHeight: height } = panel;
       const below = rect.bottom + PADDING + GAP;
       const above = rect.top - PADDING - GAP - height;
-      const lowest = window.innerHeight - height - GAP;
+      const lowest = Math.max(GAP, window.innerHeight - height - GAP);
+      const fits = below <= lowest || above >= GAP;
       const top = below <= lowest ? below : above >= GAP ? above : lowest;
       const left = Math.min(
         Math.max(GAP, rect.left),
         window.innerWidth - width - GAP,
       );
-      Object.assign(panel.style, {
-        left: `${left}px`,
-        top: `${Math.max(GAP, top)}px`,
+      Object.assign(panel.style, { left: `${left}px`, top: `${top}px` });
+
+      const spotlightTop = rect.top - PADDING;
+      const full = rect.height + PADDING * 2;
+      Object.assign(spotlight.style, {
+        left: `${rect.left - PADDING}px`,
+        top: `${spotlightTop}px`,
+        width: `${rect.width + PADDING * 2}px`,
+        // Too tall to sit beside: light up the part above the panel
+        height: `${fits ? full : Math.max(0, Math.min(full, top - GAP - spotlightTop))}px`,
       });
+      return fits;
     };
 
     target.scrollIntoView({ block: "center" });
-    place();
+    if (!place()) {
+      window.scrollBy({
+        top: target.getBoundingClientRect().top - PADDING - GAP,
+        behavior: "instant",
+      });
+      place();
+    }
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {

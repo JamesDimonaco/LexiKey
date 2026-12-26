@@ -113,7 +113,9 @@ export function TypingSheet({
       />
 
       {controls && (
-        <div className="relative mt-8 flex w-fit flex-wrap gap-3">{controls}</div>
+        <div className="relative mt-8 flex w-fit flex-wrap gap-3">
+          {controls}
+        </div>
       )}
 
       <p id={hintId} className="mt-8 min-h-[1.6em] text-muted-foreground">
@@ -121,7 +123,12 @@ export function TypingSheet({
           hint
         ) : (
           <span className="inline-block rounded-lg border border-marker bg-marker-fill px-3 py-0.5 font-semibold text-black">
-            Paused. Click or tap here to keep typing.
+            <span className="pointer-coarse:hidden">
+              Paused. Click here, or press Shift and Tab, to keep typing.
+            </span>
+            <span className="pointer-fine:hidden">
+              Paused. Tap here to keep typing.
+            </span>
           </span>
         )}
       </p>

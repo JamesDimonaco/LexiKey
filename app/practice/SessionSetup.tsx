@@ -13,6 +13,7 @@ import {
   getPattern,
   patternWordCount,
 } from "@/lib/phonicsPatterns";
+import { cn } from "@/lib/utils";
 import { trackEvent } from "@/hooks/usePostHog";
 
 const SESSION_CONFIG_KEY = "lexikey-session-config";
@@ -149,108 +150,123 @@ export function SessionSetup({
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="divide-y rounded-2xl border bg-card px-5 sm:px-8 [&>*]:py-7">
-          <div data-tour="focus-picker">
-            <ChoiceGroup
-              legend="What to practice"
-              legendClassName="text-xl font-bold"
-              value={config.focus.type}
-              onChange={(type) =>
-                setFocus(type === "pattern" ? { type, patternId } : { type })
-              }
-              choices={[
-                {
-                  value: "recommended",
-                  label: "Smart mix",
-                  badge: "Recommended",
-                  description:
-                    "Words at your level: some review, some new, a few easy ones.",
-                },
-                {
-                  value: "review",
-                  label:
-                    struggleWordCount > 0
-                      ? `My tricky words (${struggleWordCount})`
-                      : "My tricky words",
-                  description:
-                    struggleWordCount > 0
-                      ? "Only the words you have missed, until they stick."
-                      : "None yet. Words you miss will collect here.",
-                  disabled: struggleWordCount === 0,
-                },
-                {
-                  value: "pattern",
-                  label: "One spelling pattern",
-                  description: "One rule at a time, like Magic E or silent letters.",
-                },
-              ]}
-            />
+      <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem] @min-[52rem]:grid-rows-[auto_1fr]">
+        {/* One column: Start stays pinned below the choices, always in reach */}
+        <div className="space-y-6 @max-[52rem]:[&_:is(input,button)]:scroll-mb-32 @min-[52rem]:contents">
+          <div className="divide-y rounded-2xl border bg-card px-5 @min-[52rem]:row-span-2 sm:px-8 [&>*]:py-7">
+            <div data-tour="focus-picker">
+              <ChoiceGroup
+                legend="What to practice"
+                legendClassName="text-xl font-bold"
+                value={config.focus.type}
+                onChange={(type) =>
+                  setFocus(type === "pattern" ? { type, patternId } : { type })
+                }
+                choices={[
+                  {
+                    value: "recommended",
+                    label: "Smart mix",
+                    badge: "Recommended",
+                    description:
+                      "Words at your level: some review, some new, a few easy ones.",
+                  },
+                  {
+                    value: "review",
+                    label:
+                      struggleWordCount > 0
+                        ? `My tricky words (${struggleWordCount})`
+                        : "My tricky words",
+                    description:
+                      struggleWordCount > 0
+                        ? "Only the words you have missed, until they stick."
+                        : "None yet. Words you miss will collect here.",
+                    disabled: struggleWordCount === 0,
+                  },
+                  {
+                    value: "pattern",
+                    label: "One spelling pattern",
+                    description:
+                      "One rule at a time, like Magic E or silent letters.",
+                  },
+                ]}
+              />
 
-            {config.focus.type === "pattern" && (
-              <div className="mt-6">
-                <ChoiceGroup
-                  legend="Which pattern?"
-                  className="@md:grid-cols-2"
-                  value={patternId}
-                  onChange={(id) => setFocus({ type: "pattern", patternId: id })}
-                  choices={PHONICS_PATTERNS.map((pattern) => ({
-                    value: pattern.id,
-                    label: pattern.label,
-                    description: `${pattern.example} (${patternWordCount(pattern)} words)`,
-                  }))}
-                />
-              </div>
+              {config.focus.type === "pattern" && (
+                <div className="mt-6">
+                  <ChoiceGroup
+                    legend="Which pattern?"
+                    className="@md:grid-cols-2"
+                    value={patternId}
+                    onChange={(id) =>
+                      setFocus({ type: "pattern", patternId: id })
+                    }
+                    choices={PHONICS_PATTERNS.map((pattern) => ({
+                      value: pattern.id,
+                      label: pattern.label,
+                      description: `${pattern.example} (${patternWordCount(pattern)} words)`,
+                    }))}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div data-tour="typing-mode" className="space-y-6">
+              <h2 className="text-xl font-bold">How to practice</h2>
+              <ChoiceGroup
+                legend="Each word is"
+                className="@md:grid-cols-2"
+                value={settings.dictationMode ? "listen" : "see"}
+                onChange={(v) =>
+                  updateSettings({ dictationMode: v === "listen" })
+                }
+                choices={[
+                  { value: "see", label: "Shown on screen" },
+                  { value: "listen", label: "Spoken aloud" },
+                ]}
+              />
+              <ChoiceGroup
+                legend="Words come"
+                className="@md:grid-cols-2"
+                value={config.flow}
+                onChange={(flow) => setConfig((prev) => ({ ...prev, flow }))}
+                choices={[
+                  { value: "sentence", label: "In a line, like a sentence" },
+                  { value: "word", label: "One at a time" },
+                ]}
+              />
+              <SwitchRow
+                label="Hide what I type"
+                description="Letters turn into dots, so your fingers do the remembering."
+                checked={settings.blindMode}
+                onChange={(blindMode) => updateSettings({ blindMode })}
+              />
+            </div>
+
+            <div>
+              <ChoiceGroup
+                legend="How many words"
+                legendClassName="text-xl font-bold"
+                className="grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]"
+                value={settings.sessionWordCount}
+                onChange={(sessionWordCount) =>
+                  updateSettings({ sessionWordCount })
+                }
+                choices={lengths.map((words) => ({
+                  value: words,
+                  label: String(words),
+                }))}
+              />
+            </div>
+          </div>
+
+          <div
+            data-tour="start-button"
+            className={cn(
+              "z-10 rounded-2xl border bg-card p-3 @min-[52rem]:p-5",
+              !showIntro &&
+                "@max-[52rem]:tall:sticky @max-[52rem]:tall:bottom-3",
             )}
-          </div>
-
-          <div data-tour="typing-mode" className="space-y-6">
-            <h2 className="text-xl font-bold">How to practice</h2>
-            <ChoiceGroup
-              legend="Each word is"
-              className="@md:grid-cols-2"
-              value={settings.dictationMode ? "listen" : "see"}
-              onChange={(v) => updateSettings({ dictationMode: v === "listen" })}
-              choices={[
-                { value: "see", label: "Shown on screen" },
-                { value: "listen", label: "Spoken aloud" },
-              ]}
-            />
-            <ChoiceGroup
-              legend="Words come"
-              className="@md:grid-cols-2"
-              value={config.flow}
-              onChange={(flow) => setConfig((prev) => ({ ...prev, flow }))}
-              choices={[
-                { value: "sentence", label: "In a line, like a sentence" },
-                { value: "word", label: "One at a time" },
-              ]}
-            />
-            <SwitchRow
-              label="Hide what I type"
-              description="Letters turn into dots, so your fingers do the remembering."
-              checked={settings.blindMode}
-              onChange={(blindMode) => updateSettings({ blindMode })}
-            />
-          </div>
-
-          <div>
-            <ChoiceGroup
-              legend="How many words"
-              legendClassName="text-xl font-bold"
-              className="grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]"
-              value={settings.sessionWordCount}
-              onChange={(sessionWordCount) => updateSettings({ sessionWordCount })}
-              choices={lengths.map((words) => ({
-                value: words,
-                label: String(words),
-              }))}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div data-tour="start-button" className="rounded-2xl border bg-card p-5">
+          >
             <Button
               variant={showIntro ? "key" : "action"}
               size="lg"
@@ -259,10 +275,10 @@ export function SessionSetup({
             >
               Start practice
             </Button>
-            <p className="mt-4 text-muted-foreground">
+            <p className="mt-4 text-muted-foreground @max-[52rem]:sr-only">
               {settings.sessionWordCount} words. No timer and no pressure.
             </p>
-            <p className="mt-1 text-muted-foreground">
+            <p className="mt-1 text-muted-foreground @max-[52rem]:hidden">
               Change the font or text size in{" "}
               <Link href="/settings" className="link">
                 Settings
@@ -270,8 +286,8 @@ export function SessionSetup({
               .
             </p>
           </div>
-          {aside}
         </div>
+        {aside && <div className="space-y-6">{aside}</div>}
       </div>
     </div>
   );

@@ -195,7 +195,9 @@ export function SessionComplete({
   const stats: { label: string; value: string }[] = [
     { label: "Words", value: String(results.length) },
     { label: "Right", value: `${accuracy}%` },
-    ...(shouldShowWPM ? [{ label: "Words per minute", value: String(wpm) }] : []),
+    ...(shouldShowWPM
+      ? [{ label: "Words per minute", value: String(wpm) }]
+      : []),
     ...(showTimerPressure
       ? [
           { label: "Time", value: `${totalTime}s` },
@@ -247,7 +249,7 @@ export function SessionComplete({
             </Button>
           )}
         </div>
-        <p className="mt-5 text-muted-foreground">
+        <p className="mt-5 text-muted-foreground pointer-coarse:hidden">
           Or press Enter, or press space three times.
         </p>
         {/* Fixed, so it shows wherever the page is scrolled to */}
@@ -280,53 +282,57 @@ export function SessionComplete({
         />
       )}
 
-      <section className="rounded-2xl border bg-card p-5 sm:p-8">
-        <h2 className="text-xl font-bold">
-          {inputMode === "voice" ? "Listening level" : "Level"}{" "}
-          {currentLevel.toFixed(1)}
-        </h2>
-        <p className="mb-3 text-muted-foreground">
-          On the way to level {nextLevel}
-        </p>
-        <ProgressBar
-          label={`Progress to level ${nextLevel}`}
-          value={Math.round((currentLevel % 1) * 100)}
-          max={100}
-          valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
-        />
-      </section>
+      <div className="@container px-5 pt-4 sm:px-8">
+        <div className="grid gap-x-12 gap-y-10 @2xl:grid-cols-2">
+          <section>
+            <h2 className="text-xl font-bold">
+              {inputMode === "voice" ? "Listening level" : "Level"}{" "}
+              {currentLevel.toFixed(1)}
+            </h2>
+            <p className="mb-3 text-muted-foreground">
+              On the way to level {nextLevel}
+            </p>
+            <ProgressBar
+              label={`Progress to level ${nextLevel}`}
+              value={Math.round((currentLevel % 1) * 100)}
+              max={100}
+              valueText={`${Math.round((currentLevel % 1) * 100)}% of the way`}
+            />
+          </section>
 
-      {isAnonymous && (
-        <section className="rounded-2xl border bg-card p-5 sm:p-8">
-          <h2 className="text-xl font-bold">Save your progress</h2>
-          <p className="mb-5 mt-1 text-muted-foreground">
-            A free account keeps your level and your tricky words, on any
-            device.
-          </p>
-          <SignUpButton mode="modal">
-            <Button>Create a free account</Button>
-          </SignUpButton>
-        </section>
-      )}
+          {isAnonymous && (
+            <section>
+              <h2 className="text-xl font-bold">Save your progress</h2>
+              <p className="mb-5 mt-1 text-muted-foreground">
+                A free account keeps your level and your tricky words, on any
+                device.
+              </p>
+              <SignUpButton mode="modal">
+                <Button>Create a free account</Button>
+              </SignUpButton>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
 function MasteredWordsDisplay({ masteredWords }: { masteredWords: string[] }) {
   return (
-    <section className="rounded-2xl border bg-card p-5 sm:p-8">
-      <h2 className="flex items-center gap-2.5 text-xl font-bold">
-        <Trophy className="size-6 shrink-0 text-good" aria-hidden="true" />
+    <section className="rounded-2xl border-2 border-good bg-good-soft p-5 sm:p-8">
+      <h2 className="flex items-center gap-2.5 text-2xl font-bold">
+        <Trophy className="size-7 shrink-0 text-good" aria-hidden="true" />
         Words you&apos;ve learned
       </h2>
-      <p className="mt-1 text-muted-foreground">
+      <p className="mt-1">
         Right three times in a row, so they are off your tricky list.
       </p>
-      <ul className="mt-4 flex flex-wrap gap-3 text-xl font-semibold">
+      <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-4 text-4xl font-bold">
         {masteredWords.map((word) => (
           <li
             key={word}
-            className="rounded-lg border-b-4 border-good bg-good-soft px-3 py-1 text-good"
+            className="border-b-4 border-good leading-tight text-good"
           >
             {word}
           </li>
@@ -374,7 +380,9 @@ function StruggleWordsDisplay({
               className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5"
             >
               <span className="text-xl font-bold">{r.word}</span>
-              <span className="text-muted-foreground">{reasons.join(", ")}</span>
+              <span className="text-muted-foreground">
+                {reasons.join(", ")}
+              </span>
               {onReportInaudible && (
                 <span role="status" className="ml-auto">
                   {reported.includes(r.word) ? (
@@ -398,11 +406,7 @@ function StruggleWordsDisplay({
   );
 }
 
-function StreakCelebration({
-  streakResult,
-}: {
-  streakResult: StreakResult;
-}) {
+function StreakCelebration({ streakResult }: { streakResult: StreakResult }) {
   const { status, milestone, currentStreak } = streakResult;
 
   // Only the moments worth a gentle callout: hitting a milestone, or a
@@ -431,9 +435,8 @@ function StreakCelebration({
         </>
       ) : (
         <p className="flex items-center gap-2.5 font-semibold">
-          <Snowflake className="size-5 shrink-0" aria-hidden="true" />
-          A freeze covered your missed day. Your {currentStreak}-day streak is
-          safe.
+          <Snowflake className="size-5 shrink-0" aria-hidden="true" />A freeze
+          covered your missed day. Your {currentStreak}-day streak is safe.
         </p>
       )}
     </div>

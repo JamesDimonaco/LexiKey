@@ -4,7 +4,7 @@ import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Volume2 } from "lucide-react";
+import { ChevronDown, Volume2 } from "lucide-react";
 import { PracticeWord, fitWord } from "@/app/practice/PracticeWord";
 import { Header } from "@/components/Header";
 import { replayTour } from "@/components/OnboardingTour";
@@ -119,7 +119,12 @@ export default function SettingsPage() {
         {/* One column: the preview stays above the reading choices, and leaves
             with them. Two: it stays beside everything. */}
         <div className="grid grid-cols-1 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="space-y-6 @min-[52rem]:contents">
+          <div
+            onChangeCapture={keepInPlace}
+            onClickCapture={keepInPlace}
+            // Tabbing back must not leave a choice hidden under the preview
+            className="space-y-6 @max-[52rem]:[&_:is(input,button)]:scroll-mt-52 @min-[52rem]:contents"
+          >
             <Preview />
             <Section title="Reading">
               <ChoiceGroup
@@ -133,27 +138,31 @@ export default function SettingsPage() {
                     value: "atkinson",
                     label: "Atkinson",
                     badge: "Recommended",
-                    description: "Letters that look alike are drawn differently.",
-                    labelStyle: fontSample("var(--font-atkinson)"),
+                    description:
+                      "Letters that look alike are drawn differently.",
+                    labelStyle: { fontFamily: "var(--font-atkinson)" },
                   },
                   {
                     value: "lexend",
                     label: "Lexend",
                     description: "Wide, round letters with room between them.",
-                    labelStyle: fontSample("var(--font-lexend)"),
+                    labelStyle: { fontFamily: "var(--font-lexend)" },
                   },
                   {
                     value: "arial",
                     label: "Arial",
                     description: "Plain and familiar.",
-                    labelStyle: fontSample("Arial, Helvetica, sans-serif"),
+                    labelStyle: { fontFamily: "Arial, Helvetica, sans-serif" },
                   },
                   {
                     value: "opendyslexic",
                     label: "OpenDyslexic",
                     description:
                       "Heavy at the bottom. Studies found it does not improve reading, but some people prefer it.",
-                    labelStyle: fontSample("var(--font-opendyslexic)"),
+                    labelStyle: {
+                      fontFamily: "var(--font-opendyslexic)",
+                      fontSize: "min(1em, 6cqi)", // One line on a phone
+                    },
                   },
                 ]}
               />
@@ -205,144 +214,154 @@ export default function SettingsPage() {
                 onChange={(largeCursor) => change({ largeCursor })}
               />
             </Section>
+          </div>
 
-            <Section title="Voice">
-              <p className="text-muted-foreground">
-                Used when words are spoken aloud. You choose that when you set up
-                a session.
-              </p>
-              <ChoiceGroup
-                legend="Who speaks"
-                className="@md:grid-cols-2"
-                value={settings.voice}
-                onChange={(voice) => change({ voice })}
-                choices={[
-                  { value: "alice", label: "Alice (British)" },
-                  { value: "roger", label: "Roger (American)" },
-                ]}
-              />
-              <ChoiceGroup
-                legend="Speed"
-                className="@2xs:grid-cols-2 @xl:grid-cols-4"
-                value={settings.voiceSpeed}
-                onChange={(voiceSpeed) => change({ voiceSpeed })}
-                choices={withSaved(SPEEDS, {
-                  value: settings.voiceSpeed,
-                  label: `Yours (${settings.voiceSpeed})`,
-                })}
-              />
-              <Button onClick={() => speakWord("bath")}>
-                <Volume2 aria-hidden="true" />
-                Hear the word &ldquo;bath&rdquo;
-              </Button>
-            </Section>
+          <Section title="Voice">
+            <p className="text-muted-foreground">
+              Used when words are spoken aloud. You choose that when you set up
+              a session.
+            </p>
+            <ChoiceGroup
+              legend="Who speaks"
+              className="@md:grid-cols-2"
+              value={settings.voice}
+              onChange={(voice) => change({ voice })}
+              choices={[
+                { value: "alice", label: "Alice (British)" },
+                { value: "roger", label: "Roger (American)" },
+              ]}
+            />
+            <ChoiceGroup
+              legend="Speed"
+              className="@2xs:grid-cols-2 @xl:grid-cols-4"
+              value={settings.voiceSpeed}
+              onChange={(voiceSpeed) => change({ voiceSpeed })}
+              choices={withSaved(SPEEDS, {
+                value: settings.voiceSpeed,
+                label: `Yours (${settings.voiceSpeed})`,
+              })}
+            />
+            <Button onClick={() => speakWord("bath")}>
+              <Volume2 aria-hidden="true" />
+              Hear the word &ldquo;bath&rdquo;
+            </Button>
+          </Section>
 
-            <Section title="Words">
-              <ChoiceGroup
-                legend="Capital letters"
-                description="Start some words with a capital."
-                className="@lg:grid-cols-3"
-                value={settings.capitalFrequency}
-                onChange={(capitalFrequency) => change({ capitalFrequency })}
-                choices={[...HOW_OFTEN]}
-              />
-              <ChoiceGroup
-                legend="Punctuation"
-                description="Add a period, comma or other mark to some words."
-                className="@lg:grid-cols-3"
-                value={settings.punctuationFrequency}
-                onChange={(punctuationFrequency) =>
-                  change({ punctuationFrequency })
-                }
-                choices={[...HOW_OFTEN]}
-              />
-              <SwitchRow
-                label="Show an example sentence"
-                description="See each word used in a sentence while you type it."
-                checked={settings.showHints}
-                onChange={(showHints) => change({ showHints })}
-              />
-              <ChoiceGroup
-                legend="Mix of words"
-                description="What goes into a Smart mix session."
-                className="@md:grid-cols-2"
-                value={mix}
-                onChange={(value) => {
-                  const [strugglePercent, newPercent, confidencePercent] = value
-                    .split("-")
-                    .map(Number);
-                  change({ strugglePercent, newPercent, confidencePercent });
-                }}
-                choices={withSaved(MIXES, {
-                  value: mix,
-                  label: `Yours (${settings.strugglePercent}% tricky, ${settings.newPercent}% new, ${settings.confidencePercent}% easy)`,
-                })}
-              />
-              <ChoiceGroup
-                legend="Easy words to warm up"
-                description="How many easy words come first in a session."
-                className="@2xs:grid-cols-3 @lg:grid-cols-6"
-                value={settings.startingBoosters}
-                onChange={(startingBoosters) => change({ startingBoosters })}
-                choices={[0, 1, 2, 3, 4, 5].map((n) => ({
-                  value: n,
-                  label: String(n),
-                }))}
-              />
-            </Section>
-
-            <Section title="After a session">
-              <SwitchRow
-                label="Show typing speed"
-                description="Words per minute. Only when words come in a line on screen."
-                checked={settings.showTypingSpeed}
-                onChange={(showTypingSpeed) => change({ showTypingSpeed })}
-              />
-              <SwitchRow
-                label="Show time and backspaces"
-                description="How long you took, and how many letters you went back to fix."
-                checked={settings.showTimerPressure}
-                onChange={(showTimerPressure) => change({ showTimerPressure })}
-              />
-            </Section>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                ref={resetRef}
-                onClick={() => {
-                  trackEvent("settings_reset");
-                  setBeforeReset(settings);
-                  resetSettings();
-                }}
-              >
-                Reset all settings
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  replayTour();
-                  router.push("/");
-                }}
-              >
-                Show me the quick tour
-              </Button>
-              <div role="status" className="basis-full">
-                {beforeReset && (
-                  <p className="flex flex-wrap items-center gap-3">
-                    Your settings are back to the start.
-                    <Button
-                      onClick={() => {
-                        updateSettings(beforeReset);
-                        setBeforeReset(null);
-                        // This button is about to go: keep the place
-                        resetRef.current?.focus();
-                      }}
-                    >
-                      Undo the reset
-                    </Button>
-                  </p>
-                )}
+          <Section title="Words">
+            <ChoiceGroup
+              legend="Capital letters"
+              description="Start some words with a capital."
+              className="@lg:grid-cols-3"
+              value={settings.capitalFrequency}
+              onChange={(capitalFrequency) => change({ capitalFrequency })}
+              choices={[...HOW_OFTEN]}
+            />
+            <ChoiceGroup
+              legend="Punctuation"
+              description="Add a period, comma or other mark to some words."
+              className="@lg:grid-cols-3"
+              value={settings.punctuationFrequency}
+              onChange={(punctuationFrequency) =>
+                change({ punctuationFrequency })
+              }
+              choices={[...HOW_OFTEN]}
+            />
+            <SwitchRow
+              label="Show an example sentence"
+              description="See each word used in a sentence while you type it."
+              checked={settings.showHints}
+              onChange={(showHints) => change({ showHints })}
+            />
+            <details className="group">
+              <summary className="flex min-h-11 w-fit items-center gap-2 rounded-lg font-semibold">
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-5 group-open:rotate-180"
+                />
+                Fine-tune the word mix
+              </summary>
+              <div className="mt-5 space-y-8">
+                <ChoiceGroup
+                  legend="Mix of words"
+                  description="What goes into a Smart mix session."
+                  className="@md:grid-cols-2"
+                  value={mix}
+                  onChange={(value) => {
+                    const [strugglePercent, newPercent, confidencePercent] =
+                      value.split("-").map(Number);
+                    change({ strugglePercent, newPercent, confidencePercent });
+                  }}
+                  choices={withSaved(MIXES, {
+                    value: mix,
+                    label: `Yours (${settings.strugglePercent}% tricky, ${settings.newPercent}% new, ${settings.confidencePercent}% easy)`,
+                  })}
+                />
+                <ChoiceGroup
+                  legend="Easy words to warm up"
+                  description="How many easy words come first in a session."
+                  className="@2xs:grid-cols-3 @lg:grid-cols-6"
+                  value={settings.startingBoosters}
+                  onChange={(startingBoosters) => change({ startingBoosters })}
+                  choices={[0, 1, 2, 3, 4, 5].map((n) => ({
+                    value: n,
+                    label: String(n),
+                  }))}
+                />
               </div>
+            </details>
+          </Section>
+
+          <Section title="After a session">
+            <SwitchRow
+              label="Show typing speed"
+              description="Words per minute. Only when words come in a line on screen."
+              checked={settings.showTypingSpeed}
+              onChange={(showTypingSpeed) => change({ showTypingSpeed })}
+            />
+            <SwitchRow
+              label="Show time and backspaces"
+              description="How long you took, and how many letters you went back to fix."
+              checked={settings.showTimerPressure}
+              onChange={(showTimerPressure) => change({ showTimerPressure })}
+            />
+          </Section>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <Button
+              ref={resetRef}
+              onClick={() => {
+                trackEvent("settings_reset");
+                setBeforeReset(settings);
+                resetSettings();
+              }}
+            >
+              Reset all settings
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                replayTour();
+                router.push("/");
+              }}
+            >
+              Show me the quick tour
+            </Button>
+            <div role="status" className="basis-full">
+              {beforeReset && (
+                <p className="flex flex-wrap items-center gap-3">
+                  Your settings are back to the start.
+                  <Button
+                    onClick={() => {
+                      updateSettings(beforeReset);
+                      setBeforeReset(null);
+                      // This button is about to go: keep the place
+                      resetRef.current?.focus();
+                    }}
+                  >
+                    Undo the reset
+                  </Button>
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -351,11 +370,21 @@ export default function SettingsPage() {
   );
 }
 
-/** A font's name in its own letters, small enough to stay on one line */
-const fontSample = (fontFamily: string) => ({
-  fontFamily,
-  fontSize: "min(1em, 5.8cqi)",
-});
+/** A bigger text size moves everything down the page. Scroll by the same
+ * amount, so the choice just made stays under the finger or pointer. */
+function keepInPlace(e: React.SyntheticEvent) {
+  const control = e.target as Element;
+  const before = control.getBoundingClientRect().top;
+  const correct = () => {
+    const moved = control.getBoundingClientRect().top - before;
+    if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+  };
+  // Twice: the browser's own scroll anchoring can move things a frame later
+  requestAnimationFrame(() => {
+    correct();
+    requestAnimationFrame(correct);
+  });
+}
 
 function Section({
   title,

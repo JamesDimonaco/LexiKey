@@ -3,12 +3,10 @@ type PracticeWordProps = {
   typed: string;
   /** Mark the next letter to type */
   showMarker: boolean;
-  /** The word is being spoken, not shown: draw empty slots */
+  /** Show what was typed, not the word, and don't say if it is right */
   hidden?: boolean;
   /** Hide what has been typed */
   blind?: boolean;
-  /** Don't say right or wrong (dictation, the placement test) */
-  neutral?: boolean;
 };
 
 /**
@@ -34,9 +32,8 @@ export function PracticeWord({
   showMarker,
   hidden = false,
   blind = false,
-  neutral = false,
 }: PracticeWordProps) {
-  const noVerdict = neutral || blind || hidden;
+  const noVerdict = blind || hidden;
   const extra = blind ? "" : typed.slice(text.length);
 
   return (

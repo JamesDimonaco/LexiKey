@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const PRESSES_TO_RESTART = 3;
 /** A longer gap than this between presses starts the count again */
-const PAUSE_MS = 2000;
+const PAUSE_MS = 3000;
 
 /** Things that have their own use for Space and Enter */
 const INTERACTIVE =

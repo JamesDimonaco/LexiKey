@@ -67,7 +67,9 @@ export function SingleWordView({
       onChange={onInputChange}
       onKeyDown={onKeyDown}
       label={
-        dictationMode ? "Type the word you hear" : `Type this word: ${word.text}`
+        dictationMode
+          ? "Type the word you hear"
+          : `Type this word: ${word.text}`
       }
       hint={hint}
       announcement={
@@ -96,7 +98,9 @@ export function SingleWordView({
         <>
           <div className="mb-6 flex min-h-8 flex-wrap items-center justify-between gap-2">
             <p className="text-muted-foreground">
-              {dictationMode ? "Listen, then type what you hear" : "Type this word"}
+              {dictationMode
+                ? "Listen, then type what you hear"
+                : "Type this word"}
             </p>
             {word.isStruggle && (
               <p className="flex items-center gap-1.5 rounded-md bg-review-soft px-2.5 text-review">
@@ -118,11 +122,11 @@ export function SingleWordView({
             >
               <PracticeWord
                 text={word.text}
-                typed={userInput}
-                showMarker={isFocused && !showFeedback}
+                // Nobody typed the letters "Show the word" is showing
+                typed={reveal.isRevealed ? "" : userInput}
+                showMarker={isFocused && !showFeedback && !reveal.isRevealed}
                 hidden={isHidden}
                 blind={blindMode}
-                neutral={dictationMode}
               />
             </div>
           </div>

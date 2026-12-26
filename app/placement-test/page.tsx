@@ -661,10 +661,16 @@ export default function PlacementTest() {
           }}
           onKeyDown={handleKeyDown}
           label={`Type this word: ${word}`}
-          hint="Words move on by themselves. Or press Space when you're done."
+          hint={
+            userInput.length >= word.length &&
+            userInput.toLowerCase() !== word.toLowerCase()
+              ? "Press Space when you're happy with it."
+              : "Words move on by themselves. Or press Space when you're done."
+          }
           announcement={currentWordIndex > 0 ? `${wordCount}: ${word}` : ""}
         >
-          {/* No right or wrong here: this measures, it doesn't teach */}
+          {/* What was typed goes under the word, with no right or wrong: this
+              measures, it doesn't teach */}
           {(isFocused) => (
             <div className="@container py-6 text-center font-bold">
               <div
@@ -675,13 +681,16 @@ export default function PlacementTest() {
                     Math.max(word.length, userInput.length + 1, 3),
                   ),
                 }}
-                className="min-h-[1.4em]"
+                className="min-h-[2.8em]"
               >
+                <p aria-hidden="true" className="mb-[0.25em] leading-none">
+                  {word}
+                </p>
                 <PracticeWord
                   text={word}
                   typed={userInput}
                   showMarker={isFocused && word !== ""}
-                  neutral
+                  hidden
                 />
               </div>
             </div>

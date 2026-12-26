@@ -94,7 +94,10 @@ export function WhatIsThis({ onStart }: { onStart: () => void }) {
       <ul className="mt-10 grid grid-cols-1 gap-5 @3xl:grid-cols-3">
         {POINTS.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex gap-3">
-            <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+            <Icon
+              className="mt-0.5 size-6 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <h2 className="font-bold">{title}</h2>
               <p className="text-muted-foreground">{body}</p>

@@ -61,7 +61,7 @@ export default function SpellingTutor() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
       />
-      <article className="mx-auto max-w-2xl">
+      <article className="mx-auto max-w-[34rem]">
         <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           Do you need a spelling tutor?
         </h1>

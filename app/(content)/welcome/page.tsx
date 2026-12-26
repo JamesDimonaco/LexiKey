@@ -25,7 +25,7 @@ export default function Welcome() {
         <h1 className="mb-5 max-w-3xl text-4xl font-bold leading-tight text-balance sm:text-5xl">
           Typing practice that teaches spelling, not speed
         </h1>
-        <p className="mb-8 max-w-2xl text-xl">
+        <p className="mb-8 max-w-[34rem] text-xl">
           Most typing apps drill random words and time you. LexiKey groups words
           by the spelling rule behind them, so the practice actually transfers
           to writing. Free, and you don&apos;t need an account.
@@ -76,13 +76,13 @@ export default function Welcome() {
           <h2 className="mb-5 text-3xl font-bold leading-tight">
             No timer. No leaderboard.
           </h2>
-          <p className="mb-4 max-w-2xl text-lg">
+          <p className="mb-4 max-w-[34rem] text-lg">
             Every other typing app is a race, which is fine if you are already
             fast. Put a countdown in front of the person who is slowest in the
             room and you rebuild the thing that made them hate spelling in the
             first place.
           </p>
-          <p className="max-w-2xl text-lg">
+          <p className="max-w-[34rem] text-lg">
             Nothing here is timed and nothing is ranked. You can change the
             font, the size and the letter spacing, turn the voice on, and work
             at whatever pace suits you.
@@ -94,7 +94,7 @@ export default function Welcome() {
         <h2 className="mb-5 text-3xl font-bold leading-tight">
           Built for dyslexic learners
         </h2>
-        <p className="mb-4 max-w-2xl text-lg">
+        <p className="mb-4 max-w-[34rem] text-lg">
           The word groups follow the{" "}
           <Link
             href="/how-it-works"
@@ -107,7 +107,7 @@ export default function Welcome() {
           paper: your fingers learn the pattern while your eyes and ears work on
           the same word.
         </p>
-        <p className="max-w-2xl text-lg">
+        <p className="max-w-[34rem] text-lg">
           I built it because I am dyslexic and nothing else worked on me.
           Writing a word out ten times never stuck. Typing the same words for
           years, by accident, did.
@@ -119,7 +119,7 @@ export default function Welcome() {
           <h2 className="mb-4 text-3xl font-bold leading-tight">
             Teaching a class?
           </h2>
-          <p className="mb-6 max-w-2xl text-lg">
+          <p className="mb-6 max-w-[34rem] text-lg">
             The free tier is the whole tool — try it on one student before you
             trust it with thirty. Classroom management and progress reports are
             what I am building next. See{" "}
