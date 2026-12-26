@@ -7,7 +7,6 @@ import { getPattern, PHONICS_PATTERNS } from "@/lib/phonicsPatterns";
 import { PracticeWord, fitWord, lettersDrawn } from "@/app/practice/PracticeWord";
 import { TypingSheet } from "@/app/practice/TypingSheet";
 import { Header } from "@/components/Header";
-import { Loading } from "@/components/Loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Word, PhonicsGroup, PlacementTestResult } from "@/lib/types";
@@ -712,7 +711,8 @@ export default function PlacementTest() {
           )}
         </TypingSheet>
         ) : (
-          <Loading />
+          // The sheet's size, so nothing jumps when the first word is picked
+          <div className="min-h-[24.4rem] rounded-2xl border-2 bg-card" />
         )}
       </main>
     </>

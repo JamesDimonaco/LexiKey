@@ -540,7 +540,8 @@ export function usePracticeSession({
       // the text
       const newValue = e.target.value.trim();
       if (e.target.value.endsWith(" ") && newValue === userInput) {
-        pressSpace(false);
+        // As a repeat: phones have no key to press on the results screen
+        pressSpace(true);
         return;
       }
 

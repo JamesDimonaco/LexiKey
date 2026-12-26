@@ -288,7 +288,7 @@ export function SessionComplete({
           )}
         </div>
         <p className="mt-5 text-muted-foreground pointer-coarse:hidden">
-          Or press Enter, or press Space three times.
+          Or press Enter, or press space three times.
         </p>
         {/* Fixed, so it shows wherever the page is scrolled to */}
         <p

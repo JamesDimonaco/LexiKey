@@ -18,8 +18,13 @@ export function useLeaveWarning(isActive: boolean) {
     const onClick = (e: MouseEvent) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // Opens elsewhere
       const link = (e.target as Element).closest("a");
-      if (!link?.href || link.pathname === window.location.pathname) return;
-      if (window.confirm(QUESTION)) return;
+      if (!link?.href || link.target === "_blank") return;
+      if (link.pathname === window.location.pathname) return;
+      if (window.confirm(QUESTION)) {
+        // Or a link that loads a whole page would ask again
+        window.removeEventListener("beforeunload", onBeforeUnload);
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
     };

@@ -352,7 +352,10 @@ function ActiveSession({
         results={results}
         struggleWordsAtStart={sessionStruggleWords}
         currentLevel={sessionLevel}
-        onRestart={restartSession}
+        onRestart={() => {
+          setLeave(null); // Finishing the last word can leave it open
+          restartSession();
+        }}
         endedWithSpace={endedWithSpace}
         onChangeFocus={onChangeFocus}
         showTimerPressure={settings.showTimerPressure}
@@ -376,7 +379,10 @@ function ActiveSession({
       setLeave(null); // Typing again answers "Stop here?"
       handleInputChange(e);
     },
-    onKeyDown: handleKeyDown,
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === " " || e.key === "Enter") setLeave(null);
+      handleKeyDown(e);
+    },
     dictationMode,
     reveal,
     onRepeat: handleRepeat,
