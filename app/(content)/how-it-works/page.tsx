@@ -137,7 +137,7 @@ export default function HowItWorks() {
               Learning Without Pressure
             </h2>
             <p className="mb-4">
-              There are no timers counting down. No leaderboards. No penalty for
+              Practice has no timers counting down. No leaderboards. No penalty for
               taking your time. Research shows that stress and anxiety impair
               learning, especially for struggling readers.
             </p>

@@ -4,9 +4,11 @@
 > word frequency. Built for dyslexic learners and anyone who keeps misspelling
 > the same words. Not a words-per-minute trainer.
 
-LexiKey is a web app at https://lexikey.org. It is free, needs no account to
-start, and has no timer, leaderboard or reward loop, deliberately, because
-those work against the learners it is for. There is nothing to buy.
+LexiKey is a web app at https://lexikey.org. It is free and needs no account to
+start. Practice has no timer, leaderboard or reward loop, deliberately, because
+those work against the learners it is for. People with a free account can also
+opt in to challenges: an endless run, or a chase at their own pace. There is
+nothing to buy.
 
 ## How it works
 

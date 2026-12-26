@@ -6,7 +6,7 @@ const FAQS: Faq[] = [
   {
     question: "Is LexiKey suitable for teenagers, or only young children?",
     answer:
-      "The screen shows a word, a sentence and nothing else: no cartoons, no mascot, no points. The word list runs from three-letter words up to words like 'receive' and 'wonderful', and the placement test skips what a student already knows.",
+      "The practice screen shows a word, a sentence and nothing else: no cartoons, no mascot, no points. The word list runs from three-letter words up to words like 'receive' and 'wonderful', and the placement test skips what a student already knows.",
   },
   {
     question: "Does LexiKey teach touch typing?",
@@ -50,8 +50,8 @@ export default function TypingPracticeForDyslexicStudents() {
         <p className="mb-10 text-xl">
           LexiKey is free typing practice where the typing teaches the
           spelling. Words are grouped by the phonics rule behind them, spoken
-          aloud, and brought back when a student hesitates. There is no timer
-          and no leaderboard.
+          aloud, and brought back when a student hesitates. Practice has no
+          timer, and there is no leaderboard.
         </p>
 
         <section className="mb-10">
@@ -132,7 +132,7 @@ export default function TypingPracticeForDyslexicStudents() {
                 Nothing childish on the screen.
               </strong>{" "}
               A word, a sentence that uses it, and the letters filling in as
-              they are typed. No points, no streaks, no mascot.
+              they are typed. Practice has no points and no mascot.
             </li>
           </ul>
         </section>
@@ -144,7 +144,7 @@ export default function TypingPracticeForDyslexicStudents() {
           <p>
             Font, text size and letter spacing can all be changed. There is a
             high contrast option and dark mode. The voice speed is adjustable.
-            Nothing flashes and nothing is timed, so a student can work at
+            Nothing flashes and practice is not timed, so a student can work at
             whatever pace suits them, including on a bad day.
           </p>
         </section>

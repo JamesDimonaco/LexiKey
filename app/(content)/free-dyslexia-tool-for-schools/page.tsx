@@ -17,7 +17,7 @@ const FAQS: Faq[] = [
   {
     question: "What age range is it for?",
     answer:
-      "The words run from three-letter short-vowel words to multisyllable words like 'wonderful' and 'receive', so it covers upper primary through secondary. The screen is plain, with no cartoons.",
+      "The words run from three-letter short-vowel words to multisyllable words like 'wonderful' and 'receive', so it covers upper primary through secondary. The practice screen is plain, with no cartoons.",
   },
   {
     question: "Do students need accounts?",
@@ -111,8 +111,8 @@ export default function FreeDyslexiaToolForSchools() {
               <strong>
                 Ten minutes, often.
               </strong>{" "}
-              Short daily sessions beat a weekly hour for spelling. Nothing is
-              timed, so a slow typist is not punished for being slow.
+              Short daily sessions beat a weekly hour for spelling. Practice is
+              not timed, so a slow typist is not punished for being slow.
             </li>
             <li>
               <strong>
@@ -139,7 +139,14 @@ export default function FreeDyslexiaToolForSchools() {
             <li>
               Dictation mode: hear the word and type it without seeing it
             </li>
-            <li>No timer, no leaderboard, no points, nothing that flashes</li>
+            <li>
+              Practice has no timer, no leaderboard, no points, nothing that
+              flashes
+            </li>
+            <li>
+              Optional challenges, for students with an account who want them:
+              an endless run, or a chase at their own pace
+            </li>
           </ul>
         </section>
 

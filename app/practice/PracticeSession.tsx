@@ -12,7 +12,7 @@ import {
 import { SessionConfig, StreakResult, WordResult } from "@/lib/types";
 import { getPattern } from "@/lib/phonicsPatterns";
 import { formatLevel } from "@/lib/formatLevel";
-import { trackEvent } from "@/hooks/usePostHog";
+import { trackEvent, trackStreak } from "@/hooks/usePostHog";
 import {
   WORDS_WORTH_ASKING_ABOUT,
   useLeaveWarning,
@@ -32,8 +32,11 @@ import { SentenceModeView } from "./SentenceModeView";
 import { SingleWordView } from "./SingleWordView";
 import { SessionComplete } from "./SessionComplete";
 import { SessionSetup } from "./SessionSetup";
+import { Challenges } from "./challenges/Challenges";
+import { CHALLENGES_PARAM } from "./challenges/challengesParam";
+import { ChallengesBanner } from "./challenges/ChallengesBanner";
 
-type UserProgressData = ReturnType<typeof useUserProgress>;
+export type UserProgressData = ReturnType<typeof useUserProgress>;
 
 /** Human label for the session's focus, shown in the session header */
 function focusLabel(config: SessionConfig): string {
@@ -64,15 +67,22 @@ export function PracticeSession({
   const [config, setConfig] = useState<SessionConfig | null>(null);
   // Bumped per started session so ActiveSession remounts with fresh state
   const [sessionKey, setSessionKey] = useState(0);
+  const [isInChallenges, setIsInChallenges] = useState(() =>
+    new URLSearchParams(window.location.search).has(CHALLENGES_PARAM),
+  );
+  const [hasLeftSetup, setHasLeftSetup] = useState(false);
 
   const startSession = useCallback((newConfig: SessionConfig) => {
     setConfig(newConfig);
+    setHasLeftSetup(true);
     setSessionKey((key) => key + 1);
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const backToSetup = useCallback(() => {
     setConfig(null);
+    setIsInChallenges(false);
+    window.history.replaceState(null, "", "/"); // Or a reload goes back to them
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
@@ -80,16 +90,33 @@ export function PracticeSession({
     return <Loading />;
   }
 
+  if (isInChallenges) {
+    return <Challenges userProgress={userProgress} onLeave={backToSetup} />;
+  }
+
   if (!config) {
-    const hasPractisedThisVisit = sessionKey > 0;
-    const showIntro = isFirstVisit && !hasPractisedThisVisit;
+    const showIntro = isFirstVisit && !hasLeftSetup;
     return (
       <>
         <SessionSetup
           struggleWordCount={userProgress.effectiveStruggleWords.length}
           onStart={startSession}
           showIntro={showIntro}
-          focusHeading={hasPractisedThisVisit}
+          focusHeading={hasLeftSetup}
+          banner={
+            !showIntro && (
+              <ChallengesBanner
+                onOpen={() => {
+                  trackEvent("challenges_opened", {
+                    isAnonymous: userProgress.isAnonymous,
+                  });
+                  setIsInChallenges(true);
+                  setHasLeftSetup(true);
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                }}
+              />
+            )
+          }
           aside={aside}
         />
         {/* One thing at a time: the tour waits until the introduction is gone */}
@@ -229,26 +256,7 @@ function ActiveSession({
             })),
           });
           setStreakResult(result);
-
-          if (result.status === "started" || result.status === "incremented") {
-            trackEvent("streak_incremented", {
-              currentStreak: result.currentStreak,
-              longestStreak: result.longestStreak,
-              freezesAvailable: result.freezesAvailable,
-              milestone: result.milestone,
-            });
-          } else if (result.status === "freeze_used") {
-            trackEvent("streak_freeze_used", {
-              currentStreak: result.currentStreak,
-              longestStreak: result.longestStreak,
-              freezesAvailable: result.freezesAvailable,
-              milestone: result.milestone,
-            });
-          } else if (result.status === "reset") {
-            trackEvent("streak_reset", {
-              previousLongest: result.longestStreak,
-            });
-          }
+          trackStreak(result);
         } catch (error) {
           // The results screen still shows; nothing from this session saved.
           console.error("[Session] Failed to save session:", error);

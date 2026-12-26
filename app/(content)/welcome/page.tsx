@@ -83,7 +83,7 @@ export default function Welcome() {
             first place.
           </p>
           <p className="max-w-[34rem] text-lg">
-            Nothing here is timed and nothing is ranked. You can change the
+            Practice is never timed and nobody is ranked. You can change the
             font, the size and the letter spacing, turn the voice on, and work
             at whatever pace suits you.
           </p>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { posthog } from "@/components/PostHogProvider";
 import { useUser } from "@clerk/nextjs";
+import type { StreakResult } from "@/lib/types";
 
 export function usePostHogPageView() {
   const pathname = usePathname();
@@ -58,6 +59,29 @@ export function trackEvent(eventName: string, properties?: Record<string, unknow
   }
 
   posthog.capture(eventName, properties);
+}
+
+/** What a finished session or challenge did to the streak */
+export function trackStreak(result: StreakResult) {
+  const { status, currentStreak, longestStreak, freezesAvailable, milestone } =
+    result;
+  if (status === "started" || status === "incremented") {
+    trackEvent("streak_incremented", {
+      currentStreak,
+      longestStreak,
+      freezesAvailable,
+      milestone,
+    });
+  } else if (status === "freeze_used") {
+    trackEvent("streak_freeze_used", {
+      currentStreak,
+      longestStreak,
+      freezesAvailable,
+      milestone,
+    });
+  } else if (status === "reset") {
+    trackEvent("streak_reset", { previousLongest: longestStreak });
+  }
 }
 
 /**

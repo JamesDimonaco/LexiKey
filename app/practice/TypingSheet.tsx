@@ -8,7 +8,7 @@ type TypingSheetProps = {
   inputRef: React.RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   /** Names the typing box. Say the word unless it is meant to be hidden. */
   label: string;
   /** One line under the word: what to do next */
@@ -122,7 +122,7 @@ export function TypingSheet({
         onChange={onChange}
         onKeyDown={(e) => {
           // Locked, not disabled: a disabled input drops keyboard focus
-          if (!locked) onKeyDown(e);
+          if (!locked) onKeyDown?.(e);
         }}
         readOnly={locked}
         // Nobody can see where a click puts the caret, so typing carries on at the end

@@ -36,6 +36,7 @@ export function useRestartKeys(
 
   useEffect(() => {
     const reset = () => {
+      clearTimeout(timer.current);
       presses.current = 0;
       setPressesLeft(null);
     };
@@ -52,7 +53,11 @@ export function useRestartKeys(
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.key !== "Enter" && e.key !== " ") {
+        // Still typing words: those spaces are not a restart
+        if (e.key.length === 1) reset();
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest(INTERACTIVE)) return;
       // A dialog can be open without holding focus

@@ -9,6 +9,7 @@
  */
 
 import type * as authHelpers from "../authHelpers.js";
+import type * as challenges from "../challenges.js";
 import type * as inaudibleWords from "../inaudibleWords.js";
 import type * as practiceSessions from "../practiceSessions.js";
 import type * as streaks from "../streaks.js";
@@ -24,6 +25,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   authHelpers: typeof authHelpers;
+  challenges: typeof challenges;
   inaudibleWords: typeof inaudibleWords;
   practiceSessions: typeof practiceSessions;
   streaks: typeof streaks;

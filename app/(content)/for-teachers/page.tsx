@@ -35,7 +35,7 @@ export default function ForTeachers() {
               <li>Adjustable font sizes and letter spacing</li>
               <li>High contrast and dark mode options</li>
               <li>Text-to-speech for auditory reinforcement</li>
-              <li>No timer pressure - students work at their own pace</li>
+              <li>No timer in practice - students work at their own pace</li>
             </ul>
           </section>
 

@@ -7,7 +7,7 @@ repeat it. An opinion is not a fail: write it under "Ideas", with no mark.
 **Score:** passes out of 40. "Not checked" counts as a fail.
 
 **Screens:** first visit, setup, one word at a time, words in a line, listening (both
-ways), results, placement test and its result, settings, tour, error, not found, and
+ways), results, challenges (setup, both kinds of run, result, signed-out invite), placement test and its result, settings, tour, error, not found, and
 the pages in `app/(content)`. Signed in too: account merge, placement prompt, streaks.
 
 **Test at:** 1280 and 375 pixels wide, dark and light. Then the worst case: 375 wide,
