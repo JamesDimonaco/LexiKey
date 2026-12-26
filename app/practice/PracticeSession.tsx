@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useAccessibility } from "@/contexts/AccessibilityContext";
+import { useAccessibility } from "@/hooks/useAccessibility";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import {
   usePracticeSession,
@@ -18,6 +18,11 @@ import {
   DEFAULT_LISTEN_THRESHOLD_PARAMS,
 } from "@/lib/thresholdCalculator";
 
+import { Loading } from "@/components/Loading";
+import { OnboardingTour } from "@/components/OnboardingTour";
+import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { RefreshCw } from "lucide-react";
 import { SentenceModeView } from "./SentenceModeView";
 import { SingleWordView } from "./SingleWordView";
 import { SessionComplete } from "./SessionComplete";
@@ -42,7 +47,14 @@ function focusLabel(config: SessionConfig): string {
  * Session config is local state only; nothing here touches Convex until a
  * finished session's summary is saved.
  */
-export function PracticeSession() {
+export function PracticeSession({
+  isFirstVisit,
+  aside,
+}: {
+  isFirstVisit: boolean;
+  /** Shown beside the setup screen, and out of the way while typing */
+  aside: React.ReactNode;
+}) {
   const userProgress = useUserProgress();
   const [config, setConfig] = useState<SessionConfig | null>(null);
   // Bumped per started session so ActiveSession remounts with fresh state
@@ -60,15 +72,29 @@ export function PracticeSession() {
   }, []);
 
   if (userProgress.isLoading) {
-    return <LoadingState />;
+    return <Loading />;
   }
 
   if (!config) {
+    const hasPractisedThisVisit = sessionKey > 0;
+    const showIntro = isFirstVisit && !hasPractisedThisVisit;
     return (
-      <SessionSetup
-        struggleWordCount={userProgress.effectiveStruggleWords.length}
-        onStart={startSession}
-      />
+      <>
+        <SessionSetup
+          struggleWordCount={userProgress.effectiveStruggleWords.length}
+          onStart={startSession}
+          showIntro={showIntro}
+          focusHeading={hasPractisedThisVisit}
+          aside={aside}
+        />
+        {/* One thing at a time: the tour waits until the introduction is gone */}
+        {!showIntro && (
+          <OnboardingTour
+            userId={userProgress.currentUser?._id}
+            hasCompletedTourInDb={userProgress.currentUser?.stats.hasCompletedTour}
+          />
+        )}
+      </>
     );
   }
 
@@ -80,19 +106,6 @@ export function PracticeSession() {
       onStart={startSession}
       onChangeFocus={backToSetup}
     />
-  );
-}
-
-function LoadingState() {
-  return (
-    <div className="flex flex-col items-center justify-center py-16">
-      <div className="text-center">
-        <div className="text-6xl mb-4">⏳</div>
-        <p className="text-xl text-gray-600 dark:text-gray-400">
-          Loading your personalized session...
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -269,6 +282,7 @@ function ActiveSession({
     userInput,
     results,
     isComplete,
+    endedWithSpace,
     isLoading: isSessionLoading,
     isEmpty: isSessionEmpty,
     sentenceMode,
@@ -296,7 +310,7 @@ function ActiveSession({
 
   // Loading state
   if (isUserLoading || isSessionLoading) {
-    return <LoadingState />;
+    return <Loading />;
   }
 
   // A session with no words used to be indistinguishable from a loading one,
@@ -307,6 +321,7 @@ function ActiveSession({
       <SessionSetup
         struggleWordCount={effectiveStruggleWords.length}
         onStart={onStart}
+        focusHeading
         lastSessionWasEmpty
       />
     );
@@ -320,6 +335,7 @@ function ActiveSession({
         struggleWordsAtStart={sessionStruggleWords}
         currentLevel={sessionLevel}
         onRestart={restartSession}
+        endedWithSpace={endedWithSpace}
         onChangeFocus={onChangeFocus}
         showTimerPressure={settings.showTimerPressure}
         isAnonymous={isAnonymous}
@@ -332,104 +348,61 @@ function ActiveSession({
     );
   }
 
-  // Active session
+  const viewProps = {
+    words: sessionWords,
+    currentWordIndex,
+    userInput,
+    letterStates,
+    results,
+    inputRef,
+    onInputChange: handleInputChange,
+    onKeyDown: handleKeyDown,
+    dictationMode: settings.dictationMode,
+    reveal,
+    onRepeat: handleRepeat,
+    blindMode: settings.blindMode,
+    showHints: settings.showHints,
+  };
+  const wordCount = `Word ${currentWordIndex + 1} of ${sessionWords.length}`;
+
   return (
-    <div className="max-w-4xl w-full mx-auto animate-in fade-in duration-200 motion-reduce:animate-none">
-      {/* Header: level + focus on the left, progress + actions on the right */}
-      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div
-          className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2"
-          data-tour="level-display"
-        >
-          <span className="font-semibold">
-            {inputMode === "listen" ? "Listening level" : "Level"}{" "}
+    // Tall enough to keep the footer out of sight while typing
+    <div className="mx-auto min-h-[calc(100dvh-10rem)] w-full max-w-4xl">
+      <h1 className="sr-only">Practice session</h1>
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <p>
+          <span className="font-semibold">{wordCount}</span>
+          <span className="ml-4 text-muted-foreground">
+            {focusLabel(config)},{" "}
+            {inputMode === "listen" ? "listening level" : "level"}{" "}
             {sessionLevel.toFixed(1)}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>{focusLabel(config)}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div
-            className="text-sm text-gray-600 dark:text-gray-400"
-            aria-label={`Word ${currentWordIndex + 1} of ${sessionWords.length}`}
-          >
-            {currentWordIndex + 1} / {sessionWords.length}
-          </div>
-          <button
-            onClick={refreshSession}
-            className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
-            title="Get new words"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 21h5v-5" />
-            </svg>
-            <span className="sr-only">Get new words</span>
-          </button>
-          <button
-            onClick={onChangeFocus}
-            className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 underline underline-offset-2 transition-colors"
-          >
+        </p>
+        <div className="-mx-3 flex flex-wrap">
+          <Button variant="ghost" className="px-3" onClick={refreshSession}>
+            <RefreshCw aria-hidden="true" />
+            New words
+          </Button>
+          <Button variant="ghost" className="px-3" onClick={onChangeFocus}>
             Change practice
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
-        <div
-          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-          style={{
-            width: `${((currentWordIndex + (userInput.length > 0 ? 0.5 : 0)) / sessionWords.length) * 100}%`,
-          }}
+      <div className="mb-6">
+        <ProgressBar
+          label="Session progress"
+          value={currentWordIndex}
+          max={sessionWords.length}
+          valueText={wordCount}
         />
       </div>
 
-      {/* Mode-specific view */}
       {sentenceMode ? (
-        <SentenceModeView
-          words={sessionWords}
-          currentWordIndex={currentWordIndex}
-          userInput={userInput}
-          letterStates={letterStates}
-          results={results}
-          inputRef={inputRef}
-          onInputChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          dictationMode={settings.dictationMode}
-          reveal={reveal}
-          onRepeat={handleRepeat}
-          blindMode={settings.blindMode}
-          showHints={settings.showHints}
-        />
+        <SentenceModeView {...viewProps} />
       ) : (
-        <SingleWordView
-          currentWord={currentWord}
-          userInput={userInput}
-          letterStates={letterStates}
-          showFeedback={showFeedback}
-          inputRef={inputRef}
-          onInputChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          blindMode={settings.blindMode}
-          showHints={settings.showHints}
-          dictationMode={settings.dictationMode}
-          reveal={reveal}
-          onRepeat={handleRepeat}
-        />
+        <SingleWordView {...viewProps} showFeedback={showFeedback} />
       )}
     </div>
   );

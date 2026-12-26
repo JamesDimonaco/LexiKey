@@ -1,0 +1,26 @@
+import { Word, WordResult } from "@/lib/types";
+
+/**
+ * What a screen reader says when the next word comes up. The word number keeps
+ * each message different: a live region stays silent if its text is unchanged,
+ * and in dictation the word itself can't be said.
+ */
+export function announceWord({
+  words,
+  currentWordIndex,
+  results,
+  dictationMode,
+}: {
+  words: Word[];
+  currentWordIndex: number;
+  results: WordResult[];
+  dictationMode: boolean;
+}): string {
+  const last = results[currentWordIndex - 1];
+  if (!last) return "";
+  const verdict = last.correct ? "Correct." : "Not quite.";
+  const next = `Word ${currentWordIndex + 1} of ${words.length}`;
+  return dictationMode
+    ? `${verdict} ${next}.`
+    : `${verdict} ${next}: ${words[currentWordIndex].text}`;
+}

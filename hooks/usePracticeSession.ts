@@ -19,7 +19,7 @@ import {
   DEFAULT_THRESHOLD_PARAMS,
   getHesitationThreshold,
 } from "@/lib/thresholdCalculator";
-import { useAccessibility } from "@/contexts/AccessibilityContext";
+import { useAccessibility } from "@/hooks/useAccessibility";
 import { useTTS } from "./useTTS";
 import { useReveal } from "./useReveal";
 import { LetterState } from "@/app/practice/types";
@@ -73,7 +73,7 @@ export function usePracticeSession({
   // Use personalized threshold or default
   const effectiveThreshold = thresholdParams ?? DEFAULT_THRESHOLD_PARAMS;
   const { settings } = useAccessibility();
-  const { speakWord } = useTTS(settings.voiceSpeed, settings.ttsEnabled, settings.voice);
+  const { speakWord } = useTTS(settings.voiceSpeed, settings.voice);
 
   // Display flow is fixed per session (chosen at setup)
   const sentenceMode = config.flow === "sentence";
@@ -155,6 +155,8 @@ export function usePracticeSession({
   const [userInput, setUserInput] = useState("");
   const [results, setResults] = useState<WordResult[]>([]);
   const [isComplete, setIsComplete] = useState(false);
+  // Space pressed after the last word had already finished by itself
+  const [endedWithSpace, setEndedWithSpace] = useState(false);
 
   // Tracking state
   const [startTime, setStartTime] = useState<number | null>(null);
@@ -187,7 +189,7 @@ export function usePracticeSession({
 
   // Speak word when it changes (only in dictation/Listen mode)
   useEffect(() => {
-    if (!currentWord || !settings.dictationMode || !settings.ttsEnabled) return;
+    if (!currentWord || !settings.dictationMode) return;
     if (lastSpokenWordIdRef.current === currentWord.id) return;
 
     const timer = setTimeout(() => {
@@ -196,7 +198,7 @@ export function usePracticeSession({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [currentWord?.id, settings.dictationMode, settings.ttsEnabled, speakWord]);
+  }, [currentWord?.id, settings.dictationMode, speakWord]);
 
   // Track session start — once per mount. Only startSession bumps the
   // session key; restart/refresh rebuild in place and fire their own events.
@@ -557,6 +559,12 @@ export function usePracticeSession({
         userInput.length > 0
       ) {
         e.preventDefault();
+        const isFinished =
+          submittedIndexRef.current === currentWordIndex ||
+          userInput.toLowerCase() === currentWord?.text.toLowerCase();
+        if (e.key === " " && !e.repeat && isFinished) {
+          setEndedWithSpace(currentWordIndex === sessionWords.length - 1);
+        }
         handleSubmitWord();
       }
 
@@ -565,7 +573,15 @@ export function usePracticeSession({
         submitSentenceWord();
       }
     },
-    [sentenceMode, userInput, handleSubmitWord, submitSentenceWord],
+    [
+      sentenceMode,
+      userInput,
+      currentWord,
+      currentWordIndex,
+      sessionWords.length,
+      handleSubmitWord,
+      submitSentenceWord,
+    ],
   );
 
   // Auto-advance correctly typed words. In single-word mode every correct
@@ -604,6 +620,7 @@ export function usePracticeSession({
     setUserInput("");
     setResults([]);
     setIsComplete(false);
+    setEndedWithSpace(false);
     setStartTime(null); // Timer starts on first keystroke
     setBackspaceCount(0);
     setShowFeedback(null);
@@ -678,6 +695,7 @@ export function usePracticeSession({
     userInput,
     results,
     isComplete,
+    endedWithSpace,
     isLoading,
     isEmpty,
     sentenceMode,
