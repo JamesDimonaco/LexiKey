@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { FaqSection, type Faq } from "@/components/FaqSection";
 
 const FAQS: Faq[] = [
@@ -41,13 +42,13 @@ const FAQS: Faq[] = [
  */
 export default function OrtonGillinghamSpellingPractice() {
   return (
-    <main className="bg-gray-100 dark:bg-black min-h-screen p-8">
-      <article className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-black dark:text-white mb-6 text-balance">
+    <main id="main" tabIndex={-1} className="px-4 py-10 outline-none sm:px-6 sm:py-16">
+      <article className="mx-auto max-w-2xl">
+        <h1 className="mb-6 text-4xl font-bold leading-tight text-balance">
           Orton-Gillingham spelling practice online, free
         </h1>
 
-        <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
+        <p className="mb-10 text-xl">
           Orton-Gillingham is a way of teaching, not a worksheet. A trained
           tutor introduces one phonics rule at a time, in order, through sight,
           sound and movement. LexiKey is the practice part of that: words
@@ -56,14 +57,14 @@ export default function OrtonGillinghamSpellingPractice() {
         </p>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What Orton-Gillingham looks like in the word list
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             1,114 words are grouped into 108 phonics patterns. On the practice
             screen they are gathered under headings a tutor will recognize:
           </p>
-          <ul className="space-y-2 text-gray-700 dark:text-gray-300 mb-4">
+          <ul className="mb-4 list-disc space-y-2 pl-6 marker:text-input">
             <li>Short vowels: cat, bed, sip</li>
             <li>Magic E: rate, bite, hope</li>
             <li>Digraphs: ship, chat, patch</li>
@@ -77,7 +78,7 @@ export default function OrtonGillinghamSpellingPractice() {
             <li>Compound words: sunset, backpack</li>
             <li>Longer words: wonderful, remember</li>
           </ul>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             A session stays inside one pattern. The point is the same as in a
             lesson: learn the rule through a run of words that share it, rather
             than memorizing each word on its own.
@@ -85,12 +86,12 @@ export default function OrtonGillinghamSpellingPractice() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             The three principles, and how far software gets
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Multisensory.
               </strong>{" "}
               The student sees the word, hears it in a recorded voice (British
@@ -100,13 +101,13 @@ export default function OrtonGillinghamSpellingPractice() {
               LexiKey does not pretend to.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Systematic and sequential.
               </strong>{" "}
               A{" "}
               <Link
                 href="/placement-test"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="link"
               >
                 placement test
               </Link>{" "}
@@ -115,7 +116,7 @@ export default function OrtonGillinghamSpellingPractice() {
               upwards.
             </li>
             <li>
-              <strong className="text-black dark:text-white">
+              <strong>
                 Practised to mastery.
               </strong>{" "}
               A word typed correctly after a long pause is not mastered. It
@@ -127,10 +128,10 @@ export default function OrtonGillinghamSpellingPractice() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             What it does not do
           </h2>
-          <ul className="space-y-3 text-gray-700 dark:text-gray-300">
+          <ul className="list-disc space-y-3 pl-6 marker:text-input">
             <li>
               It does not teach the rule. The screen names the pattern and
               shows the words; it does not explain why &quot;hope&quot; has an
@@ -149,22 +150,22 @@ export default function OrtonGillinghamSpellingPractice() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-black dark:text-white mb-4">
+          <h2 className="mb-4 text-2xl font-bold">
             If you are a tutor
           </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="mb-4">
             Pick the pattern that matches this week&apos;s lesson and set ten
             minutes a day as homework. The student does not need an account to
             start; a free one saves which words keep coming back, which is the
             list worth looking at before the next session.
           </p>
-          <p className="text-gray-700 dark:text-gray-300">
+          <p>
             There is no tutor dashboard yet. Progress lives in the
             student&apos;s own account. If you would use a view across your
             students, the{" "}
             <Link
               href="/for-teachers"
-              className="text-blue-600 dark:text-blue-400 hover:underline"
+              className="link"
             >
               teacher page
             </Link>{" "}
@@ -174,16 +175,16 @@ export default function OrtonGillinghamSpellingPractice() {
 
         <FaqSection faqs={FAQS} />
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link
             href="/"
-            className="py-4 px-8 bg-blue-600 text-white text-center text-xl font-bold rounded-lg hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-black"
+            className={buttonVariants({ variant: "action", size: "lg" })}
           >
             Pick a pattern and start
           </Link>
           <Link
             href="/how-it-works"
-            className="py-4 px-8 bg-gray-200 dark:bg-gray-800 text-black dark:text-white text-center text-xl font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            className={buttonVariants({ variant: "key", size: "lg" })}
           >
             How it works
           </Link>
