@@ -1,6 +1,7 @@
 "use client";
 
 import { DictationControls } from "./DictationControls";
+import { NEEDS_CAPITAL, needsCapital } from "@/lib/spelling";
 import { cn } from "@/lib/utils";
 import {
   PracticeWord,
@@ -41,6 +42,8 @@ export function SentenceModeView({
     ...words.map((word) => word.text.length + 1),
     lettersDrawn(currentWord.text, isChecking ? "" : userInput),
   );
+  const isMissingCapital =
+    !dictationMode && needsCapital(userInput, currentWord.text);
   const isLastWord = currentWordIndex === words.length - 1;
   const hasTrickyWords = words.some((word) => word.isStruggle);
 
@@ -61,15 +64,17 @@ export function SentenceModeView({
           ? "Not quite. This word will come back. Press Space to go on."
           : reveal.isRevealed
             ? "Hide the word to keep typing."
-            : hasNoSound
-              ? NO_SOUND
-              : coverWord && !isCovered
-                ? "Look at the marked word. It hides when you start typing."
-                : isLastWord
-                  ? "The last word. It finishes by itself when it is right, or when you press Space."
-                  : dictationMode
-                    ? "Type the word you hear, then press Space."
-                    : "Type the marked word, then press Space."
+            : isMissingCapital
+              ? NEEDS_CAPITAL
+              : hasNoSound
+                ? NO_SOUND
+                : coverWord && !isCovered
+                  ? "Look at the marked word. It hides when you start typing."
+                  : isLastWord
+                    ? "The last word. It finishes by itself when it is right, or when you press Space."
+                    : dictationMode
+                      ? "Type the word you hear, then press Space."
+                      : "Type the marked word, then press Space."
       }
       announcement={announceWord({
         words,
@@ -81,12 +86,14 @@ export function SentenceModeView({
       note={
         isChecking
           ? checkingNote(currentWord.text, userInput)
-          : listeningNote({
-              text: currentWord.text,
-              userInput,
-              reveal,
-              hasNoSound,
-            })
+          : isMissingCapital && !reveal.isRevealed
+            ? NEEDS_CAPITAL
+            : listeningNote({
+                text: currentWord.text,
+                userInput,
+                reveal,
+                hasNoSound,
+              })
       }
       locked={reveal.isRevealed}
       controls={
@@ -123,7 +130,10 @@ export function SentenceModeView({
 
           <div className="@container">
             <p
-              className="relative flex flex-wrap gap-x-1.5 gap-y-2 leading-tight"
+              className={cn(
+                "relative flex flex-wrap gap-x-1.5 gap-y-2 leading-tight",
+                coverWord && "pb-10", // Room for "You typed" under the last line
+              )}
               style={{ fontSize: fitWord("2rem", longestWord + 1) }}
             >
               {words.map((word, i) => {

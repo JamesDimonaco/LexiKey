@@ -11,7 +11,12 @@ import {
   fitWord,
   lettersDrawn,
 } from "./PracticeWord";
-import { isRightWord } from "@/lib/spelling";
+import {
+  NEEDS_CAPITAL,
+  isRightWord,
+  needsCapital,
+  wordToType,
+} from "@/lib/spelling";
 import { TypingSheet } from "./TypingSheet";
 import {
   NO_SOUND,
@@ -66,12 +71,12 @@ export function SingleWordView({
 }: SingleWordViewProps) {
   const word = words[currentWordIndex];
   const isHidden = dictationMode && !reveal.isRevealed;
+  const target = wordToType(word.text, dictationMode);
   const isFullButWrong =
-    userInput.length >= word.text.length && !isRightWord(userInput, word.text);
-  const mismatch =
-    userInput.toLowerCase() === word.text.toLowerCase()
-      ? "Nearly. It starts with a capital letter."
-      : `Not a match yet. Fix it, or press Space to ${coverWord ? "see the word" : "move on"}.`;
+    userInput.length >= word.text.length && !isRightWord(userInput, target);
+  const mismatch = needsCapital(userInput, target)
+    ? NEEDS_CAPITAL
+    : `Not a match yet. Fix it, or press Space to ${coverWord ? "see the word" : "move on"}.`;
 
   const note = isChecking
     ? checkingNote(word.text, userInput)

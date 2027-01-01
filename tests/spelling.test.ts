@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { isRightLetter, isRightWord, isStruggle } from "@/lib/spelling";
+import {
+  isRightLetter,
+  isRightWord,
+  isStruggle,
+  needsCapital,
+  wordToType,
+} from "@/lib/spelling";
 
 describe("isRightWord", () => {
   test.each([
@@ -23,6 +29,19 @@ test("a small letter is wrong where the word has a capital", () => {
   expect(isRightLetter("F", "F")).toBe(true);
   expect(isRightLetter("F", "f")).toBe(true);
   expect(isRightLetter(undefined, "f")).toBe(false);
+});
+
+test("nobody can hear a capital", () => {
+  expect(wordToType("February", true)).toBe("february");
+  expect(wordToType("February", false)).toBe("February");
+});
+
+test("only the capital is missing", () => {
+  expect(needsCapital("february", "February")).toBe(true);
+  expect(needsCapital("February", "February")).toBe(false);
+  expect(needsCapital("Cat", "cat")).toBe(false);
+  expect(needsCapital("febuary", "February")).toBe(false);
+  expect(needsCapital("feb", "February")).toBe(false);
 });
 
 describe("isStruggle", () => {

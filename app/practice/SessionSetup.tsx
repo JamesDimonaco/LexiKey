@@ -103,7 +103,7 @@ export function SessionSetup({
       flow: config.flow,
       wordCount: settings.sessionWordCount,
       dictationMode: settings.dictationMode,
-      coverWord: settings.coverWord,
+      coverWord: settings.coverWord && !settings.dictationMode,
     });
     onStart(config);
   };
