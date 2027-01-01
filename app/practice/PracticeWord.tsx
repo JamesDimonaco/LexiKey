@@ -1,3 +1,5 @@
+import { isRightLetter } from "@/lib/spelling";
+
 type PracticeWordProps = {
   text: string;
   typed: string;
@@ -5,8 +7,8 @@ type PracticeWordProps = {
   showMarker: boolean;
   /** Show what was typed, not the word, and don't say if it is right */
   hidden?: boolean;
-  /** Hide what has been typed */
-  blind?: boolean;
+  /** The same, but every letter keeps the room the real one takes */
+  covered?: boolean;
   /** Always leave room for the marker after the word, so nothing beside it moves */
   hasEndSlot?: boolean;
 };
@@ -43,11 +45,11 @@ export function PracticeWord({
   typed,
   showMarker,
   hidden = false,
-  blind = false,
+  covered = false,
   hasEndSlot = false,
 }: PracticeWordProps) {
-  const noVerdict = blind || hidden;
-  const allExtras = blind ? "" : typed.slice(text.length);
+  const noVerdict = covered || hidden;
+  const allExtras = typed.slice(text.length);
   const extra =
     allExtras.length > EXTRAS_SHOWN
       ? `${allExtras.slice(0, EXTRAS_SHOWN)}…`
@@ -57,7 +59,7 @@ export function PracticeWord({
     <span aria-hidden="true" className="whitespace-nowrap">
       {text.split("").map((char, i) => {
         const typedChar: string | undefined = typed[i];
-        const isRight = typedChar?.toLowerCase() === char.toLowerCase();
+        const isRight = isRightLetter(typedChar, char);
 
         return (
           <span
@@ -74,11 +76,18 @@ export function PracticeWord({
             }
             data-next={(showMarker && i === typed.length) || undefined}
           >
-            {blind && typedChar !== undefined
-              ? "•"
-              : hidden
-                ? (typedChar ?? "\u00a0")
-                : char}
+            {covered ? (
+              <>
+                <span className="invisible">{char}</span>
+                <span className="absolute inset-0 flex justify-center">
+                  {typedChar}
+                </span>
+              </>
+            ) : hidden ? (
+              (typedChar ?? "\u00a0")
+            ) : (
+              char
+            )}
           </span>
         );
       })}
@@ -141,3 +150,11 @@ export function StillWord({
     </>
   );
 }
+
+/** What was typed, to put next to the right spelling */
+export const TypedInstead = ({ typed }: { typed: string }) => (
+  <span className="break-words">
+    <span className="text-muted-foreground">You typed </span>
+    <span className="font-bold">{typed}</span>
+  </span>
+);

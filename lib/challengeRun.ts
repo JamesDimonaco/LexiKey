@@ -1,6 +1,7 @@
 import {
   START_LEAD,
   WARM_UP_WORDS,
+  inputModeOf,
   leadAfterTime,
   leadAfterWord,
   paceAfterWarmUp,
@@ -8,6 +9,7 @@ import {
   wordTime,
   type ChallengeSetup,
 } from "./challenges";
+import { isRightLetter, isRightWord, wordToType } from "./spelling";
 import { readSwipe } from "./swipe";
 import type { ThresholdParams } from "./thresholdCalculator";
 import type { Word } from "./types";
@@ -83,6 +85,13 @@ export const score = (state: RunState) =>
 export const wordAt = (state: RunState, index: number) =>
   state.words[index % state.words.length];
 
+/** The word being typed, as it must be typed */
+const target = (state: RunState) =>
+  wordToType(
+    wordAt(state, state.index).text,
+    inputModeOf(state.setup) === "listen",
+  );
+
 /** The chaser is learning the person's pace, and holds back */
 export const isWarmingUp = (state: RunState) =>
   state.setup.kind === "chase" && state.index < WARM_UP_WORDS;
@@ -137,7 +146,7 @@ function countTime(state: RunState, now: number): RunState {
 }
 
 function typeInto(state: RunState, value: string, now: number): RunState {
-  const swipe = readSwipe(state.typed, value, wordAt(state, state.index).text);
+  const swipe = readSwipe(state.typed, value, target(state));
   if (swipe) {
     const next = swipe.finishes
       ? typeInto(state, `${state.typed} `, now)
@@ -156,8 +165,11 @@ function typeInto(state: RunState, value: string, now: number): RunState {
   };
 
   const isStrict = state.setup.kind === "endless" && state.setup.strict;
-  const word = wordAt(state, state.index).text.toLowerCase();
-  if (isStrict && run.slip === null && !word.startsWith(typed.toLowerCase())) {
+  const word = target(state);
+  const isOnTrack =
+    typed.length <= word.length &&
+    typed.split("").every((letter, i) => isRightLetter(letter, word[i]));
+  if (isStrict && run.slip === null && !isOnTrack) {
     run.slip = typed;
     run.mistakes += 1;
     if (isOutOfMistakes(run)) return finishWord(run);
@@ -170,8 +182,7 @@ function typeInto(state: RunState, value: string, now: number): RunState {
 
 function finishWord(run: RunState): RunState {
   const word = wordAt(run, run.index);
-  const isCorrect =
-    run.slip === null && run.typed.toLowerCase() === word.text.toLowerCase();
+  const isCorrect = run.slip === null && isRightWord(run.typed, target(run));
   // A strict slip was counted when it happened
   const isNewMistake = !isCorrect && run.slip === null;
 

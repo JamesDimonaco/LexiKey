@@ -13,6 +13,13 @@ import {
   AdaptiveSessionGenerator,
   SessionOptions,
 } from "@/lib/AdaptiveEngine";
+import {
+  BACKSPACE_THRESHOLD,
+  isRightWord,
+  isStruggle,
+  needsCapital,
+  wordToType,
+} from "@/lib/spelling";
 import { readSwipe } from "@/lib/swipe";
 import { calculateNewUserLevel } from "@/lib/userLevel";
 import {
@@ -26,9 +33,6 @@ import { useReveal } from "./useReveal";
 import { WORD_POOL } from "@/lib/wordPool";
 import { getPattern } from "@/lib/phonicsPatterns";
 import { trackEvent, trackPracticeStarted, trackWordStruggle } from "./usePostHog";
-
-// Struggle word threshold constant (backspaces only - hesitation now uses adaptive threshold)
-const BACKSPACE_THRESHOLD = 4;
 
 interface UsePracticeSessionProps {
   isAnonymous: boolean;
@@ -53,6 +57,8 @@ interface UsePracticeSessionProps {
   config: SessionConfig;
   /** Fixed for the session, unlike the setting it was copied from */
   dictationMode: boolean;
+  /** Fixed too: hide each word once its first letter is typed */
+  coverWord: boolean;
   onFinishSession: (
     results: WordResult[],
     newLevel: number,
@@ -71,6 +77,7 @@ export function usePracticeSession({
   anonymousUser,
   config,
   dictationMode,
+  coverWord,
   onFinishSession,
 }: UsePracticeSessionProps) {
   // Use personalized threshold or default
@@ -115,8 +122,11 @@ export function usePracticeSession({
 
     const sessionOptions: SessionOptions = {
       wordCount: settings.sessionWordCount,
-      capitalFrequency: settings.capitalFrequency,
-      punctuationFrequency: settings.punctuationFrequency,
+      // Nobody can hear a capital or a full stop
+      capitalFrequency: dictationMode ? "never" : settings.capitalFrequency,
+      punctuationFrequency: dictationMode
+        ? "never"
+        : settings.punctuationFrequency,
       strugglePercent: settings.strugglePercent,
       newPercent: settings.newPercent,
       confidencePercent: settings.confidencePercent,
@@ -195,10 +205,26 @@ export function usePracticeSession({
   // words, including listening to every word after the first.
   const sessionStartRef = useRef<number | null>(null);
 
+  // Letters typed while a wrong word waits. The Space after them belongs to
+  // them: it must not clear a spelling nobody has looked at yet.
+  const hasTypedOnRef = useRef(false);
+
   const currentWord = sessionWords[currentWordIndex];
+  const target = wordToType(currentWord?.text ?? "", dictationMode);
 
   // Reveal state (extracted to dedicated hook)
   const reveal = useReveal(currentWord?.id);
+
+  // The first letter covers the word, and it stays covered with the box empty
+  // again. Set in render, or the word would flash by.
+  const [coveredIndex, setCoveredIndex] = useState<number | null>(null);
+  if (coverWord && userInput && coveredIndex !== currentWordIndex) {
+    setCoveredIndex(currentWordIndex);
+  }
+  // A wrong word waits, to show its right spelling next to what was typed
+  const isChecking = coverWord && results[currentWordIndex]?.correct === false;
+  const isCovered =
+    coveredIndex === currentWordIndex && !results[currentWordIndex];
 
   // Speak word when it changes (only in dictation/Listen mode)
   useEffect(() => {
@@ -235,6 +261,7 @@ export function usePracticeSession({
         config.focus.type === "pattern" ? config.focus.patternId : null,
       flow: config.flow,
       dictationMode,
+      coverWord,
       sessionOptions: {
         strugglePercent: settings.strugglePercent,
         newPercent: settings.newPercent,
@@ -255,6 +282,7 @@ export function usePracticeSession({
         setUserInput(swiped.trim());
         if (swiped.endsWith(" ")) suggestionRef.current = swiped.trim();
       }
+      hasTypedOnRef.current = false;
       setStartTime(null); // Timer starts on first keystroke, not when word appears
       setBackspaceCount(0);
       setShowFeedback(null);
@@ -269,17 +297,18 @@ export function usePracticeSession({
         word: "",
         phonicsGroup: "",
         correct: false,
+        text: "",
         userInput: "",
         timeSpent: 0,
         backspaceCount: 0,
         hesitationDetected: false,
+        peeked: false,
       };
     }
 
     // If startTime is null, user hasn't started typing yet - use 0
     const timeSpent = startTime ? (Date.now() - startTime) / 1000 : 0;
-    const isCorrect =
-      userInput.toLowerCase() === currentWord.text.toLowerCase();
+    const isCorrect = isRightWord(userInput, target);
 
     return {
       wordId: currentWord.id,
@@ -289,13 +318,24 @@ export function usePracticeSession({
       word: currentWord.baseText ?? currentWord.text,
       phonicsGroup: currentWord.phonicsGroup,
       correct: isCorrect,
+      text: currentWord.text,
       userInput,
       timeSpent,
       backspaceCount,
       hesitationDetected:
         timeSpent > getHesitationThreshold(currentWord.text.length, effectiveThreshold),
+      peeked: coverWord && reveal.revealCount > 0,
     };
-  }, [currentWord, userInput, startTime, backspaceCount, effectiveThreshold]);
+  }, [
+    currentWord,
+    target,
+    userInput,
+    startTime,
+    backspaceCount,
+    effectiveThreshold,
+    coverWord,
+    reveal.revealCount,
+  ]);
 
   // Finish session handler
   const finishSession = useCallback(
@@ -317,9 +357,7 @@ export function usePracticeSession({
 
       // Track session completion
       const totalTime = allResults.reduce((sum, r) => sum + r.timeSpent, 0);
-      const struggleWords = allResults.filter(
-        (r) => !r.correct || r.hesitationDetected || r.backspaceCount > BACKSPACE_THRESHOLD
-      );
+      const struggleWords = allResults.filter(isStruggle);
 
       const durationSeconds = sessionStartRef.current
         ? Math.round((Date.now() - sessionStartRef.current) / 1000)
@@ -337,35 +375,24 @@ export function usePracticeSession({
         isAnonymous,
         sentenceMode,
         dictationMode,
+        coverWord,
       });
 
       await onFinishSession(allResults, newLevel, durationSeconds);
     },
-    [effectiveLevel, onFinishSession, isAnonymous, sentenceMode, dictationMode],
+    [effectiveLevel, onFinishSession, isAnonymous, sentenceMode, dictationMode, coverWord],
   );
 
-  // Advance to next word
-  const advanceToNextWord = useCallback(
-    (wasCorrect: boolean) => {
-      const result = calculateWordResult();
-      result.correct = wasCorrect;
-      const newResults = [...results, result];
-      setResults(newResults);
-
+  const goToNextWord = useCallback(
+    (allResults: WordResult[] = results) => {
       if (currentWordIndex < sessionWords.length - 1) {
         setCurrentWordIndex((prev) => prev + 1);
         setUserInput("");
       } else {
-        finishSession(newResults);
+        finishSession(allResults);
       }
     },
-    [
-      calculateWordResult,
-      results,
-      currentWordIndex,
-      sessionWords.length,
-      finishSession,
-    ],
+    [results, currentWordIndex, sessionWords.length, finishSession],
   );
 
   // Submit word (single word mode)
@@ -376,8 +403,7 @@ export function usePracticeSession({
     submittedIndexRef.current = currentWordIndex;
 
     const result = calculateWordResult();
-    const isCorrect =
-      userInput.toLowerCase() === currentWord.text.toLowerCase();
+    const isCorrect = isRightWord(userInput, target);
 
     // Track word completion
     trackEvent("practice_word_completed", {
@@ -392,6 +418,8 @@ export function usePracticeSession({
       phonicsGroup: currentWord.phonicsGroup,
       sentenceMode,
       dictationMode,
+      coverWord,
+      peeked: result.peeked,
     });
 
     // Track struggle words for analytics
@@ -423,16 +451,11 @@ export function usePracticeSession({
     const newResults = [...results, result];
     setResults(newResults);
 
-    nextWordTimerRef.current = setTimeout(() => {
-      if (currentWordIndex < sessionWords.length - 1) {
-        setCurrentWordIndex((prev) => prev + 1);
-        setUserInput("");
-      } else {
-        finishSession(newResults);
-      }
-    }, 300);
+    if (coverWord && !isCorrect) return; // Waits at isChecking
+    nextWordTimerRef.current = setTimeout(() => goToNextWord(newResults), 300);
   }, [
     currentWord,
+    target,
     calculateWordResult,
     userInput,
     results,
@@ -440,7 +463,8 @@ export function usePracticeSession({
     sessionWords,
     sentenceMode,
     dictationMode,
-    finishSession,
+    coverWord,
+    goToNextWord,
   ]);
 
   // Submit word (sentence mode) — shared by the spacebar handler and the
@@ -451,7 +475,7 @@ export function usePracticeSession({
     if (submittedIndexRef.current === currentWordIndex) return;
     submittedIndexRef.current = currentWordIndex;
 
-    const isCorrect = userInput.toLowerCase() === currentWord.text.toLowerCase();
+    const isCorrect = isRightWord(userInput, target);
     const result = calculateWordResult();
 
     trackEvent("practice_word_completed", {
@@ -466,6 +490,8 @@ export function usePracticeSession({
       phonicsGroup: currentWord.phonicsGroup,
       sentenceMode: true,
       dictationMode,
+      coverWord,
+      peeked: result.peeked,
     });
 
     // Track struggle words for analytics (sentence mode)
@@ -492,29 +518,47 @@ export function usePracticeSession({
       });
     }
 
-    advanceToNextWord(isCorrect);
+    const newResults = [...results, result];
+    setResults(newResults);
+    if (coverWord && !isCorrect) {
+      swipedRef.current = null; // Swiped before seeing that this one was wrong
+      return; // Waits at isChecking
+    }
+    goToNextWord(newResults);
   }, [
     currentWord,
+    target,
     userInput,
     calculateWordResult,
+    results,
     currentWordIndex,
     sessionWords,
     dictationMode,
-    advanceToNextWord,
+    coverWord,
+    goToNextWord,
   ]);
+
+  const leaveCheck = useCallback(() => {
+    if (!hasTypedOnRef.current) goToNextWord();
+    hasTypedOnRef.current = false;
+  }, [goToNextWord]);
 
   const pressSpace = useCallback(
     (isRepeat: boolean) => {
       // A second press of Space. Typed into the box, it would push every letter
       // of the next word out of place and score it wrong.
       if (userInput.length === 0) return;
+      if (isChecking) {
+        leaveCheck();
+        return;
+      }
       if (sentenceMode) {
         submitSentenceWord();
         return;
       }
       const isFinished =
         submittedIndexRef.current === currentWordIndex ||
-        userInput.toLowerCase() === currentWord?.text.toLowerCase();
+        isRightWord(userInput, target);
       if (!isRepeat && isFinished) {
         setEndedWithSpace(currentWordIndex === sessionWords.length - 1);
       }
@@ -523,9 +567,11 @@ export function usePracticeSession({
     [
       sentenceMode,
       userInput,
-      currentWord,
+      target,
       currentWordIndex,
       sessionWords.length,
+      isChecking,
+      leaveCheck,
       handleSubmitWord,
       submitSentenceWord,
     ],
@@ -538,6 +584,12 @@ export function usePracticeSession({
         setBackspaceCount((prev) => prev + 1);
       }
 
+      // Held down, the key that finished the word would skip its right spelling
+      if (isChecking && e.repeat) {
+        e.preventDefault();
+        return;
+      }
+
       if (e.key === " ") {
         e.preventDefault();
         pressSpace(e.repeat);
@@ -545,10 +597,18 @@ export function usePracticeSession({
 
       if (e.key === "Enter" && !sentenceMode && userInput.length > 0) {
         e.preventDefault();
-        handleSubmitWord();
+        if (isChecking) leaveCheck();
+        else handleSubmitWord();
       }
     },
-    [sentenceMode, userInput, pressSpace, handleSubmitWord],
+    [
+      sentenceMode,
+      userInput,
+      isChecking,
+      leaveCheck,
+      pressSpace,
+      handleSubmitWord,
+    ],
   );
 
   const handleInputChange = useCallback(
@@ -563,8 +623,11 @@ export function usePracticeSession({
       }
 
       // Fingers carry on after a word has finished by itself
-      if (submittedIndexRef.current === currentWordIndex) return;
-      const swipe = readSwipe(userInput, value, currentWord?.text ?? "");
+      if (submittedIndexRef.current === currentWordIndex) {
+        hasTypedOnRef.current = isChecking && value.length > userInput.length;
+        return;
+      }
+      const swipe = readSwipe(userInput, value, target);
       if (swipe && swipe.finishes && sentenceMode) {
         swipedRef.current = swipe.rest;
         submitSentenceWord();
@@ -587,8 +650,9 @@ export function usePracticeSession({
     },
     [
       userInput,
-      currentWord,
+      target,
       currentWordIndex,
+      isChecking,
       sentenceMode,
       pressSpace,
       submitSentenceWord,
@@ -604,21 +668,24 @@ export function usePracticeSession({
   // this effect can fire freely.
   useEffect(() => {
     if (!currentWord || isComplete) return;
-    // "cat" may still need its full stop
+    // "cat" may still need its full stop, or its capital
     const isUnfinished =
-      userInput.length < currentWord.text.length &&
-      currentWord.text.toLowerCase().startsWith(userInput.toLowerCase());
+      needsCapital(userInput, target) ||
+      (userInput.length < currentWord.text.length &&
+        currentWord.text.toLowerCase().startsWith(userInput.toLowerCase()));
     const isSuggestion = userInput === suggestionRef.current && !isUnfinished;
     if (userInput) suggestionRef.current = null;
 
     if (!isSuggestion) {
-      if (userInput.toLowerCase() !== currentWord.text.toLowerCase()) return;
+      if (!isRightWord(userInput, target)) return;
 
       const isLastWord = currentWordIndex === sessionWords.length - 1;
       if (sentenceMode && !isLastWord) return;
     }
 
     if (sentenceMode) {
+      // Once per word, guarded by submittedIndexRef
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       submitSentenceWord();
     } else {
       handleSubmitWord();
@@ -626,6 +693,7 @@ export function usePracticeSession({
   }, [
     userInput,
     currentWord,
+    target,
     currentWordIndex,
     sessionWords.length,
     isComplete,
@@ -639,12 +707,14 @@ export function usePracticeSession({
     setCurrentWordIndex(0);
     setUserInput("");
     setResults([]);
+    setCoveredIndex(null);
     setIsComplete(false);
     setEndedWithSpace(false);
     setStartTime(null); // Timer starts on first keystroke
     setBackspaceCount(0);
     setShowFeedback(null);
     submittedIndexRef.current = null;
+    hasTypedOnRef.current = false;
     swipedRef.current = null;
     replacedWordsRef.current = sessionWords;
     clearTimeout(nextWordTimerRef.current); // Or it skips the new first word
@@ -719,6 +789,7 @@ export function usePracticeSession({
     sessionStruggleWords,
     currentWordIndex,
     currentWord,
+    target,
     userInput,
     results,
     isComplete,
@@ -727,6 +798,8 @@ export function usePracticeSession({
     isEmpty,
     sentenceMode,
     showFeedback,
+    isCovered,
+    isChecking,
     reveal, // Reveal state object from useReveal hook
     inputRef,
     // Handlers
@@ -736,8 +809,7 @@ export function usePracticeSession({
     restartSession,
     refreshSession,
     handleRepeat,
+    goToNextWord,
     hasNoSound,
   };
 }
-
-export { BACKSPACE_THRESHOLD };

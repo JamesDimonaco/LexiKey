@@ -1,10 +1,22 @@
 "use client";
 
 import { DictationControls } from "./DictationControls";
+import { NEEDS_CAPITAL, needsCapital } from "@/lib/spelling";
 import { cn } from "@/lib/utils";
-import { PracticeWord, StillWord, fitWord, lettersDrawn } from "./PracticeWord";
+import {
+  PracticeWord,
+  StillWord,
+  TypedInstead,
+  fitWord,
+  lettersDrawn,
+} from "./PracticeWord";
 import { TypingSheet } from "./TypingSheet";
-import { NO_SOUND, announceWord, listeningNote } from "./announceWord";
+import {
+  NO_SOUND,
+  announceWord,
+  checkingNote,
+  listeningNote,
+} from "./announceWord";
 import type { TypingViewProps } from "./SingleWordView";
 
 export function SentenceModeView({
@@ -15,7 +27,10 @@ export function SentenceModeView({
   inputRef,
   onInputChange,
   onKeyDown,
-  blindMode,
+  coverWord,
+  isCovered,
+  isChecking,
+  onNextWord,
   showHints,
   dictationMode,
   reveal,
@@ -25,8 +40,10 @@ export function SentenceModeView({
   const currentWord = words[currentWordIndex];
   const longestWord = Math.max(
     ...words.map((word) => word.text.length + 1),
-    lettersDrawn(currentWord.text, userInput),
+    lettersDrawn(currentWord.text, isChecking ? "" : userInput),
   );
+  const isMissingCapital =
+    !dictationMode && needsCapital(userInput, currentWord.text);
   const isLastWord = currentWordIndex === words.length - 1;
   const hasTrickyWords = words.some((word) => word.isStruggle);
 
@@ -43,35 +60,57 @@ export function SentenceModeView({
           : `Type this word: ${currentWord.text}`
       }
       hint={
-        dictationMode && reveal.isRevealed
-          ? "Hide the word to keep typing."
-          : hasNoSound
-            ? NO_SOUND
-            : isLastWord
-            ? "The last word. It finishes by itself when it is right, or when you press Space."
-            : dictationMode
-              ? "Type the word you hear, then press Space."
-              : "Type the marked word, then press Space."
+        isChecking
+          ? "Not quite. This word will come back. Press Space to go on."
+          : reveal.isRevealed
+            ? "Hide the word to keep typing."
+            : isMissingCapital
+              ? NEEDS_CAPITAL
+              : hasNoSound
+                ? NO_SOUND
+                : coverWord && !isCovered
+                  ? "Look at the marked word. It hides when you start typing."
+                  : isLastWord
+                    ? "The last word. It finishes by itself when it is right, or when you press Space."
+                    : dictationMode
+                      ? "Type the word you hear, then press Space."
+                      : "Type the marked word, then press Space."
       }
       announcement={announceWord({
         words,
         currentWordIndex,
         results,
         dictationMode,
+        coverWord,
       })}
-      note={listeningNote({
-        text: currentWord.text,
-        userInput,
-        reveal,
-        hasNoSound,
-      })}
-      locked={dictationMode && reveal.isRevealed}
+      note={
+        isChecking
+          ? checkingNote(currentWord.text, userInput)
+          : isMissingCapital && !reveal.isRevealed
+            ? NEEDS_CAPITAL
+            : listeningNote({
+                text: currentWord.text,
+                userInput,
+                reveal,
+                hasNoSound,
+              })
+      }
+      locked={reveal.isRevealed}
       controls={
-        dictationMode && (
+        (dictationMode || coverWord) && (
           <DictationControls
             reveal={reveal}
             onRepeat={onRepeat}
             inputRef={inputRef}
+            isInSight={coverWord && !isCovered}
+            next={
+              isChecking
+                ? {
+                    label: isLastWord ? "See results" : "Next word",
+                    onClick: onNextWord,
+                  }
+                : undefined
+            }
           />
         )
       }
@@ -79,14 +118,22 @@ export function SentenceModeView({
       {(isFocused) => (
         <>
           {showHints && !dictationMode && currentWord.sentenceContext && (
-            <p className="mb-6 min-h-[3.2em] text-lg">
+            <p
+              className={cn(
+                "mb-6 min-h-[3.2em] text-lg",
+                isCovered && "invisible", // The word is in it
+              )}
+            >
               {currentWord.sentenceContext}
             </p>
           )}
 
           <div className="@container">
             <p
-              className="flex flex-wrap gap-x-1.5 gap-y-2 leading-tight"
+              className={cn(
+                "relative flex flex-wrap gap-x-1.5 gap-y-2 leading-tight",
+                coverWord && "pb-10", // Room for "You typed" under the last line
+              )}
               style={{ fontSize: fitWord("2rem", longestWord + 1) }}
             >
               {words.map((word, i) => {
@@ -102,12 +149,21 @@ export function SentenceModeView({
                       )}
                       <PracticeWord
                         text={word.text}
-                        typed={reveal.isRevealed ? "" : userInput}
-                        showMarker={isFocused && !reveal.isRevealed}
+                        typed={reveal.isRevealed || isChecking ? "" : userInput}
+                        showMarker={
+                          isFocused && !reveal.isRevealed && !isChecking
+                        }
                         hidden={dictationMode && !reveal.isRevealed}
-                        blind={blindMode}
+                        covered={isCovered && !reveal.isRevealed}
                         hasEndSlot
                       />
+                      {isChecking && (
+                        // Over the next line: further down, a phone keyboard
+                        // would hide it
+                        <span className="absolute inset-x-0 z-10 mt-2 block rounded-lg border-2 border-primary bg-card px-3 py-1.5 text-xl">
+                          <TypedInstead typed={userInput} />
+                        </span>
+                      )}
                     </span>
                   );
                 }

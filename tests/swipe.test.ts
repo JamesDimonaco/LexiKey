@@ -22,6 +22,12 @@ describe("readSwipe", () => {
     expect(readSwipe("ship", "ship ship", "ship")?.finishes).toBe(true);
   });
 
+  test("a missing capital can be swiped again, with or without it", () => {
+    expect(readSwipe("ship", "ship Ship", "Ship")?.finishes).toBe(false);
+    expect(readSwipe("ship", "ship ship", "Ship")?.finishes).toBe(false);
+    expect(readSwipe("Ship", "Ship cat", "Ship")?.finishes).toBe(true);
+  });
+
   test("the keyboard's own last space is kept", () => {
     expect(readSwipe("ship", "ship cat ", "ship")?.rest).toBe("cat ");
   });

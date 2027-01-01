@@ -21,7 +21,7 @@ export interface AccessibilitySettings {
   startingBoosters: number; // Easy words at the start, 0-5
   showHints: boolean; // Show an example sentence with each word
   dictationMode: boolean; // Hide the word and speak it
-  blindMode: boolean; // Hide typed letters
+  coverWord: boolean; // Hide a shown word once typing starts
 
   // Voice
   voice: TTSVoice;
@@ -111,10 +111,12 @@ export interface WordResult {
   word: string;
   phonicsGroup: string;
   correct: boolean;
+  text: string; // as it was shown, with any capital or full stop
   userInput: string; // what the user actually typed
   timeSpent: number; // in seconds
   backspaceCount: number;
   hesitationDetected: boolean; // time exceeded per-character threshold
+  peeked: boolean; // looked again at a covered word
 }
 
 // Result of calling api.practiceSessions.finishSession (see convex/streaks.ts)

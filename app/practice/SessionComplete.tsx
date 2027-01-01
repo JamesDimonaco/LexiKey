@@ -13,7 +13,7 @@ import {
   incrementUserProperty,
   triggerSurveyEligibility,
 } from "@/hooks/usePostHog";
-import { BACKSPACE_THRESHOLD } from "@/hooks/usePracticeSession";
+import { BACKSPACE_THRESHOLD, isStruggle } from "@/lib/spelling";
 import { formatDuration } from "@/lib/formatDuration";
 import { formatLevel } from "@/lib/formatLevel";
 import { useRestartKeys } from "@/hooks/useRestartKeys";
@@ -82,13 +82,7 @@ export function SessionComplete({
       ? Math.round(totalCharacters / 5 / totalTimeMinutes)
       : 0;
 
-  // Struggle words: incorrect OR hesitation OR too many backspaces
-  const struggleWords = results.filter(
-    (r) =>
-      !r.correct ||
-      r.hesitationDetected ||
-      r.backspaceCount > BACKSPACE_THRESHOLD,
-  );
+  const struggleWords = results.filter(isStruggle);
   const totalBackspaces = results.reduce((sum, r) => sum + r.backspaceCount, 0);
 
   // Words that graduated out of the review bucket this session. Mirrors the
@@ -115,12 +109,7 @@ export function SessionComplete({
 
       attempts.set(key, (attempts.get(key) ?? 0) + 1);
 
-      const wasStruggle =
-        !r.correct ||
-        r.hesitationDetected ||
-        r.backspaceCount > BACKSPACE_THRESHOLD;
-
-      if (wasStruggle) {
+      if (isStruggle(r)) {
         counters.set(key, 0);
         mastered.delete(key); // back in the bucket
       } else {
@@ -397,6 +386,7 @@ function StruggleWordsDisplay({
         {struggleWords.map((r) => {
           const reasons: string[] = [];
           if (!r.correct) reasons.push(`you typed “${r.userInput}”`);
+          if (r.peeked) reasons.push("looked again");
           if (r.hesitationDetected) reasons.push("took a while");
           if (r.backspaceCount > BACKSPACE_THRESHOLD)
             reasons.push(`${r.backspaceCount} backspaces`);
@@ -406,7 +396,9 @@ function StruggleWordsDisplay({
               key={r.wordId}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5"
             >
-              <span className="text-xl font-bold">{r.word}</span>
+              <span className="text-xl font-bold">
+                {r.correct ? r.word : r.text}
+              </span>
               <span className="text-muted-foreground">
                 {reasons.join(", ")}
               </span>

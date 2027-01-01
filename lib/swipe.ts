@@ -1,7 +1,9 @@
+import { isRightWord } from "./spelling";
+
 /** Swiping never adds the full stop some words end in */
-const letters = (text: string) =>
-  text.trim().toLowerCase().replace(/[.,!?]+$/, "");
-const isSame = (a: string, b: string) => letters(a) === letters(b);
+const letters = (text: string) => text.trim().replace(/[.,!?]+$/, "");
+const isSame = (a: string, b: string) =>
+  letters(a).toLowerCase() === letters(b).toLowerCase();
 
 /**
  * Swiping a word in on a phone puts its space first, so the box goes from
@@ -18,5 +20,8 @@ export function readSwipe(
     return null;
   }
   const rest = value.slice(finished.length);
-  return { finishes: isSame(typed, word) || !isSame(rest, word), rest };
+  return {
+    finishes: isRightWord(letters(typed), letters(word)) || !isSame(rest, word),
+    rest,
+  };
 }

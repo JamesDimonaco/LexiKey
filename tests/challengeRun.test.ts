@@ -74,8 +74,31 @@ describe("endless", () => {
     expect(run.over).toBeNull();
   });
 
-  test("capitals don't matter", () => {
+  test("an extra capital is fine", () => {
     expect(score(type(startRun(endless(1), words, pace), ["Ship "]))).toBe(1);
+  });
+
+  describe("a word with a capital", () => {
+    const february = [{ ...words[0], text: "February" }, ...words.slice(1)];
+
+    test("needs it", () => {
+      const run = startRun(endless(3), february, pace);
+      expect(score(type(run, ["february "]))).toBe(0);
+      expect(score(type(run, ["February "]))).toBe(1);
+    });
+
+    test("is a strict slip without it", () => {
+      const run = startRun(endless(3, true), february, pace);
+      expect(type(run, ["f"]).mistakes).toBe(1);
+      expect(type(run, ["F", "Fe"]).mistakes).toBe(0);
+    });
+
+    test.each([false, true])("doesn't when spoken, strict %s", (strict) => {
+      const spoken = { ...endless(3, strict), inputMode: "listen" as const };
+      const run = type(startRun(spoken, february, pace), ["f", "february "]);
+      expect(score(run)).toBe(1);
+      expect(run.mistakes).toBe(0);
+    });
   });
 
   test("Space with nothing typed does nothing", () => {

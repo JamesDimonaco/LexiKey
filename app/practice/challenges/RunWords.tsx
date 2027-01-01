@@ -14,12 +14,10 @@ export function RunWords({
   run,
   isFocused,
   isListening,
-  isBlind,
 }: {
   run: RunState;
   isFocused: boolean;
   isListening: boolean;
-  isBlind: boolean;
 }) {
   const start = Math.floor(run.index / WORDS_IN_VIEW) * WORDS_IN_VIEW;
   // Blanks to come say nothing when the words are only spoken
@@ -45,7 +43,6 @@ export function RunWords({
             typed={run.typed}
             showMarker={isFocused}
             hidden={isListening}
-            blind={isBlind}
             hasEndSlot
           />
         </span>
