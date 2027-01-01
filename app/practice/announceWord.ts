@@ -11,25 +11,28 @@ export function announceWord({
   currentWordIndex,
   results,
   dictationMode,
+  coverWord,
 }: {
   words: Word[];
   currentWordIndex: number;
   results: WordResult[];
   dictationMode: boolean;
+  coverWord: boolean;
 }): string {
   const last = results[currentWordIndex - 1];
   if (!last) return "";
-  const verdict = last.correct ? "Correct." : "Not quite.";
+  // checkingNote has already said a covered word was wrong
+  const verdict = last.correct ? "Correct. " : coverWord ? "" : "Not quite. ";
   const next = `Word ${currentWordIndex + 1} of ${words.length}`;
   return dictationMode
-    ? `${verdict} ${next}.`
-    : `${verdict} ${next}: ${words[currentWordIndex].text}`;
+    ? `${verdict}${next}.`
+    : `${verdict}${next}: ${words[currentWordIndex].text}`;
 }
 
 export const NO_SOUND =
   "The sound did not play. Press Hear it again, or show the word.";
 
-/** What else to read out in listening mode, apart from the new word */
+/** What else to read out when the word is hidden, apart from the new word */
 export function listeningNote({
   text,
   userInput,
@@ -45,6 +48,10 @@ export function listeningNote({
   if (reveal.isRevealed) return `The word is ${text}`;
   if (hasNoSound) return NO_SOUND;
   return reveal.revealCount > 0 && !userInput
-    ? "The word is hidden again. Type what you hear."
+    ? "The word is hidden again. Carry on typing."
     : "";
 }
+
+/** Read out when a covered word was wrong, while its right spelling shows */
+export const checkingNote = (text: string, userInput: string) =>
+  `Not quite. You typed ${userInput}. The word is ${text}.`;

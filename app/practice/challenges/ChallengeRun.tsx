@@ -182,7 +182,6 @@ export function ChallengeRun({
             run={run}
             isFocused={isFocused}
             isListening={isListening}
-            isBlind={settings.blindMode}
           />
         )}
       </TypingSheet>

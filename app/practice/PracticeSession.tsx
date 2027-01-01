@@ -5,10 +5,8 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAccessibility } from "@/hooks/useAccessibility";
 import { useUserProgress } from "@/hooks/useUserProgress";
-import {
-  usePracticeSession,
-  BACKSPACE_THRESHOLD,
-} from "@/hooks/usePracticeSession";
+import { usePracticeSession } from "@/hooks/usePracticeSession";
+import { isStruggle } from "@/lib/spelling";
 import { SessionConfig, StreakResult, WordResult } from "@/lib/types";
 import { getPattern } from "@/lib/phonicsPatterns";
 import { formatLevel } from "@/lib/formatLevel";
@@ -185,6 +183,7 @@ function ActiveSession({
   // their own — mixing them measures neither.
   // A copy, so changing the setting in another tab can't switch this one.
   const [dictationMode] = useState(settings.dictationMode);
+  const [coverWord] = useState(settings.coverWord && !settings.dictationMode);
   const inputMode: "see" | "listen" = dictationMode ? "listen" : "see";
   const sessionLevel =
     inputMode === "listen" ? effectiveListenLevel : effectiveLevel;
@@ -201,20 +200,17 @@ function ActiveSession({
       durationSeconds: number,
     ) => {
       // Build word results with wasStruggle flag for bucket processing
-      // A word is a struggle if: incorrect, took too long, or required many corrections
       const wordResultsForBucket = allResults.map((r) => ({
         word: r.word,
         phonicsGroup: r.phonicsGroup,
-        wasStruggle:
-          !r.correct ||
-          r.hesitationDetected ||
-          r.backspaceCount > BACKSPACE_THRESHOLD,
+        wasStruggle: isStruggle(r),
         inputMode,
       }));
 
-      // Extract timing data for threshold adjustment (only correct words)
+      // Extract timing data for threshold adjustment (only correct words, and
+      // looking at one again is not typing it)
       const sessionTimings = allResults
-        .filter((r) => r.correct)
+        .filter((r) => r.correct && !r.peeked)
         .map((r) => ({ wordLen: r.word.length, time: r.timeSpent }));
 
       // Gradually adjust the threshold for THIS mode only
@@ -314,6 +310,8 @@ function ActiveSession({
     isEmpty: isSessionEmpty,
     sentenceMode,
     showFeedback,
+    isCovered,
+    isChecking,
     reveal,
     inputRef,
     handleInputChange,
@@ -321,6 +319,7 @@ function ActiveSession({
     restartSession,
     refreshSession,
     handleRepeat,
+    goToNextWord,
     hasNoSound,
   } = usePracticeSession({
     isAnonymous,
@@ -333,6 +332,7 @@ function ActiveSession({
     anonymousUser,
     config,
     dictationMode,
+    coverWord,
     onFinishSession: handleFinishSession,
   });
 
@@ -403,7 +403,14 @@ function ActiveSession({
     reveal,
     onRepeat: handleRepeat,
     hasNoSound,
-    blindMode: settings.blindMode,
+    coverWord,
+    isCovered,
+    isChecking,
+    onNextWord: () => {
+      setLeave(null);
+      goToNextWord();
+      inputRef.current?.focus();
+    },
     showHints: settings.showHints,
   };
   const wordCount = `Word ${currentWordIndex + 1} of ${sessionWords.length}`;

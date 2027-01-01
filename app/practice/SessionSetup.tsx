@@ -103,7 +103,7 @@ export function SessionSetup({
       flow: config.flow,
       wordCount: settings.sessionWordCount,
       dictationMode: settings.dictationMode,
-      blindMode: settings.blindMode,
+      coverWord: settings.coverWord,
     });
     onStart(config);
   };
@@ -264,12 +264,14 @@ export function SessionSetup({
               { value: "word", label: "One at a time" },
             ]}
           />
-          <SwitchRow
-            label="Hide what I type"
-            description="Letters turn into dots, so your fingers do the remembering."
-            checked={settings.blindMode}
-            onChange={(blindMode) => updateSettings({ blindMode })}
-          />
+          {!settings.dictationMode && (
+            <SwitchRow
+              label="Hide the word when I start typing"
+              description="Look at the word, then spell it from memory."
+              checked={settings.coverWord}
+              onChange={(coverWord) => updateSettings({ coverWord })}
+            />
+          )}
         </div>
 
         <div>

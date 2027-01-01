@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: AccessibilitySettings = {
   startingBoosters: 2,
   showHints: false,
   dictationMode: false,
-  blindMode: false,
+  coverWord: false,
   voice: "alice",
   voiceSpeed: 1,
   showTimerPressure: false,

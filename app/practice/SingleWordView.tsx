@@ -5,9 +5,20 @@ import { Word, WordResult } from "@/lib/types";
 import { RevealState } from "@/hooks/useReveal";
 import { cn } from "@/lib/utils";
 import { DictationControls } from "./DictationControls";
-import { PracticeWord, fitWord, lettersDrawn } from "./PracticeWord";
+import {
+  PracticeWord,
+  TypedInstead,
+  fitWord,
+  lettersDrawn,
+} from "./PracticeWord";
+import { isRightWord } from "@/lib/spelling";
 import { TypingSheet } from "./TypingSheet";
-import { NO_SOUND, announceWord, listeningNote } from "./announceWord";
+import {
+  NO_SOUND,
+  announceWord,
+  checkingNote,
+  listeningNote,
+} from "./announceWord";
 
 export type TypingViewProps = {
   words: Word[];
@@ -17,7 +28,12 @@ export type TypingViewProps = {
   inputRef: React.RefObject<HTMLInputElement | null>;
   onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  blindMode: boolean;
+  /** Look at each word, then spell it with the word covered */
+  coverWord: boolean;
+  isCovered: boolean;
+  /** It was wrong: show both spellings until the person moves on */
+  isChecking: boolean;
+  onNextWord: () => void;
   showHints: boolean;
   dictationMode: boolean;
   reveal: RevealState & { toggle: () => void };
@@ -38,7 +54,10 @@ export function SingleWordView({
   inputRef,
   onInputChange,
   onKeyDown,
-  blindMode,
+  coverWord,
+  isCovered,
+  isChecking,
+  onNextWord,
   showHints,
   dictationMode,
   reveal,
@@ -48,26 +67,32 @@ export function SingleWordView({
   const word = words[currentWordIndex];
   const isHidden = dictationMode && !reveal.isRevealed;
   const isFullButWrong =
-    userInput.length >= word.text.length &&
-    userInput.toLowerCase() !== word.text.toLowerCase();
+    userInput.length >= word.text.length && !isRightWord(userInput, word.text);
+  const mismatch =
+    userInput.toLowerCase() === word.text.toLowerCase()
+      ? "Nearly. It starts with a capital letter."
+      : `Not a match yet. Fix it, or press Space to ${coverWord ? "see the word" : "move on"}.`;
 
-  const note =
-    isFullButWrong && !showFeedback && !reveal.isRevealed
-      ? "Not a match yet. Fix it, or press Space to move on."
+  const note = isChecking
+    ? checkingNote(word.text, userInput)
+    : isFullButWrong && !showFeedback && !reveal.isRevealed
+      ? mismatch
       : listeningNote({ text: word.text, userInput, reveal, hasNoSound });
 
   const hint =
     showFeedback === "correct"
       ? "Correct"
       : showFeedback === "incorrect"
-        ? "Not quite. This word will come back."
-        : dictationMode && reveal.isRevealed
+        ? `Not quite. This word will come back.${isChecking ? " Press Space to go on." : ""}`
+        : reveal.isRevealed
           ? "Hide the word to keep typing."
           : isFullButWrong
-            ? "Not a match yet. Fix it, or press Space to move on."
+            ? mismatch
             : hasNoSound
               ? NO_SOUND
-              : "When the word is right, it moves on by itself.";
+              : coverWord && !isCovered
+                ? "Look at the word. It hides when you start typing."
+                : "When the word is right, it moves on by itself.";
 
   return (
     <TypingSheet
@@ -87,15 +112,28 @@ export function SingleWordView({
         currentWordIndex,
         results,
         dictationMode,
+        coverWord,
       })}
       note={note}
-      locked={dictationMode && reveal.isRevealed}
+      locked={reveal.isRevealed}
       controls={
-        dictationMode && (
+        (dictationMode || coverWord) && (
           <DictationControls
             reveal={reveal}
             onRepeat={onRepeat}
             inputRef={inputRef}
+            isInSight={coverWord && !isCovered}
+            next={
+              isChecking
+                ? {
+                    label:
+                      currentWordIndex === words.length - 1
+                        ? "See results"
+                        : "Next word",
+                    onClick: onNextWord,
+                  }
+                : undefined
+            }
           />
         )
       }
@@ -106,7 +144,9 @@ export function SingleWordView({
             <p className="text-muted-foreground">
               {dictationMode
                 ? "Listen, then type what you hear"
-                : "Type this word"}
+                : coverWord
+                  ? "Look, then spell it from memory"
+                  : "Type this word"}
             </p>
             {/* Keeps its place when hidden, or the word below would move */}
             {words.some(({ isStruggle }) => isStruggle) && (
@@ -129,23 +169,41 @@ export function SingleWordView({
               style={{
                 fontSize: fitWord(
                   "4.75rem",
-                  lettersDrawn(word.text, userInput),
+                  Math.max(
+                    word.text.length + 1,
+                    lettersDrawn(word.text, isChecking ? "" : userInput),
+                  ),
                 ),
               }}
             >
               <PracticeWord
                 text={word.text}
                 // Nobody typed the letters "Show the word" is showing
-                typed={reveal.isRevealed ? "" : userInput}
+                typed={reveal.isRevealed || isChecking ? "" : userInput}
                 showMarker={isFocused && !showFeedback && !reveal.isRevealed}
                 hidden={isHidden}
-                blind={blindMode}
+                covered={isCovered && !reveal.isRevealed}
+                hasEndSlot
               />
             </div>
           </div>
 
+          {coverWord && (
+            // Always there, so nothing moves
+            <p className="mt-4 min-h-[1.5em] text-center text-2xl">
+              {isChecking && <TypedInstead typed={userInput} />}
+            </p>
+          )}
+
           {showHints && !dictationMode && word.sentenceContext && (
-            <p className="mt-6 text-center text-lg">{word.sentenceContext}</p>
+            <p
+              className={cn(
+                "mt-6 text-center text-lg",
+                isCovered && "invisible", // The word is in it
+              )}
+            >
+              {word.sentenceContext}
+            </p>
           )}
         </>
       )}
